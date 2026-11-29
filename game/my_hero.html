@@ -949,7 +949,7 @@ function showErrEarly(msg){ mkBanner('⚠ '+msg); }
     <div class="menuRow menuRow4">
       <div id="stageMapBtn" class="menuBtnSub">🗺️<br>ステージ</div>
       <div id="shopBtn" class="menuBtnSub">🛍️<br>ショップ</div>
-      <div id="achBtn" class="menuBtnSub">🎖️<br>じっせき</div>
+      <div id="achBtn" class="menuBtnSub">🎖️<br>実績</div>
       <div id="rankBtn" class="menuBtnSub">🏆<br>ランキング</div>
     </div>
     <div id="howtoBtn" class="btnInfo" style="margin-top:12px;font-size:12px;padding:9px 16px">📖 遊び方</div>
@@ -2151,7 +2151,7 @@ var SHIELD_SKINS=[
   // ★v327 新しい体（テスト版）は ChatGPT の盾の絵に合わせた名前。本番はゲーム中の盾の形に合わせて今の名前
   // ★v342 テスト版の名前は剣とそろえた（ユーザー指定「剣からインスピレーション」「トケイガードはダサい」）。雷・闇は絵も描き直し
   //   まるガード→銀の盾／トケイガード→雷の盾／リーフガード→闇の盾（ガード成功でHP回復＝闇が吸い取る）／ミラーキング→ヒーローシールド。効果と値段は今のまま
-  {id:'normal', name:NEW_BODY_ON?'銀の盾':'ノーマル', icon:'🛡️', price:0,    shape:'normal', desc:'ふつうの盾'},
+  {id:'normal', name:NEW_BODY_ON?'銀の盾':'ノーマル', icon:'🛡️', price:0,    shape:'normal', desc:'普通の盾'},
   {id:'star',   name:NEW_BODY_ON?'雷の盾':'スター',   icon:NEW_BODY_ON?'⚡':'⭐', price:700,  shape:'star',   desc:'ガード時間 +50%', guardMul:1.5},
   {id:'heart',  name:NEW_BODY_ON?'闇の盾':'ハート',   icon:NEW_BODY_ON?'🌑':'💗', price:2800, shape:'heart',  desc:'ブロック成功でHP +3', blockHeal:3},
   {id:'heroshield', name:'ヒーローシールド', icon:'🌟', price:14000, shape:'hero', desc:'弾をはじき返す（カウンター）', counter:true, hero:true}
@@ -2160,14 +2160,14 @@ var SHIELD_SKINS=[
 //   効果（ユーザー了承）：ガード中にぶつかってきた敵に炎のダメージ（burn。弾をはね返したときと同じ2、ボスは1）
 if(NEW_BODY_ON) SHIELD_SKINS.splice(1,0,{id:'fireshield', name:'炎の盾', icon:'🔥', price:5000, shape:'normal', desc:'ガードした敵に炎のダメージ', burn:2});
 // ★v379 テスト版：番外編（test/ta3d.html）のごほうび。お金では買えない（ta:1）。もらい方は taItemGrant。強さは雷の盾（ガード時間）と闇の盾（回復）の間（ユーザー「間ぐらいの強さ」）
-if(NEW_BODY_ON) SHIELD_SKINS.push({id:'medalshield', name:'金メダルの盾', icon:'🏅', price:0, ta:1, taHow:'500m走の ハードいじょうで 1分を きると もらえるよ（1回目に 剣か盾を えらぶ・もう1つは ベリーハードで 1位）', shape:'normal', desc:'ガード時間 +50%・ガード成功で HP +1', guardMul:1.5, blockHeal:1});
+if(NEW_BODY_ON) SHIELD_SKINS.push({id:'medalshield', name:'金メダルの盾', icon:'🏅', price:0, ta:1, taHow:'500m走のハード以上で1分を切るともらえるよ（1回目に剣か盾を選ぶ・もう1つはベリーハードで1位）', shape:'normal', desc:'ガード時間 +50%・ガード成功で HP +1', guardMul:1.5, blockHeal:1});
 // 剣スキン定義（id, 名前, アイコン, 価格, 刃グラデ3色, 光の筋色, オーラ色）
 var SWORD_SKINS=[
-  {id:'silver', name:'銀の剣',   icon:'⚔️', price:0,    blade:['#f2f5f8','#cfd6dd','#9aa3ac'], streak:'rgba(255,255,255,0.5)', aura:null, desc:'ふつうの剣'},
+  {id:'silver', name:'銀の剣',   icon:'⚔️', price:0,    blade:['#f2f5f8','#cfd6dd','#9aa3ac'], streak:'rgba(255,255,255,0.5)', aura:null, desc:'普通の剣'},
   {id:'flame',  name:'炎の剣',   icon:'🔥', price:700,  blade:['#fff0c0','#ff8a3c','#d22020'], streak:'rgba(255,220,140,0.9)', aura:'rgba(255,120,40,0.5)', desc:'攻撃 +1', atk:1},
   {id:'thunder',name:'雷の剣',   icon:'⚡', price:2800, blade:['#fffde0','#ffe44d','#e0a020'], streak:'rgba(255,255,200,0.9)', aura:'rgba(255,230,80,0.5)', desc:'攻撃の間かくが短い', spd:0.8},
   {id:'dark',   name:'闇の剣',   icon:'🌑', price:7000, blade:['#d8b0f0','#8a40c8','#3a1060'], streak:'rgba(210,160,255,0.9)', aura:'rgba(140,60,220,0.55)', desc:'攻撃 +2', atk:2},
-  {id:'herosword', name:'ヒーローソード', icon:'🌈', price:12000, blade:['#ffe9f8','#ff9df5','#c050e0'], streak:'rgba(255,220,250,0.95)', aura:'rgba(255,140,240,0.55)', desc:'攻撃+2・コンボ時間ながい', atk:2, comboExt:true, hero:true}
+  {id:'herosword', name:'ヒーローソード', icon:'🌈', price:12000, blade:['#ffe9f8','#ff9df5','#c050e0'], streak:'rgba(255,220,250,0.95)', aura:'rgba(255,140,240,0.55)', desc:'攻撃+2・コンボ時間長い', atk:2, comboExt:true, hero:true}
 ];
 // ★v379 テスト版：紅白の剣（番外編ではじめて完走すると もらえる・お金では買えない）。装備して倒したまものの数で育つ（ユーザー指定 2026-11-17）
 //   「間ぐらいの強さから・敵を倒すごとに攻撃力が上がる・ステージ10の敵を1撃で倒せるまで・5段階・光る/雷/炎/スーパーサイヤ人」
@@ -2176,13 +2176,13 @@ var SWORD_SKINS=[
 //   見た目：Lv2 白く光る／Lv3 雷（_kohakuFx）／Lv4 炎（_kohakuFx）／Lv5 雷＋炎＋体ごと金色のオーラ（_kohakuAura）
 var KOHAKU_LV=[{n:0,atk:1,spd:0},{n:20,atk:2,spd:0},{n:60,atk:2,spd:0.8},{n:120,atk:3,spd:0.8},{n:200,atk:4,spd:0.8}];
 var KOHAKU_GLOW=[null,'rgba(255,255,255,0.95)','rgba(150,215,255,0.95)','rgba(255,150,60,0.95)','rgba(255,215,80,1)'];
-if(NEW_BODY_ON) SWORD_SKINS.push({id:'kohaku', name:'紅白の剣', icon:'🎀', price:0, ta:1, taHow:'500m走の ハードいじょうで 1分を きると もらえるよ（1回目に 剣か盾を えらぶ・もう1つは ベリーハードで 1位）', blade:['#ffffff','#ff7070','#d42020'], streak:'rgba(255,235,235,0.9)', aura:null, desc:'', atk:1});
+if(NEW_BODY_ON) SWORD_SKINS.push({id:'kohaku', name:'紅白の剣', icon:'🎀', price:0, ta:1, taHow:'500m走のハード以上で1分を切るともらえるよ（1回目に剣か盾を選ぶ・もう1つはベリーハードで1位）', blade:['#ffffff','#ff7070','#d42020'], streak:'rgba(255,235,235,0.9)', aura:null, desc:'', atk:1});
 function kohakuN(){ return Math.max(0,parseInt(store.get('yk_kohaku_n')||'0',10)||0); }
 function kohakuLv(){ var n=kohakuN(), l=1; for(var i=1;i<KOHAKU_LV.length;i++) if(n>=KOHAKU_LV[i].n) l=i+1; return l; }
 function kohakuNext(){ var l=kohakuLv(); return l>=KOHAKU_LV.length?'':'あと '+(KOHAKU_LV[l].n-kohakuN())+'体で Lv'+(l+1); }
 function kohakuSync(){   // レベルに合わせて 攻撃（atk）・ふりの速さ（spd＝雷の剣と同じ 0.8）・説明を書きかえる。攻撃の計算は eqSword().atk のまま
   var s=null; for(var i=0;i<SWORD_SKINS.length;i++) if(SWORD_SKINS[i].id==='kohaku') s=SWORD_SKINS[i]; if(!s) return;
-  var l=kohakuLv(), L=KOHAKU_LV[l-1]; s.atk=L.atk; s.spd=L.spd||0; s.desc='Lv'+l+'・攻撃 +'+L.atk+(L.spd?'・ふりが速い':'')+'（まものを倒すと育つ）';
+  var l=kohakuLv(), L=KOHAKU_LV[l-1]; s.atk=L.atk; s.spd=L.spd||0; s.desc='Lv'+l+'・攻撃 +'+L.atk+(L.spd?'・振りが速い':'')+'（魔物を倒すと育つ）';
 }
 function kohakuKill(x,y){   // addKill から（この剣を装備して倒したとき）
   var l0=kohakuLv(); store.set('yk_kohaku_n',''+(kohakuN()+1)); var l=kohakuLv(); if(l===l0) return;
@@ -2192,7 +2192,7 @@ function kohakuKill(x,y){   // addKill から（この剣を装備して倒し�
 kohakuSync();
 // 服装スキン定義（id, 名前, アイコン, 価格, 胴体色6段グラデ / null=キャラ固有色）
 var OUTFIT_SKINS=[
-  {id:'default', name:'いつもの服', icon:'👕', price:0,     body:null, desc:'ふつうの服'},
+  {id:'default', name:'いつもの服', icon:'👕', price:0,     body:null, desc:'普通の服'},
   {id:'gold',    name:'黄金の鎧',   icon:'🥇', price:2800,  body:['#fff0a0','#ffd24a','#e0a820','#c89010','#a87808','#886008'], desc:'被ダメージ -10%', dmgCut:0.10},
   {id:'darkarmor', name:'漆黒の鎧',   icon:'🖤', price:7000,  body:['#5a5a66','#44444e','#33333a','#26262c','#1a1a20','#101014'], desc:'被ダメージ -20%', dmgCut:0.20},
   {id:'royal',   name:'王者のローブ',icon:'👑', price:14000, body:['#c890e8','#a860d8','#8e44c8','#7430b0','#5e2498','#4a1880'], desc:'最大HP +30', hpBonus:30},
@@ -2400,8 +2400,8 @@ function confirmSkillPick(sk){
     +'<div style="color:#fff;font-size:15px;margin-bottom:4px">このスキルでいい？</div>'
     +'<div style="color:#ffe44d;font-size:21px;font-weight:900;margin-bottom:20px;text-shadow:0 2px 8px rgba(255,170,0,0.5)">'+sk.name+'</div>'
     +'<div style="display:flex;gap:12px;justify-content:center;width:100%;max-width:300px">'
-    +'<div id="skConfirmNo" class="menuBtnSub" style="flex:1;width:auto;font-size:14px">◀ もどる</div>'
-    +'<div id="skConfirmYes" class="menuBtnMain" style="flex:1.3;margin-top:0;width:auto;font-size:16px">✓ けってい</div>'
+    +'<div id="skConfirmNo" class="menuBtnSub" style="flex:1;width:auto;font-size:14px">◀ 戻る</div>'
+    +'<div id="skConfirmYes" class="menuBtnMain" style="flex:1.3;margin-top:0;width:auto;font-size:16px">✓ 決定</div>'
     +'</div>';
   ov.innerHTML=h; ov.style.display='flex';
   // 確認画面も直後ロック（誤タップ防止）
@@ -2546,7 +2546,7 @@ function showGameOver(){
         +(finalScore>=bestScore&&finalScore>0?' <span style="color:#ff66cc;font-size:12px">🎉自己ベスト!</span>':'')
         +'</div>'
         +'<div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,210,74,0.16);border:1.5px solid rgba(255,210,74,0.5);border-radius:10px;padding:5px 13px;margin:7px 0 3px"><span style="font-size:16px">💰</span><span style="color:#ffd24a;font-size:16px;font-weight:bold">+'+lastEarnedGold+'G</span><span style="color:#cda84a;font-size:10px">ゲット！</span></div>'
-        +'<div style="color:#bda86a;font-size:11px">しょじ '+totalGold+'G（ショップでつかえる）</div>'
+        +'<div style="color:#bda86a;font-size:11px">所持 '+totalGold+'G（ショップで使える）</div>'
       +'</div>'
       +achToastHTML()
       +rankingHTML(finalScore)
@@ -3522,26 +3522,26 @@ function mhRamp(hex){
 // 背景に埋もれないことを全10ワールドで実測してから確定した色（§12参照）。
 // ★v330 しろ を追加（ユーザー指定「白も重要」）。白い服のプリセット（ルーベルト・クララ・エルザ）が既にいるので、見え方は既存と同じ範囲（CLAUDE.md §1-15）
 var MH_PALETTE=[
-  {id:'white',  name:'しろ',     hex:'#f2f0ea'},
-  {id:'steel',  name:'はがね',   hex:'#7a8a9a'},
-  {id:'navy',   name:'あお',     hex:'#3a66b0'},
-  {id:'sky',    name:'みずいろ', hex:'#48a8d8'},
-  {id:'green',  name:'みどり',   hex:'#3f9a52'},
-  {id:'lime',   name:'きみどり', hex:'#8ac23a'},
-  {id:'gold',   name:'きいろ',   hex:'#e0b22e'},
+  {id:'white',  name:'白',     hex:'#f2f0ea'},
+  {id:'steel',  name:'鋼',   hex:'#7a8a9a'},
+  {id:'navy',   name:'青',     hex:'#3a66b0'},
+  {id:'sky',    name:'水色', hex:'#48a8d8'},
+  {id:'green',  name:'緑',   hex:'#3f9a52'},
+  {id:'lime',   name:'黄緑', hex:'#8ac23a'},
+  {id:'gold',   name:'黄色',   hex:'#e0b22e'},
   {id:'orange', name:'オレンジ', hex:'#e07c2a'},
-  {id:'red',    name:'あか',     hex:'#cc3a3a'},
+  {id:'red',    name:'赤',     hex:'#cc3a3a'},
   {id:'pink',   name:'ピンク',   hex:'#e06a9a'},
-  {id:'purple', name:'むらさき', hex:'#8a56c0'},
-  {id:'brown',  name:'ちゃいろ', hex:'#8a6244'},
-  {id:'dark',   name:'くろ',     hex:'#454a56'}
+  {id:'purple', name:'紫', hex:'#8a56c0'},
+  {id:'brown',  name:'茶色', hex:'#8a6244'},
+  {id:'dark',   name:'黒',     hex:'#454a56'}
 ];
 // 編集できるスロット。髪は顔写真が覆うので出さない（drawHairStyle は写真が無いときしか呼ばれない）。
 var MH_SLOTS=[
-  {key:'body', name:'からだ',     note:'むね・うで'},
-  {key:'leg',  name:'あし',       note:'ズボン'},
-  {key:'boot', name:'くつ',       note:''},
-  {key:'acc',  name:NEW_BODY_ON?'たて':'マント・たて', note:''}   // ★v321b 新しい体はマントなし＝盾の色だけ
+  {key:'body', name:'体',     note:'胸・腕'},
+  {key:'leg',  name:'足',       note:'ズボン'},
+  {key:'boot', name:'靴',       note:''},
+  {key:'acc',  name:NEW_BODY_ON?'盾':'マント・盾', note:''}   // ★v321b 新しい体はマントなし＝盾の色だけ
 ];
 // 色が未設定のヒーローは v308 までと同じ見た目に戻す（後方互換）。
 // CHARS より後に評価されるので、初回呼び出し時に元の配列を控えておく。
@@ -4000,7 +4000,7 @@ var CHARS={
     leg: ['#3a4654','#33404c','#2d3942','#27323c','#212c34','#1c252c'],
     boot:['#2a2f38','#242830','#1e2228','#181b20','#141619','#0f1114'],
     acc:'#7a8a9a',
-    trait:'', traitIcon:'⭐', traitName:'マイヒーロー', traitDesc:'装備で育てる、じぶんだけのヒーロー',
+    trait:'', traitIcon:'⭐', traitName:'マイヒーロー', traitDesc:'装備で育てる、自分だけのヒーロー',
   },
 };
 
@@ -4061,7 +4061,7 @@ var _pickedCustom=false; // 性別選択画面でマイヒーロー枠を選択�
 // ★v280 共通ナビバー。active は 'home'|'char'|'world'|'shop'|''。
 //   画面のHTMLの末尾に navHTML(active) を足し、setTimeout の中で bindNav() を呼ぶ。
 //   タップは _csTap（touchstartでpreventDefaultしない）を使うのでスクロールを殺さない。
-// ★v312 ホームの4ボタン（ステージ／ショップ／じっせき／ランキング）と並び・名前・アイコンを揃える。
+// ★v312 ホームの4ボタン（ステージ／ショップ／実績／ランキング）と並び・名前・アイコンを揃える。
 //   ホームは1枚絵で並びを変えられないので、こちらを合わせる（実機で「順番がバラバラ」と指摘）。
 //   'world' はステージ選択（showStageMap）。画面タイトルも「ステージ選択」なので表示名はステージ。
 var NAV_ITEMS=[
@@ -4218,7 +4218,7 @@ function _showFaceStep(){
     // ★v284 背景に草地の絵を敷いたので、黒い帯は出さない（絵とぶつかる）
     +'<div class="csBtnRow" style="display:flex;gap:14px;align-items:center;position:sticky;bottom:-140px;z-index:5;padding:8px 0 12px;margin-top:-2px">'
     +'<div class="menuBtnSub" id="backBtn" style="width:110px;font-size:14px">◀ 戻る</div>'
-    +'<div class="menuBtnMain" id="startBtn" style="margin-top:0;width:180px;padding:13px 0;font-size:18px">'+(NEW_BODY_ON?'つぎへ':'スタート')+' <span style="display:inline-block;animation:csArrow 0.9s ease-in-out infinite">▶</span></div>'
+    +'<div class="menuBtnMain" id="startBtn" style="margin-top:0;width:180px;padding:13px 0;font-size:18px">'+(NEW_BODY_ON?'次へ':'スタート')+' <span style="display:inline-block;animation:csArrow 0.9s ease-in-out infinite">▶</span></div>'
     +'</div>'+navHTML('char');
   ov.className='scrollable hasnav csbg';
   ov.innerHTML=html;
@@ -4566,10 +4566,10 @@ function _showAiGuide(){
     +'<div><b style="color:#9fe4ff">⑤</b> ここに戻って「アルバムから選ぶ」！</div>'
     +'</div>'
     +'<div style="background:rgba(0,0,0,0.3);border:1px solid rgba(127,216,255,0.3);border-radius:10px;padding:11px 12px;margin-bottom:10px">'
-    +'<div style="color:#9fe4ff;font-size:11px;font-weight:bold;margin-bottom:6px">📋 おねがい文</div>'
+    +'<div style="color:#9fe4ff;font-size:11px;font-weight:bold;margin-bottom:6px">📋 お願い文</div>'
     +'<div style="color:#e8f0f8;font-size:12px;line-height:1.6">'+AI_PROMPT+'</div>'
     +'</div>'
-    +'<div class="menuBtnMain" id="aiCopyBtn" style="margin-top:0;width:100%;font-size:15px;box-sizing:border-box">📋 おねがい文をコピー</div>'
+    +'<div class="menuBtnMain" id="aiCopyBtn" style="margin-top:0;width:100%;font-size:15px;box-sizing:border-box">📋 お願い文をコピー</div>'
     +'<div style="background:rgba(127,216,255,0.06);border:1px solid rgba(127,216,255,0.25);border-radius:10px;padding:11px 12px;margin-top:14px">'
     +'<div style="color:#ffd966;font-size:12px;font-weight:bold;margin-bottom:10px">🔧 うまくいかないときは<br><span style="font-weight:normal;color:#b8c8dc;font-size:11px">（下のボタンを押して追加で送ってね）</span></div>';
   AI_FIXES.forEach(function(fx,i){
@@ -4596,7 +4596,7 @@ function _showAiGuide(){
     if(copyBtn) tap(copyBtn,function(){
       _copyText(AI_PROMPT,function(ok){
         copyBtn.textContent=ok?'✓ コピーしました！そのまま貼り付けてね':'⚠ コピーできませんでした';
-        setTimeout(function(){ copyBtn.textContent='📋 おねがい文をコピー'; },2200);
+        setTimeout(function(){ copyBtn.textContent='📋 お願い文をコピー'; },2200);
       });
     });
     // 追加文言の個別コピー
@@ -4618,7 +4618,7 @@ function _showAiGuide(){
 
 
 function _showCustomCrop(){
-  var html='<div class="title-logo" style="font-size:23px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">マイヒーローをつくる</div>'
+  var html='<div class="title-logo" style="font-size:23px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">マイヒーローを作る</div>'
     +'<div style="color:#ffcc88;font-size:13px;letter-spacing:2px;margin-bottom:20px">― 写真から顔をつくる ―</div>'
     +'<div id="ccPickWrap" style="margin-bottom:14px;display:flex;flex-direction:column;align-items:center">'
     +'<label for="ccFileInput" class="menuBtnMain" id="ccPickBtn" style="margin-top:0;width:250px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden">🖼️ アルバムから選ぶ'
@@ -4626,7 +4626,7 @@ function _showCustomCrop(){
     +'</label>'
     // ★v289 「写真ライブラリ」はiOSのメニューの見本。押せるボタンと誤認されないよう
     //        3行のシート風カードにして pointer-events:none で完全に非対話にする。
-    +'<div style="color:#c8d6e4;font-size:12px;margin-top:14px;line-height:1.6;text-align:center">メニューが出たら いちばん上をえらんでね</div>'
+    +'<div style="color:#c8d6e4;font-size:12px;margin-top:14px;line-height:1.6;text-align:center">メニューが出たら一番上を選んでね</div>'
     +'<div style="pointer-events:none;width:216px;margin-top:8px;background:#f2f3f7;border-radius:13px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.45);text-align:left">'
     +'<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:#e0eafb;color:#0a7cff;font-weight:bold;font-size:13px">写真ライブラリ<span style="font-size:14px">🖼️</span></div>'
     +'<div style="display:flex;align-items:center;justify-content:space-between;padding:9px 13px;border-top:1px solid rgba(0,0,0,0.09);color:#9aa0aa;font-size:13px">写真またはビデオを撮る<span style="font-size:14px;opacity:0.45">📷</span></div>'
@@ -4637,16 +4637,16 @@ function _showCustomCrop(){
     //   「切り抜き済み」として最高品質のまま受け取れる（四隅が透明なら素通しする経路）。
     //   実装は前からあったのに誰にも案内していなかった。ここが一番キレイになる道。
     +'<div style="margin-top:12px;padding:9px 12px;background:rgba(255,228,77,0.10);border:1px solid rgba(255,228,77,0.35);border-radius:10px;max-width:250px">'
-    +'<div style="color:#ffe44d;font-size:12px;font-weight:bold;margin-bottom:4px;text-align:center">✨ はいけいを けしたいとき</div>'
-    +'<div style="color:#c8d6e4;font-size:11px;line-height:1.55">① しゃしんアプリで じぶんを ながおし<br>② 「きょうゆう…」を タップ<br>③ 「がぞうを ほぞん」で ほぞん<br>④ それを えらぶ</div>'
+    +'<div style="color:#ffe44d;font-size:12px;font-weight:bold;margin-bottom:4px;text-align:center">✨ 背景を消したいとき</div>'
+    +'<div style="color:#c8d6e4;font-size:11px;line-height:1.55">① 写真アプリで自分を長押し<br>② 「共有…」をタップ<br>③ 「画像を保存」で保存<br>④ それを選ぶ</div>'
     +'</div>'
     +'</div>'
     +'<div id="ccCropWrap" style="display:none;flex-direction:column;align-items:center">'
     +'<canvas id="ccStage" width="'+_ccW+'" height="'+_ccH+'" style="display:block;border-radius:14px;background:#060a14;touch-action:none;width:230px;height:230px"></canvas>'
     // ★v304 「どう操作するか」より先に「何が正解か」を言う。
     //   実機で写真の61%が体になっていた原因は、枠がただの丸で目標を示していなかったこと。
-    +'<div style="color:#ffe44d;font-size:13px;font-weight:bold;margin:10px 0 2px">かおを わくいっぱいに！</div>'
-    +'<div style="color:#9fe4ff;font-size:12px;margin-bottom:6px;line-height:1.5">あごを きいろい せんに あわせてね<br><span style="color:#8fa8c0;font-size:11px">ドラッグでいどう・スライダーで大きさ</span></div>'
+    +'<div style="color:#ffe44d;font-size:13px;font-weight:bold;margin:10px 0 2px">顔を枠いっぱいに！</div>'
+    +'<div style="color:#9fe4ff;font-size:12px;margin-bottom:6px;line-height:1.5">あごを黄色い線に合わせてね<br><span style="color:#8fa8c0;font-size:11px">ドラッグで移動・スライダーで大きさ</span></div>'
     +'<div style="display:flex;align-items:center;gap:10px;width:230px;margin-bottom:14px">'
     +'<span style="color:#9fe4ff;font-size:17px">－</span>'
     +'<input type="range" id="ccZoomSlider" min="100" max="300" value="100" style="flex:1;height:6px">'
@@ -4657,7 +4657,7 @@ function _showCustomCrop(){
     +'<div class="uiBtn go" id="ccConfirmBtn" style="width:150px;font-size:16px">これでOK</div>'
     +'</div>'
     +'</div>'
-    +'<div class="uiBtn info" id="customCropHomeBtn" style="margin-top:18px;width:160px">◀ もどる</div>';
+    +'<div class="uiBtn info" id="customCropHomeBtn" style="margin-top:18px;width:160px">◀ 戻る</div>';
   ov.className='cropmode';
   ov.innerHTML=html;
   ov.style.display='flex';
@@ -4950,7 +4950,7 @@ function _showCustomList(){
       +'</div>';
   }
   html+='</div>'
-    +'<div class="uiBtn info" id="mhBackBtn" style="width:190px;font-size:16px">◀ もどる</div>'
+    +'<div class="uiBtn info" id="mhBackBtn" style="width:190px;font-size:16px">◀ 戻る</div>'
     +'<div style="flex:1 1 0;min-height:0"></div>'
     +navHTML('char');
   ov.className='scrollable hasnav mhbg';
@@ -5098,7 +5098,7 @@ function showLoadout(o){
     if(tab==='sword'||tab==='shield'){
       h+='<div class="loSec">'+(tab==='sword'?'剣':'盾')+'</div>'+tiles(tab);
       if(tab==='sword' && ownedItems.indexOf('kohaku')>=0){   // ★v379 紅白の剣のレベル。テスト版なので 見た目の確認用に Lv を きりかえるボタンも
-        var nx=kohakuNext(); h+='<div class="loNote">🎀 紅白の剣 Lv'+kohakuLv()+'（倒した数 '+kohakuN()+'体・'+(nx||'さいこうレベル！')+'）</div>'
+        var nx=kohakuNext(); h+='<div class="loNote">🎀 紅白の剣 Lv'+kohakuLv()+'（倒した数 '+kohakuN()+'体・'+(nx||'最高レベル！')+'）</div>'
           +'<div style="display:flex;gap:4px;justify-content:center;align-items:center;margin-top:3px"><span style="color:#8fa8c0;font-size:9px">テスト用</span>'
           +KOHAKU_LV.map(function(L,i){ return '<span class="loKl" data-n="'+L.n+'" style="padding:3px 7px;border-radius:6px;font-size:10px;font-weight:bold;color:#fff;background:'+(kohakuLv()===i+1?'#e0352f':'rgba(255,255,255,0.15)')+'">Lv'+(i+1)+'</span>'; }).join('')+'</div>';
       }
@@ -5108,8 +5108,8 @@ function showLoadout(o){
       // ★v336 鎧を着ているとき：トップスで「ラインの色」（全員えらべる）。ボトムス・シューズは鎧の色
       //   着ていないとき：マイヒーローは服の色。ほかのキャラは案内だけ（見出しを出すと「えらべるのにえらべない」ように見えた＝実機で指摘）
       var of=armor();
-      if(of && tab==='top') h+='<div class="loSec">ラインの色</div>'+pal('trim',nowTrim())+'<div class="loNote">'+(of.id==='royal'?'白いふちの色が変わるよ':(ARMOR_SPR[of.id]&&ARMOR_SPR[of.id].trimBoot?'胸・肩・腰のラインと くつの色が変わるよ':'胸・肩・腰のラインの色が変わるよ'))+'</div>';
-      else if(of) h+='<div class="loSec">'+t.name+'の色</div><div class="loNote">'+(tab==='shoes'&&ARMOR_SPR[of.id]&&ARMOR_SPR[of.id].trimBoot?'トップスの ラインの色と おなじになるよ':'鎧の色になるよ')+'</div>';
+      if(of && tab==='top') h+='<div class="loSec">ラインの色</div>'+pal('trim',nowTrim())+'<div class="loNote">'+(of.id==='royal'?'白いふちの色が変わるよ':(ARMOR_SPR[of.id]&&ARMOR_SPR[of.id].trimBoot?'胸・肩・腰のラインと靴の色が変わるよ':'胸・肩・腰のラインの色が変わるよ'))+'</div>';
+      else if(of) h+='<div class="loSec">'+t.name+'の色</div><div class="loNote">'+(tab==='shoes'&&ARMOR_SPR[of.id]&&ARMOR_SPR[of.id].trimBoot?'トップスのラインの色と同じになるよ':'鎧の色になるよ')+'</div>';
       else {   // ★v340 いつもの服は全員、トップス・ボトムス・シューズの色を選べる。ほかのキャラは「元の色に戻す」も
         var pm=isMH?null:(_presetColMap[o.cid]||{});
         h+='<div class="loSec">'+t.name+'の色</div>'+pal(t.col,isMH?cur[t.col]:pm[t.col]);
@@ -5164,7 +5164,7 @@ function showLoadout(o){
     +'<div id="loSlots" style="display:flex;gap:5px;margin-top:4px"></div>'
     +'<div id="loPanel" style="width:100%;max-width:358px;margin-top:8px;background:rgba(10,28,60,0.7);border:1px solid rgba(140,200,255,0.35);border-radius:14px;padding:6px;box-sizing:border-box"></div>'
     +'<div class="menuBtnMain" id="loStart" style="margin-top:10px;font-size:18px">▶ スタート！</div>'
-    +'<div class="uiBtn info" id="loBack" style="font-size:14px;margin-top:8px">◀ もどる</div>';
+    +'<div class="uiBtn info" id="loBack" style="font-size:14px;margin-top:8px">◀ 戻る</div>';
   ov.className='scrollable mhbg';
   ov.innerHTML=html;
   ov.style.display='flex';
@@ -5194,7 +5194,7 @@ function _showColorStep(st){
       +(i<st.step?'✓ ':'')+x.name+'</div>';
   }).join('<div style="color:#6f8ba0;font-size:10px">›</div>');
   var html='<div class="mhbgTop"></div><div class="mhbgBot"></div>'
-    +'<div class="title-logo" style="font-size:22px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">ふくの いろを えらぼう</div>'
+    +'<div class="title-logo" style="font-size:22px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">服の色を選ぼう</div>'
     +'<div style="display:flex;align-items:center;justify-content:center;gap:4px;margin:0 0 6px">'+chips+'</div>'
     +'<div style="display:flex;align-items:flex-end;justify-content:center;gap:18px;margin-bottom:2px">'
     +'<div style="text-align:center"><canvas id="mhStepPrev" width="110" height="96" style="display:block"></canvas>'
@@ -5203,7 +5203,7 @@ function _showColorStep(st){
     +'<div style="color:#ffcc88;font-size:10px;margin-top:2px">ゲーム中の大きさ</div></div>'
     +'</div>'
     +'<div style="color:#9fe4ff;font-size:15px;font-weight:bold;margin:2px 0 6px">'
-      +sl.name+'の いろ'+(sl.note?'<span style="color:#6f8ba0;font-weight:normal;font-size:11px">（'+sl.note+'）</span>':'')+'</div>'
+      +sl.name+'の色'+(sl.note?'<span style="color:#6f8ba0;font-weight:normal;font-size:11px">（'+sl.note+'）</span>':'')+'</div>'
     +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:100%;max-width:300px;margin-bottom:6px">';   // ★v330 13色を2段に
   MH_PALETTE.forEach(function(c){
     html+='<div class="mhSw" data-hex="'+c.hex+'" title="'+c.name+'" '
@@ -5212,11 +5212,11 @@ function _showColorStep(st){
   });
   html+='</div>'
     +'<div style="color:#8fa8c0;font-size:11px;line-height:1.5;min-height:16px;margin-bottom:8px;max-width:300px;text-align:center">'
-      +(sl.key==='body'?'よろいを きると からだは よろいの いろに なるよ':(sl.key==='acc'?(NEW_BODY_ON?'たての ふちが この いろに なるよ':'せなかで ひらっと なびくよ。よろいを きても この いろ'):''))+'</div>'
-    +'<div class="menuBtnMain" id="mhStepNext" style="margin-top:0;font-size:18px">'+(last?'▶ これで スタート！':'つぎへ ▶')+'</div>'
+      +(sl.key==='body'?'鎧を着ると体は鎧の色になるよ':(sl.key==='acc'?(NEW_BODY_ON?'盾のふちがこの色になるよ':'背中でひらっとなびくよ。鎧を着てもこの色'):''))+'</div>'
+    +'<div class="menuBtnMain" id="mhStepNext" style="margin-top:0;font-size:18px">'+(last?'▶ これでスタート！':'次へ ▶')+'</div>'
     +'<div class="menuRow">'
-    +'<div class="uiBtn info" id="mhStepBack" style="font-size:14px">◀ もどる</div>'
-    +'<div class="uiBtn info" id="mhStepReset" style="font-size:14px">もとの いろ</div>'
+    +'<div class="uiBtn info" id="mhStepBack" style="font-size:14px">◀ 戻る</div>'
+    +'<div class="uiBtn info" id="mhStepReset" style="font-size:14px">元の色</div>'
     +'</div>';
   ov.className='scrollable mhbg';
   ov.innerHTML=html;
@@ -5290,7 +5290,7 @@ function _showCustomConfirm(isNew, editHero){
   var _nameVal=isNew?(_ccPendingName||defaultName):(editHero?editHero.name:'');
   // ★v287 v285の帯（夜空＋草地）を使い回す＝画像は増えない
   var html='<div class="mhbgTop"></div><div class="mhbgBot"></div>'
-    +'<div class="title-logo" style="font-size:24px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">マイヒーローをつくる</div>'
+    +'<div class="title-logo" style="font-size:24px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">マイヒーローを作る</div>'
     +'<div style="height:12px"></div>'
     // ★v304 大きいプレビューだけだと「ちゃんと顔が見えてる」と思って進んでしまう。
     //   実機のゲーム中では頭の描画枠は 37.4px しかないので、等倍を並べて決める前に気づけるようにする。
@@ -5304,7 +5304,7 @@ function _showCustomConfirm(isNew, editHero){
     //   v310 はスタート（緑・大）の下に置いていて、実機で「ついスタートを押して色の選択を忘れる」と指摘された。
     //   スタートは押さないと遊べない＝自分で探すので、下の青ボタンで足りる。
     // ★v332 テスト版は色も剣も盾も「そうびを えらぼう」で選ぶので、色だけのボタンは出さない
-    +((isNew||NEW_BODY_ON)?'':'<div class="menuBtnMain" id="ccColorBtn" style="margin:4px 0 16px;font-size:17px">🎨 ふくの いろを えらぶ</div>')
+    +((isNew||NEW_BODY_ON)?'':'<div class="menuBtnMain" id="ccColorBtn" style="margin:4px 0 16px;font-size:17px">🎨 服の色を選ぶ</div>')
     +(isNew
       ? (_ccPendingSilhouette
           ? '<div style="color:#9fe4ff;font-size:11px;line-height:1.5;margin-bottom:12px;max-width:290px;text-align:center">✅ 背景を消したよ</div>'
@@ -5323,7 +5323,7 @@ function _showCustomConfirm(isNew, editHero){
                    :'<div class="uiBtn info" id="ccUseBtn" style="width:240px;font-size:16px">▶ この顔でスタート</div>'))
     +'<div class="menuRow">'
     +(isNew?'<div class="uiBtn info" id="ccRedoBtn" style="font-size:14px">🖼️ 選び直す</div>':'')
-    +'<div class="uiBtn info" id="ccBackBtn2" style="font-size:14px">◀ もどる</div>'
+    +'<div class="uiBtn info" id="ccBackBtn2" style="font-size:14px">◀ 戻る</div>'
     +'</div>';
   ov.className='scrollable mhbg';   // ★v287 作成の流れで背景を揃える
   ov.innerHTML=html;
@@ -6334,14 +6334,14 @@ function showTAIntro(){
     +'<div style="color:#bfe6ff;font-size:15px;font-weight:bold;margin:2px 0 10px">🏃 運動会ステージ</div>'
     +'<div class="uiPanel" style="width:300px;max-width:92%;padding:12px 14px;text-align:left">'
       +'<div style="color:#ffd24a;font-size:15px;font-weight:bold;text-align:center;margin-bottom:8px">クリアの条件</div>'
-      +'<div style="font-size:16px;font-weight:bold;color:#fff;line-height:1.9">👾 モンスターを <span style="color:#ffe44d;font-size:20px">'+n.k+'体</span> たおす<br>'
-        +coinIconHTML()+' コインを <span style="color:#ffe44d;font-size:20px">'+n.c+'枚</span> とる</div>'
-      +'<div style="font-size:12px;color:#cfe3ff;margin-top:6px;line-height:1.6">両方そろえて ゴール！<br>足りないと ゴールを通れないよ</div>'
+      +'<div style="font-size:16px;font-weight:bold;color:#fff;line-height:1.9">👾 モンスターを <span style="color:#ffe44d;font-size:20px">'+n.k+'体</span> 倒す<br>'
+        +coinIconHTML()+' コインを <span style="color:#ffe44d;font-size:20px">'+n.c+'枚</span> 取る</div>'
+      +'<div style="font-size:12px;color:#cfe3ff;margin-top:6px;line-height:1.6">両方そろえてゴール！<br>足りないとゴールを通れないよ</div>'
     +'</div>'
     +'<div style="color:#dfeeff;font-size:13px;margin-top:10px;line-height:1.8">🥇 '+taFmt(P[0]*60)+'　🥈 '+taFmt(P[1]*60)+'　🥉 '+taFmt(P[2]*60)+'<br>'
       +'自己ベスト '+(b?taFmt(b)+' '+(TA_MEDAL[taMedal(level,b)]||''):'まだなし')+'</div>'
     +'<div id="taGo" class="uiBtn go" style="width:236px;font-size:18px;min-height:54px;margin-top:14px">▶ スタート！</div>'
-    +'<div id="taBack" class="uiBtn info" style="width:160px;margin-top:10px">◀ もどる</div>';
+    +'<div id="taBack" class="uiBtn info" style="width:160px;margin-top:10px">◀ 戻る</div>';
   ov.style.display='flex'; ov.scrollTop=0;
   setTimeout(function(){
     _csTap(document.getElementById('taGo'),function(){ taFr=0; gs='play'; ov.style.display='none'; bgmRestart(); });
@@ -6485,7 +6485,7 @@ function advanceStage(){
       var _skOK=(hasSk(2) || savedSkillLv>=2);  // クリアスキル＝コイン進行スキル(剣以上)
       advHtml='<div style="color:#ff7777;font-size:13px;font-weight:bold;margin-top:8px">☠️ 超高難度ゾーン！</div>'
         +'<div style="font-size:11px;margin-top:5px;line-height:1.9">'
-          +(_perkCnt>0?'<span style="color:#66ff99">✓ 固有スキル '+_perkCnt+'個 装備中</span>':'<span style="color:#ffaa55">⚠️ 固有スキル なし（ショップ推奨）</span>')+'<br>'
+          +(_perkCnt>0?'<span style="color:#66ff99">✓ 固有スキル '+_perkCnt+'個 装備中</span>':'<span style="color:#ffaa55">⚠️ 固有スキルなし（ショップ推奨）</span>')+'<br>'
           +(_skOK?'<span style="color:#66ff99">✓ クリアスキル 準備OK</span>':'<span style="color:#ffaa55">⚠️ クリアスキル不足（剣以上推奨）</span>')
         +'</div>';
     } else {
@@ -6693,7 +6693,7 @@ function bossAI(e){
   if(e.x-cam>W+40) return;
   // ひと休み中に最大体力の25%（2以上）削られたら起きる（1回のチャンスで倒しきれないように。ヘッドレスで W5 のボスが1回のチャンスで倒れた）
   if(e.bp==='rest' && e.rHp0!==undefined && e.hp<=e.rHp0-Math.max(2,Math.round(e.maxHp*0.25))){ e.bp='hover'; e.bt=BOSS_T.hover[R]; SFX.bossRoar(); shake=Math.max(shake,6);
-    pops.push({x:e.x+e.w/2,y:e.y+e.h*0.3,txt:'おこった！',life:50,ml:50,col:'#ff7a5a',sz:15}); return; }
+    pops.push({x:e.x+e.w/2,y:e.y+e.h*0.3,txt:'怒った！',life:50,ml:50,col:'#ff7a5a',sz:15}); return; }
   if(--e.bt>0){
     if(e.bp==='breath' && p.ifrm<=0 && bossBreathHit(e)){   // 火炎放射：火の玉の3分の1（v362 と同じ）。ガードで防げる
       if(p.st==='guard'){ if(e._bgC!==e.bseq){ e._bgC=e.bseq; p.guardEffect=30; SFX.guard(); burst(p.x+pw()/2,p.y+ph()*0.3,'#aaddff',8); } }
@@ -6735,7 +6735,7 @@ function bossTell(e,bob,flip){   // ★v365 予告とチャンスの印（ctx �
     var hy=my-e.h*0.12;   // 目のあたり（口の少し上）
     for(k=0;k<3;k++){ var a=fr*0.12+k*Math.PI*2/3; ctx.fillText('★',mx*0.8+Math.cos(a)*e.w*0.14,hy+Math.sin(a)*e.w*0.05); }
     ctx.font='bold 13px sans-serif'; ctx.lineWidth=3; ctx.strokeStyle='#073a12'; ctx.fillStyle='#7dff8a'; ctx.globalAlpha=0.75+0.25*Math.sin(fr*0.25);
-    var ty2=Math.max(my-e.h*0.25, 58-(e.y+e.h)); ctx.strokeText('いまだ！ きりつけろ！',tx,ty2); ctx.fillText('いまだ！ きりつけろ！',tx,ty2); ctx.restore();
+    var ty2=Math.max(my-e.h*0.25, 58-(e.y+e.h)); ctx.strokeText('今だ！ 切りつけろ！',tx,ty2); ctx.fillText('今だ！ 切りつけろ！',tx,ty2); ctx.restore();
   }
 }
 function update(){
@@ -7447,7 +7447,7 @@ function update(){
         // 踏みつけ衝撃エフェクト（土埃リング＋星）
         for(var ds=0;ds<8;ds++){ var ang=Math.PI*(0.15+0.7*ds/7); ptcl.push({x:e.x+e.w/2,y:e.y,vx:Math.cos(ang)*(2.5+Math.random()*1.5)*(ds%2?1:-1),vy:-Math.random()*1.2,life:16,ml:16,col:'#fff8e0',r:2+Math.random()*1.5}); }
         burst(e.x+e.w/2,e.y,'#ffe44d',8);
-        pops.push({x:e.x+e.w/2,y:e.y-8,txt:'ふみつけ!',life:30,ml:30,col:'#ffe44d'});
+        pops.push({x:e.x+e.w/2,y:e.y-8,txt:'踏みつけ!',life:30,ml:30,col:'#ffe44d'});
       } else if(spikyStompTry && p.ifrm<=0 && p.stompGrace<=0){
         // ★v246 トゲを踏んだ：ダメージを受けて弾かれる（ダメージは必ず takeDamage 経由）
         takeDamage(calcDamage(e.type));
@@ -7465,7 +7465,7 @@ function update(){
         p.stompGrace=12;
         shake=Math.max(shake,2);
         if(SFX&&SFX.guard) SFX.guard();   // 「弾かれた」感の軽い音
-        pops.push({x:e.x+e.w/2,y:e.y-10,txt:'きかない！',life:34,ml:34,col:'#cf9bff'});
+        pops.push({x:e.x+e.w/2,y:e.y-10,txt:'効かない！',life:34,ml:34,col:'#cf9bff'});
         burst(p.x+pw()/2,p.y+ph(),'#cf9bff',7);
       } else if(e.isBoss && e.bp==='rest'){
         // ★v365 テスト版：ひと休み中のボスは さわっても平気（近づいて斬るチャンス）
@@ -10064,7 +10064,7 @@ function draw(){
     ctx.fillText('BOSS DEFEATED!', W/2, H*0.34);
     ctx.font='bold 14px Arial,sans-serif';
     ctx.fillStyle='#fff';
-    ctx.fillText((NEW_ON&&!TA_ON)?'ゴールへ すすもう →':'ステージクリア！', W/2, H*0.44);   // ★v380 テスト版は 自分で歩く
+    ctx.fillText((NEW_ON&&!TA_ON)?'ゴールへ進もう →':'ステージクリア！', W/2, H*0.44);   // ★v380 テスト版は 自分で歩く
     ctx.shadowBlur=0;
     ctx.restore();
   }
@@ -10377,7 +10377,7 @@ function showStory(){
     h+='<div style="width:8px;height:8px;border-radius:50%;background:'+(i===storyPage?'#ffd24a':'rgba(255,255,255,0.3)')+'"></div>';
   }
   h+='</div>'
-    +'<div class="uiBtn go" style="width:260px;font-size:15px;min-height:48px">▶ タップで'+(storyPage<STORY_PAGES.length-1?'つづき':'勇者を選ぶ')+'</div>'
+    +'<div class="uiBtn go" style="width:260px;font-size:15px;min-height:48px">▶ タップで'+(storyPage<STORY_PAGES.length-1?'続き':'勇者を選ぶ')+'</div>'
     // スキップは目立たせない（子どもに飛ばしてほしいわけではない）。
     // ただし uiBtn を base だけ付けて最低44pxの当たり判定は確保する。
     +'<div id="storySkip" class="uiBtn" style="margin-top:10px;width:140px;font-size:11px;color:#8fa4b0;'
@@ -10407,16 +10407,16 @@ function endStory(){
 
 // ===== チュートリアル（初回のみ操作ガイド）=====
 var TUT_STEPS=[
-  {btn:'move',  scene:'move',  title:'いどう',     text:'十字キーの左右で歩く。\n右はしのゴールを目指そう！'},
+  {btn:'move',  scene:'move',  title:'移動',     text:'十字キーの左右で歩く。\n右端のゴールを目指そう！'},
   {btn:'jump',  scene:'jump',  title:'ジャンプ',   text:'青ボタンでジャンプ。\n穴は飛び越えよう！'},
   {btn:'jump2', scene:'djump', title:'2段ジャンプ', text:'スキルを取ると空中でもう1回！\n青ボタンを2回押す。'},
   {btn:'sword', scene:'sword', title:'ソード',     text:'赤ボタンで剣をふる。\n目の前の敵を斬る！'},
-  {btn:'jump',  scene:'stomp', title:'ふみつけ',   text:'ジャンプして敵の上に落ちると\n踏みつけ攻撃！スキル無しでもOK。'},
-  {btn:'laser', scene:'laser', title:'レーザー',   text:NEW_ON?'黄ボタンで前方に大レーザー。\n長く押すほど太く強い（3秒で3倍）！':'黄ボタンで前方に大レーザー。\n回数げんてい・ボスに有効！'},
-  {btn:'guard', scene:'guard', title:'ぼうぎょ',   text:'緑ボタンでガード。\nダメージを大きくカット！'},
-  {btn:'inv',   scene:'inv',   title:'無敵モード',  text:'スキルを全部集めると緑ボタンに✨。\n押すと10秒むてき！1ステージ1回。'},
+  {btn:'jump',  scene:'stomp', title:'踏みつけ',   text:'ジャンプして敵の上に落ちると\n踏みつけ攻撃！スキル無しでもOK。'},
+  {btn:'laser', scene:'laser', title:'レーザー',   text:NEW_ON?'黄ボタンで前方に大レーザー。\n長く押すほど太く強い（3秒で3倍）！':'黄ボタンで前方に大レーザー。\n回数限定・ボスに有効！'},
+  {btn:'guard', scene:'guard', title:'防御',   text:'緑ボタンでガード。\nダメージを大きくカット！'},
+  {btn:'inv',   scene:'inv',   title:'無敵モード',  text:'スキルを全部集めると緑ボタンに✨。\n押すと10秒無敵！1ステージ1回。'},
   {btn:'coin',  scene:'coin',  title:'コイン',     text:'コインを集めると\nスキルが順番に解放される！'},
-  {btn:'goal',  scene:'goal',  title:'ゴール',     text:'右はしの旗がゴール！\nがんばって⚔️'}
+  {btn:'goal',  scene:'goal',  title:'ゴール',     text:'右端の旗がゴール！\nがんばって⚔️'}
 ];
 // ボタン共通スタイル
 var TUT_BTNCSS='position:relative;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:50%;border:3px solid rgba(255,255,255,0.92);box-shadow:0 5px 0 rgba(0,0,0,0.22),0 7px 12px rgba(0,0,0,0.4),0 -4px 9px rgba(0,0,0,0.18) inset;';
@@ -10543,7 +10543,7 @@ function showTutorial(){
   gs='tutorial';
   ov.className='tut';
   var t=TUT_STEPS[tutStep];
-  var lbl=(t.btn==='move')?'左右キー':(t.btn==='coin')?'あつめる':(t.btn==='goal')?'めざす':(t.btn==='inv')?'緑ボタン✨':'このボタン';
+  var lbl=(t.btn==='move')?'左右キー':(t.btn==='coin')?'集める':(t.btn==='goal')?'目指す':(t.btn==='inv')?'緑ボタン✨':'このボタン';
   // ★v298 カードを uiPanel に統一（金の枠は「学習中」の目印なので残す）
   var h='<div class="uiPanel" style="border:2.5px solid #ffd24a;border-radius:18px;padding:15px 17px 13px;max-width:312px;background:linear-gradient(180deg,rgba(40,64,110,0.55),rgba(14,24,46,0.94))">'
     +'<div style="display:flex;align-items:center;justify-content:center;gap:7px;margin-bottom:10px">'
@@ -10560,10 +10560,10 @@ function showTutorial(){
     h+='<div style="width:7px;height:7px;border-radius:50%;background:'+(i===tutStep?'#ffd24a':'rgba(255,255,255,0.3)')+'"></div>';
   }
   h+='</div>'
-    // 「タップでつぎへ」がただの文字で押せる感じがなかったので、他画面と同じボタンの見た目にする。
+    // 「タップで次へ」がただの文字で押せる感じがなかったので、他画面と同じボタンの見た目にする。
     // 画面のどこをタップしても進むので、当たり判定は増やしていない（見た目だけ）。
-    +'<div class="uiBtn go" style="width:100%;box-sizing:border-box;font-size:14px;min-height:46px">▶ タップで'+(tutStep<TUT_STEPS.length-1?'つぎへ':'スタート')+'</div>'
-    +(tutStep>0?'<div style="color:#9fe4ff;font-size:10px;margin-top:8px;opacity:0.85">◀ 右スワイプでもどる</div>':'')
+    +'<div class="uiBtn go" style="width:100%;box-sizing:border-box;font-size:14px;min-height:46px">▶ タップで'+(tutStep<TUT_STEPS.length-1?'次へ':'スタート')+'</div>'
+    +(tutStep>0?'<div style="color:#9fe4ff;font-size:10px;margin-top:8px;opacity:0.85">◀ 右スワイプで戻る</div>':'')
     +'</div>';
   ov.innerHTML=h;
   ov.style.display='flex';
@@ -10616,7 +10616,7 @@ function showRanking(){
     h+='</div>';
   }
   h+='<div style="color:#ffcc44;font-size:11px">BEST: '+bestScore+'</div>'
-    +'<div id="rankBackBtn" class="menuBtnSub" style="margin-top:16px;width:140px">◀ もどる</div>'+navHTML('');
+    +'<div id="rankBackBtn" class="menuBtnSub" style="margin-top:16px;width:140px">◀ 戻る</div>'+navHTML('');
   ov.className='scrollable hasnav';   // ★v280 明示指定（前画面のクラス持ち越しを防ぐ）
   ov.innerHTML=h;
   ov.style.display='flex';
@@ -10658,7 +10658,7 @@ function showTitleScreen(){
     +'<div class="menuRow menuRow4">'
       +'<div id="stageMapBtn" class="menuBtnSub">🗺️<br>ステージ</div>'
       +'<div id="shopBtn" class="menuBtnSub">🛍️<br>ショップ</div>'
-      +'<div id="achBtn" class="menuBtnSub">🎖️<br>じっせき</div>'
+      +'<div id="achBtn" class="menuBtnSub">🎖️<br>実績</div>'
       +'<div id="rankBtn" class="menuBtnSub">🏆<br>ランキング</div>'
     +'</div>'
     +'<div id="howtoBtn" class="btnInfo" style="margin-top:12px;font-size:12px;padding:9px 16px">📖 遊び方</div>'
@@ -10871,7 +10871,7 @@ function showAchievements(){
   ov.classList.remove('home');
   ov.classList.add('scrollable'); // ★これが無いとtouchmoveがpreventDefaultされ縦スクロール不可だった
   var unlocked=unlockedAch.length, total=ACHIEVEMENTS.length;
-  var h='<div class="uiTitle">🎖️ じっせき</div>'
+  var h='<div class="uiTitle">🎖️ 実績</div>'
     +'<div style="color:#9fe4ff;font-size:12px;margin-bottom:4px">達成 '+unlocked+' / '+total+'</div>'
     +'<div style="color:#ffd24a;font-size:13px;font-weight:bold;margin-bottom:12px">💰 所持ゴールド: '+totalGold+'G</div>'
     +'<div style="display:flex;flex-direction:column;gap:5px;width:100%;max-width:320px;margin-bottom:16px">';
@@ -10888,7 +10888,7 @@ function showAchievements(){
       +'</div>';
   }
   h+='</div>'
-    +'<div id="achBackBtn" class="menuBtnSub" style="width:140px">◀ もどる</div>'+navHTML('');
+    +'<div id="achBackBtn" class="menuBtnSub" style="width:140px">◀ 戻る</div>'+navHTML('');
   ov.className='scrollable hasnav';   // ★v280 明示指定（前画面のクラス持ち越しを防ぐ）
   ov.innerHTML=h;
   ov.style.display='flex';
@@ -10921,28 +10921,28 @@ function _sportsThumb(h){   // 運動会の小さい絵（空・旗・芝・ト�
     +'<div style="position:absolute;left:10%;bottom:6%;font-size:'+Math.round(h*0.24)+'px;line-height:1">🏃</div><div style="position:absolute;right:8%;bottom:8%;font-size:'+Math.round(h*0.2)+'px;line-height:1">🏁</div></div>';
 }
 function _sportsNews(){   // 500m走で もらった ゴールド・剣・盾（ゲームを開いたときに受けとった分）
-  return (_taGoldGot>0?'<div style="color:#ffe44d;font-size:11.5px;font-weight:bold;margin-top:3px">💰 ごほうび +'+_taGoldGot+'G を受けとったよ</div>':'')
-    +(_taItemsGot.length?'<div style="color:#ffd0e8;font-size:11.5px;font-weight:bold;margin-top:2px">🎁 '+_taItemsGot.map(function(id){ return id==='kohaku'?'🎀 紅白の剣':'🏅 金メダルの盾'; }).join('・')+' を受けとったよ</div>':'');
+  return (_taGoldGot>0?'<div style="color:#ffe44d;font-size:11.5px;font-weight:bold;margin-top:3px">💰 ご褒美 +'+_taGoldGot+'Gを受け取ったよ</div>':'')
+    +(_taItemsGot.length?'<div style="color:#ffd0e8;font-size:11.5px;font-weight:bold;margin-top:2px">🎁 '+_taItemsGot.map(function(id){ return id==='kohaku'?'🎀 紅白の剣':'🏅 金メダルの盾'; }).join('・')+'を受け取ったよ</div>':'');
 }
 function _openScreen(h){ gs='ranking'; musScene('J'); ov.classList.remove('home'); ov.innerHTML=h; ov.className='scrollable hasnav'; ov.style.display='flex'; ov.scrollTop=0; }
 function showGameSelect(){
   var w=1; for(var i=1;i<=NUM_WORLDS;i++) if((i-1)*STAGES_PER_WORLD+1<=unlockedStage) w=i;   // いま行ける いちばん先のワールドの絵
   var h='<div style="width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;padding-bottom:20px">'
-    +'<div class="uiTitle">🎮 ゲームを えらぶ</div>'
+    +'<div class="uiTitle">🎮 ゲームを選ぶ</div>'
     +'<div id="gselAdv" style="width:100%;margin-top:6px;border-radius:18px;overflow:hidden;box-sizing:border-box;border:3px solid #ffd24a;cursor:pointer;'
       +'background:linear-gradient(180deg,#2b5fb0,#0f2f66);box-shadow:0 6px 0 #0a1f44,0 10px 20px rgba(0,0,0,0.45),0 0 22px rgba(255,210,80,0.35)">'
       +'<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(90deg,rgba(255,210,80,0.45),rgba(255,255,255,0))">'
         +'<span style="font-size:24px;line-height:1">⚔️</span><span style="font-size:19px;font-weight:900;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,0.6)">MyHEROの冒険</span></div>'
       +'<div class="wThumb" style="margin:2px 12px 0;aspect-ratio:256/133;border-radius:10px;box-shadow:0 2px 6px rgba(0,0,0,0.5);background-position:0 '+((w-1)*100/9).toFixed(3)+'%"></div>'
       +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px 12px">'
-        +'<span style="color:#ffd24a;font-weight:bold;font-size:13px;text-align:left">⭐ '+totalStars()+' / '+(MAX_STAGE*3)+'<br><span style="color:#cfe3ff;font-size:11px">ワールド '+w+' まで 行けるよ</span></span>'
-        +'<span class="uiBtn go" style="font-size:16px;padding:7px 18px;min-height:0">▶ あそぶ</span></div></div>'
+        +'<span style="color:#ffd24a;font-weight:bold;font-size:13px;text-align:left">⭐ '+totalStars()+' / '+(MAX_STAGE*3)+'<br><span style="color:#cfe3ff;font-size:11px">ワールド'+w+'まで行けるよ</span></span>'
+        +'<span class="uiBtn go" style="font-size:16px;padding:7px 18px;min-height:0">▶ 遊ぶ</span></div></div>'
     +'<div style="align-self:flex-start;color:#8fc1ff;font-size:12px;font-weight:900;letter-spacing:2px;margin:18px 4px 6px">ミニゲーム</div>'
     +'<div id="gselSports" style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;box-sizing:border-box;cursor:pointer;'
       +'border:2px solid #ff8a5a;background:linear-gradient(180deg,rgba(255,138,90,0.24),rgba(10,24,52,0.85));box-shadow:0 3px 8px rgba(0,0,0,0.4)">'
       +_sportsThumb(92)
       +'<div style="flex:1 1 auto;min-width:0;text-align:left"><div style="color:#fff;font-size:15px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,0.6)">🏅 MyHEROの大運動会</div>'
-        +'<div style="color:#ffd9c0;font-size:11px;font-weight:bold">500m走 ほか</div>'+(_sportsNews()?'<div style="color:#ffe44d;font-size:11px;font-weight:bold;margin-top:2px">🎁 ごほうびが とどいたよ！</div>':'')+'</div>'   // くわしくは 大運動会の画面
+        +'<div style="color:#ffd9c0;font-size:11px;font-weight:bold">500m走ほか</div>'+(_sportsNews()?'<div style="color:#ffe44d;font-size:11px;font-weight:bold;margin-top:2px">🎁 ご褒美が届いたよ！</div>':'')+'</div>'   // くわしくは 大運動会の画面
       +'<span style="color:#ffd24a;font-size:20px;font-weight:900">▶</span></div>'
     +'<div id="gselBack" class="menuBtnSub" style="width:160px;margin-top:20px">◀ ホームに戻る</div>'
     +'</div>'+navHTML('world');
@@ -10954,14 +10954,14 @@ function showGameSelect(){
     var k=document.getElementById('gselBack'); if(k) _csTap(k,function(){ ov.classList.remove('scrollable'); gs='title'; showTitleScreen(); });
   },30);
 }
-// ★v381 テスト版：大運動会の 種目を えらぶ画面。500m走（test/ta3d.html）・★v382 玉入れ（test/tamaire.html・試作1）。のこり（応援団・組体操）は「じゅんび中」
+// ★v381 テスト版：大運動会の 種目を えらぶ画面。500m走（test/ta3d.html）・★v382 玉入れ（test/tamaire.html・試作1）。のこり（応援団・組体操）は「準備中」
 function showSportsDay(){
-  var best=0; try{ (JSON.parse(localStorage.getItem('ta3d_rank_500r')||'[]')||[]).forEach(function(e){ if(e && e.t!=null && (!best || e.t<best)) best=e.t; }); }catch(e){}   // 500m走の じこベスト（500m走のページの記録）
+  var best=0; try{ (JSON.parse(localStorage.getItem('ta3d_rank_500r')||'[]')||[]).forEach(function(e){ if(e && e.t!=null && (!best || e.t<best)) best=e.t; }); }catch(e){}   // 500m走の 自己ベスト（500m走のページの記録）
   function bt(t){ t=Math.floor(t*10+1e-6)/10; var m=Math.floor(t/60), r=(t-m*60).toFixed(1); return m+':'+(r.length<4?'0':'')+r; }
-  var tb=0; try{ tb=(JSON.parse(localStorage.getItem('tama_rec')||'{}')||{}).best||0; }catch(e){}   // ★v382 玉入れの じこベスト（じぶんが入れた数。玉入れのページの記録）
+  var tb=0; try{ tb=(JSON.parse(localStorage.getItem('tama_rec')||'{}')||{}).best||0; }catch(e){}   // ★v382 玉入れの 自己ベスト（じぶんが入れた数。玉入れのページの記録）
   function soon(ic,nm,tx){ return '<div style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;box-sizing:border-box;border:2px dashed rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);opacity:0.7">'
     +'<span style="flex:0 0 auto;width:46px;font-size:30px;line-height:1;text-align:center">'+ic+'</span><div style="flex:1;text-align:left"><div style="color:#fff;font-size:14px;font-weight:900">'+nm+'</div><div style="color:#b4c6dc;font-size:11px;font-weight:bold">'+tx+'</div></div>'
-    +'<span style="color:#ffd24a;font-size:11px;font-weight:900;white-space:nowrap">じゅんび中</span></div>'; }
+    +'<span style="color:#ffd24a;font-size:11px;font-weight:900;white-space:nowrap">準備中</span></div>'; }
   var h='<div style="width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:10px;padding-bottom:20px">'
     +'<div class="uiTitle">🏅 MyHEROの大運動会</div>'
     +'<div id="sd500" style="width:100%;border-radius:18px;overflow:hidden;box-sizing:border-box;border:3px solid #ff8a5a;cursor:pointer;'
@@ -10969,20 +10969,20 @@ function showSportsDay(){
       +'<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(90deg,rgba(255,138,90,0.55),rgba(255,255,255,0))">'
         +'<span style="font-size:22px;line-height:1">🏁</span><span style="font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,0.6)">500m走</span></div>'
       +'<div style="display:flex;align-items:center;gap:10px;padding:8px 12px 12px">'+_sportsThumb(130)
-        +'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="color:#dfeeff;font-size:11px;font-weight:bold">じこベスト<br><span style="color:#ffe44d;font-size:17px;font-weight:900">'+(best?bt(best):'--:--.-')+'</span></div>'
-        +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ はしる</span></div></div>'
+        +'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="color:#dfeeff;font-size:11px;font-weight:bold">自己ベスト<br><span style="color:#ffe44d;font-size:17px;font-weight:900">'+(best?bt(best):'--:--.-')+'</span></div>'
+        +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ 走る</span></div></div>'
       +(_sportsNews()?'<div style="padding:0 12px 10px;text-align:left">'+_sportsNews()+'</div>':'')+'</div>'
-    +(!TEST_MODE?soon('🧺','玉入れ','あかぐみ たい しろぐみで 玉を なげよう'):'<div id="sdTama" style="width:100%;border-radius:18px;overflow:hidden;box-sizing:border-box;border:3px solid #ff5a6e;cursor:pointer;'   /* ★v382 玉入れ（試作1・test/tamaire.html）。★v388 本番は じゅんび中（テスト版だけ あそべる） */
+    +(!TEST_MODE?soon('🧺','玉入れ','赤組対白組で玉を投げよう'):'<div id="sdTama" style="width:100%;border-radius:18px;overflow:hidden;box-sizing:border-box;border:3px solid #ff5a6e;cursor:pointer;'   /* ★v382 玉入れ（試作1・test/tamaire.html）。★v388 本番は 準備中（テスト版だけ あそべる） */
       +'background:linear-gradient(180deg,rgba(255,90,110,0.28),rgba(10,24,52,0.9));box-shadow:0 6px 0 #5a1220,0 10px 20px rgba(0,0,0,0.45)">'
       +'<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(90deg,rgba(255,90,110,0.55),rgba(255,255,255,0))">'
         +'<span style="font-size:22px;line-height:1">🧺</span><span style="font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,0.6)">玉入れ</span>'
-        +'<span style="margin-left:auto;color:#ffd24a;font-size:11px;font-weight:900">しさく</span></div>'
+        +'<span style="margin-left:auto;color:#ffd24a;font-size:11px;font-weight:900">試作</span></div>'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 12px">'
-        +'<div style="color:#dfeeff;font-size:12px;font-weight:bold;text-align:left;line-height:1.5">あかぐみ たい しろぐみ<br>じこベスト <span style="color:#ffe44d;font-size:17px;font-weight:900">'+tb+'こ</span></div>'
-        +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ なげる</span></div></div>')
-    +soon('📣','応援団','リズムに あわせて 応援しよう')
-    +soon('🤸','組体操','みんなで ピラミッドを つくろう')
-    +'<div id="sdBack" class="menuBtnSub" style="width:160px;margin-top:10px">◀ もどる</div>'
+        +'<div style="color:#dfeeff;font-size:12px;font-weight:bold;text-align:left;line-height:1.5">赤組 対 白組<br>自己ベスト <span style="color:#ffe44d;font-size:17px;font-weight:900">'+tb+'こ</span></div>'
+        +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ 投げる</span></div></div>')
+    +soon('📣','応援団','リズムに合わせて応援しよう')
+    +soon('🤸','組体操','みんなでピラミッドを作ろう')
+    +'<div id="sdBack" class="menuBtnSub" style="width:160px;margin-top:10px">◀ 戻る</div>'
     +'</div>'+navHTML('world');
   _openScreen(h);
   setTimeout(function(){
@@ -10999,7 +10999,7 @@ function showStageMap(){
   var h='<div style="width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;padding-bottom:20px">'
     +'<div class="uiTitle">🗺️ ステージ選択</div>'
     +'<div style="color:#ffd24a;font-size:13px;font-weight:bold;margin-bottom:'+(taUnlocked() && !GAME_SEL_ON?8:16)+'px">⭐ '+totalStars()+' / '+(MAX_STAGE*3)+'</div>'
-    +(taUnlocked() && !GAME_SEL_ON?'<div style="display:flex;gap:6px;margin-bottom:12px"><div id="mapModeN" class="uiBtn '+(TA_ON?'info':'go')+'" style="width:128px;font-size:13px;min-height:36px">⭐ ふつう</div>'   // ★v366 全クリアのあと
+    +(taUnlocked() && !GAME_SEL_ON?'<div style="display:flex;gap:6px;margin-bottom:12px"><div id="mapModeN" class="uiBtn '+(TA_ON?'info':'go')+'" style="width:128px;font-size:13px;min-height:36px">⭐ 通常</div>'   // ★v366 全クリアのあと
       +'<div id="mapModeT" class="uiBtn '+(TA_ON?'go':'info')+'" style="width:150px;font-size:13px;min-height:36px">⏱ タイムアタック</div></div>':'')
     // ★v243 ワールドを 2列に。1ワールド=1ステージなので縦1列だと全長1711px（2.5画面分）あった。
     +'<div style="width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start">';
@@ -11047,7 +11047,7 @@ function showStageMap(){
     //   一番下までスクロールした時に出ればよい（実機フィードバック）。
     //   ステージはセルをタップした時点で始まるので開始ボタンも不要。
     +'<div style="width:100%;padding:20px 0 6px;display:flex;flex-direction:column;align-items:center;gap:9px">'
-    +'<div id="mapBackBtn" class="menuBtnSub" style="width:160px">'+(GAME_SEL_ON?'◀ もどる':'◀ ホームに戻る')+'</div>'   // ★v381 テスト版は ゲームの選択へ
+    +'<div id="mapBackBtn" class="menuBtnSub" style="width:160px">'+(GAME_SEL_ON?'◀ 戻る':'◀ ホームに戻る')+'</div>'   // ★v381 テスト版は ゲームの選択へ
     +'</div></div>'+navHTML('world');
   ov.innerHTML=h;
   // ★v280 className を明示指定する（add だと前の画面の csfull 等が残る）
@@ -11115,7 +11115,7 @@ function taCardHTML(){
       +'<div style="flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;width:56px">'
         +'<div style="font-size:24px;line-height:1">'+(b?(TA_MEDAL[taMedal(0,b)]||'⏱'):'⏱')+'</div><div style="font-size:11px;color:#dfeeff;font-weight:bold">'+(b?taFmt(b):'--:--')+'</div></div>'
     +'</div>'
-    +'<div style="color:#ffe9a8;font-size:12px;font-weight:bold;padding:0 9px 8px">👾 '+TA_NEED_K+'体 ＋ '+coinIconHTML()+' '+TA_NEED_C+'枚 で ゴール！</div>'
+    +'<div style="color:#ffe9a8;font-size:12px;font-weight:bold;padding:0 9px 8px">👾 '+TA_NEED_K+'体 ＋ '+coinIconHTML()+' '+TA_NEED_C+'枚でゴール！</div>'
   +'</div>';
 }
 // ★v376 テスト版だけ：番外編「1km タイムアタック（うしろから見る試作）」への入口。別のページ test/ta3d.html を開く（ゲーム本体には入っていない）
@@ -11124,9 +11124,9 @@ function taCardHTML(){
 function taExtraHTML(){
   return '<div id="taExtra" style="grid-column:1/-1;border-radius:14px;box-sizing:border-box;border:2px dashed #ffd24a;background:linear-gradient(180deg,rgba(255,210,74,0.16),rgba(10,24,52,0.85));padding:9px 11px;cursor:pointer;display:flex;align-items:center;gap:10px">'
     +'<span style="font-size:26px;line-height:1">🏁</span><div style="text-align:left"><div style="color:#ffe9a8;font-size:11px;font-weight:bold;letter-spacing:1px">番外編（試作）</div>'
-    +'<div style="color:#fff;font-size:14px;font-weight:bold">500m タイムアタック ▶</div><div style="color:#cfe3ff;font-size:11px">うしろから見て走る 新しい遊び。別のページが開くよ</div>'
-    +(_taGoldGot>0?'<div style="color:#ffe44d;font-size:12px;font-weight:bold;margin-top:3px">💰 番外編のごほうび +'+_taGoldGot+'G を受けとったよ</div>':'')
-    +(_taItemsGot.length?'<div style="color:#ffd0e8;font-size:12px;font-weight:bold;margin-top:3px">🎁 '+_taItemsGot.map(function(id){ return id==='kohaku'?'🎀 紅白の剣':'🏅 金メダルの盾'; }).join('・')+' を受けとったよ（そうびで えらべるよ）</div>':'')+'</div></div>';   // ★v379
+    +'<div style="color:#fff;font-size:14px;font-weight:bold">500m タイムアタック ▶</div><div style="color:#cfe3ff;font-size:11px">後ろから見て走る新しい遊び。別のページが開くよ</div>'
+    +(_taGoldGot>0?'<div style="color:#ffe44d;font-size:12px;font-weight:bold;margin-top:3px">💰 番外編のごほうび +'+_taGoldGot+'Gを受け取ったよ</div>':'')
+    +(_taItemsGot.length?'<div style="color:#ffd0e8;font-size:12px;font-weight:bold;margin-top:3px">🎁 '+_taItemsGot.map(function(id){ return id==='kohaku'?'🎀 紅白の剣':'🏅 金メダルの盾'; }).join('・')+'を受け取ったよ（装備で選べるよ）</div>':'')+'</div></div>';   // ★v379
 }
 // マップから特定ステージで開始（キャラ選択へ）
 function startStageFromMap(s){
@@ -11178,7 +11178,7 @@ function showStageClear(star, scoreRate){
     var _needC=Math.max(0,Math.ceil(STAR_COIN*stageCoinTotal)-stageCoinGot);
     if(_hasE && _needE>0 && _needE<=_restE) _tip='敵をあと'+_needE+'体倒すと ★'+_tgt+'！';
     else if(_hasC && _needC>0 && _needC<=_restC) _tip='コインをあと'+_needC+'枚取ると ★'+_tgt+'！';
-    else if(_tgt===3) _tip='ダメージを受けずにクリアすると ★3！';
+    else if(_tgt===3) _tip='ダメージを受けずにクリアすると★3！';
   }
   var _say=(star>=3)?'⭐ パーフェクト！ ⭐':_tip;
   if(TA_ON && lastTA){ var _P=taPar(level);   // ★v366 タイムアタック：タイム・メダル・自己ベスト（★のヒントの代わり）
@@ -11287,7 +11287,7 @@ function showEnding(star,first){
     +'<div class="scDiv"><b></b></div>'
     +'<div class="scRew">'
       +(first?'<div style="display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:26px">🎁</span><span style="color:#ffd24a;font-size:26px;font-weight:900">+'+(ENDING_GOLD+lastEarnedGold)+'G</span></div>'
-        +'<div style="color:#cda84a;font-size:12px;font-weight:bold">全クリアのごほうび '+ENDING_GOLD+'G ＋ このステージ '+lastEarnedGold+'G</div>'
+        +'<div style="color:#cda84a;font-size:12px;font-weight:bold">全クリアのご褒美 '+ENDING_GOLD+'G ＋ このステージ '+lastEarnedGold+'G</div>'
        :'<div style="display:flex;align-items:center;justify-content:center;gap:8px"><span style="font-size:26px">💰</span><span style="color:#ffd24a;font-size:26px;font-weight:900">+'+lastEarnedGold+'G</span></div>')
       +'<div style="color:#bda86a;font-size:12px;margin-top:3px">所持 '+totalGold+'G</div>'
     +'</div>'
@@ -11314,8 +11314,8 @@ function showEnding(star,first){
 // ★v368 冒険の記録の画面（テスト版のみ）：ヒーローを選ぶ → 誕生・クリアの数・アイテムの数 → 時系列（古い順）の記録
 function recFmt(t){ var d=new Date(t), z=function(n){ return (n<10?'0':'')+n; }; return d.getFullYear()+'/'+z(d.getMonth()+1)+'/'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes()); }
 function recLine(e,nm){   // [アイコン, 文]。知らない種類（新しい版で足した記録）は null＝出さない
-  if(e.k==='born') return e.how==='make'?['🐣','「'+nm+'」が誕生した！']:['🎉',nm+' と はじめて冒険に出た！'];
-  if(e.k==='clear'){ var w=stageWorld(e.s); return ['🚩','ワールド'+w+'「'+(WORLD_NAMES[w-1]||'')+'」<span style="white-space:nowrap"> はじめてクリア！</span>'+(e.st?' <span style="color:#ffd24a;white-space:nowrap">'+new Array(e.st+1).join('★')+'</span>':'')]; }
+  if(e.k==='born') return e.how==='make'?['🐣','「'+nm+'」が誕生した！']:['🎉',nm+'と初めて冒険に出た！'];
+  if(e.k==='clear'){ var w=stageWorld(e.s); return ['🚩','ワールド'+w+'「'+(WORLD_NAMES[w-1]||'')+'」<span style="white-space:nowrap">初めてクリア！</span>'+(e.st?' <span style="color:#ffd24a;white-space:nowrap">'+new Array(e.st+1).join('★')+'</span>':'')]; }
   if(e.k==='item'){ var ic={sword:'⚔️',shield:'🛡️',outfit:'👕',perk:'✨',skill:'📈'}[e.kind]||'🎁'; return [ic,'<b>'+_escHtml(e.n||'')+'</b> を手に入れた'+(e.via==='shop'?'<span style="color:#9fb6c2;white-space:nowrap">（ショップ）</span>':'')]; }
   return null;
 }
@@ -11340,26 +11340,26 @@ function showRecords(sel){
     ids.forEach(function(k){ s+='<div class="recHero uiBtn '+(k===sel?'go':'info')+'" data-id="'+_escHtml(k)+'" style="font-size:12px;min-height:32px;padding:5px 11px">'+_escHtml(recHeroName(k))+'</div>'; });
     s+='</div>';
   }
-  if(!sel){ s+='<div style="color:#dfeeff;font-size:14px;line-height:1.8;text-align:center;padding:18px 0">まだ記録がないよ。<br>ヒーローをえらんで 冒険に出かけよう！</div>'; }
+  if(!sel){ s+='<div style="color:#dfeeff;font-size:14px;line-height:1.8;text-align:center;padding:18px 0">まだ記録がないよ。<br>ヒーローを選んで冒険に出かけよう！</div>'; }
   else {
     s+='<div style="color:#ffe44d;font-size:20px;font-weight:bold;padding:0 2px 6px;'+_ln+'">'+_escHtml(nm)+'</div>'
       +_row('誕生', born?recFmt(born.t):'<span style="color:#9fb6c2;font-weight:normal">わからない</span>')
       +_row('クリアしたワールド', '<span style="color:#ffe44d">'+nClr+'</span> / '+NUM_WORLDS)
       +_row('手に入れたアイテム', '<span style="color:#ffe44d">'+nItem+'</span>');
-    s+='<div style="color:#8fa6bd;font-size:12px;font-weight:bold;letter-spacing:2px;margin:20px 2px 2px">あしあと</div>';
+    s+='<div style="color:#8fa6bd;font-size:12px;font-weight:bold;letter-spacing:2px;margin:20px 2px 2px">足跡</div>';
     var shown=0;
     for(i=0;i<ev.length;i++){ var L=recLine(ev[i],nm); if(!L) continue; shown++;
       s+='<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 2px;'+_ln+'">'
         +'<div style="flex:0 0 24px;text-align:center;font-size:17px;line-height:1.35">'+L[0]+'</div>'
         +'<div style="min-width:0"><div style="color:#fff;font-size:14px;line-height:1.5">'+L[1]+'</div><div style="color:#8fa6bd;font-size:11px;margin-top:1px">'+recFmt(ev[i].t)+'</div></div></div>';
     }
-    if(!shown) s+='<div style="color:#dfeeff;font-size:13px;padding:12px 2px">まだ ないよ。冒険に出かけよう！</div>';
+    if(!shown) s+='<div style="color:#dfeeff;font-size:13px;padding:12px 2px">まだないよ。冒険に出かけよう！</div>';
   }
-  s+='<div style="color:#8fa6bd;font-size:11px;line-height:1.7;margin-top:16px;padding:0 2px">記録は '+recFmt(_rec.since)+' から。<br>それより前は 日時がわからないので のせていないよ。</div>';
+  s+='<div style="color:#8fa6bd;font-size:11px;line-height:1.7;margin-top:16px;padding:0 2px">記録は '+recFmt(_rec.since)+'から。<br>それより前は日時がわからないので載せていないよ。</div>';
   s+='<div id="recBack" class="uiBtn info" style="width:200px;margin:22px auto 0">◀ ホームに戻る</div>';
   if(TEST_MODE){ var ng=(store.get('yk_nogrant')==='1');   // テスト版：持ち物を全部もらった状態だと、ショップで買えない＝アイテムの記録を確かめられないので
     //   ★v373 ふつうのボタンと同じ見た目だった（しかも文字が はみ出していた）→ いちばん下に、点線の小さい文字で（テストの道具だと分かるように）
-    s+='<div id="recTest" style="align-self:center;margin-top:26px;padding:7px 12px;border:1px dashed rgba(160,180,200,0.45);border-radius:6px;color:#8fa6bd;font-size:11px;line-height:1.5;text-align:center;cursor:pointer">🧪 テスト用：'+(ng?'持ち物を全部もどす':'持ち物を空にする<br>（ショップで買い直して 記録をためす）')+'</div>';
+    s+='<div id="recTest" style="align-self:center;margin-top:26px;padding:7px 12px;border:1px dashed rgba(160,180,200,0.45);border-radius:6px;color:#8fa6bd;font-size:11px;line-height:1.5;text-align:center;cursor:pointer">🧪 テスト用：'+(ng?'持ち物を全部戻す':'持ち物を空にする<br>（ショップで買い直して記録を試す）')+'</div>';
   }
   s+='</div>';
   ov.className='scrollable opaque'; ov.innerHTML=s; ov.style.display='flex'; ov.scrollTop=0;
@@ -11368,7 +11368,7 @@ function showRecords(sel){
     _csTap(document.getElementById('recBack'),function(){ gs='title'; showTitleScreen(); });
     var rt=document.getElementById('recTest');
     if(rt){ var armed=false; _csTap(rt,function(){
-      if(!armed){ armed=true; rt.textContent='⚠ もう一度おすと 実行（テスト版のセーブだけ）'; rt.style.color='#ffd24a'; rt.style.borderColor='#ffd24a'; return; }
+      if(!armed){ armed=true; rt.textContent='⚠ もう一度押すと実行（テスト版のセーブだけ）'; rt.style.color='#ffd24a'; rt.style.borderColor='#ffd24a'; return; }
       if(store.get('yk_nogrant')==='1'){ store.set('yk_nogrant',''); [SWORD_SKINS,OUTFIT_SKINS,SHIELD_SKINS,PERK_SHOP].forEach(function(list){ list.forEach(function(it){ if(it.id && !it.ta && ownedItems.indexOf(it.id)<0) ownedItems.push(it.id); }); }); taItemGrant(); }
       else { store.set('yk_nogrant','1'); ownedItems=['normal','silver','default']; equipItem('silver','sword'); equipItem('normal','shield'); equipItem('default','outfit'); }
       store.set('yk_owned',JSON.stringify(ownedItems)); showRecords(sel);
@@ -11384,16 +11384,16 @@ function showRecords(sel){
 //   答えの材料はゲームの定数・関数から読む（WORLD_NAMES・lvCfg・SWORD_SKINS・SHIELD_SKINS・OUTFIT_SKINS・PERK_SHOP・SKILL_SHOP・CHARS・STAR_*・TA_*）。
 //   まものが出てくるワールドだけは buildWorld の決まり（groundPool・flyPool）を ENEMY_KB に書き写した（buildWorld を変えたらここも）
 var ENEMY_KB={
-  normal:{n:'ふつうのまもの', w:1, kw:['ふつうのまもの','ざこ'], a:'歩いてくるだけ。ふみつけ か 剣で たおせるよ。'},
-  giant:{n:'おおきいまもの', w:2, kw:['おおき','でか','巨体','きょたい'], a:'からだが大きくて、ぶつかると いたいよ。はなれた所から 剣か、上から ふみつけよう。'},
-  fast:{n:'はやいまもの', w:3, kw:['はやいまもの','速いまもの','はやいてき','速い敵'], a:'足がはやい。あわてず ジャンプで よけて、ふみつけ か 剣で。'},
-  spiky:{n:'トゲトゲ', w:3, kw:['とげ'], a:'トゲがあるから ふめないよ（ふむと ダメージ）。剣で たおそう。'},
-  shooter:{n:'ビームをうつまもの', w:4, kw:['びーむ','うってく','うつまもの','しゅーたー'], a:'ビームを うってくるよ。盾のスキルが あれば、緑ボタンで ガードできる。'},
-  fire:{n:'火のまもの', w:4, kw:['火のまもの','ひのまもの','かぼちゃ','火の玉','ひのたま'], a:'火の玉を なげてくるよ。盾で ガードできる。近づいて 剣か ふみつけ。'},
-  fly:{n:'空をとぶまもの', w:5, kw:['とぶまもの','空のまもの','そらのまもの','こうもり','飛ぶ敵','とぶてき'], a:'空を とんでくるよ。ジャンプして 剣か ふみつけ。'},
-  diver:{n:'急降下するまもの', w:5, kw:['きゅうこうか','急降下','おりてく'], a:'上から いきなり 下りてくるよ。止まらずに 動いて よけよう。'},
-  ghost:{n:'おばけ', w:6, kw:['おばけ','ごーすと','ゆうれい','幽霊'], a:'ふみつけは きかないよ。剣は スキル「無敵」を 持っていると きく。レーザーでも たおせる。むりせず よけてもOK。'},
-  bomber:{n:'ばくだんを落とすまもの', w:6, kw:['ばくだん','爆弾','ぼむ'], a:'ばくだんは 盾で ふせげないよ。真下に いないように しよう。'}
+  normal:{n:'普通の魔物', w:1, kw:['ふつうのまもの','ざこ'], a:'歩いてくるだけ。踏みつけか剣で倒せるよ。'},
+  giant:{n:'大きい魔物', w:2, kw:['おおき','でか','巨体','きょたい'], a:'体が大きくて、ぶつかると痛いよ。離れた所から剣か、上から踏みつけよう。'},
+  fast:{n:'速い魔物', w:3, kw:['はやいまもの','速いまもの','はやいてき','速い敵'], a:'足が速い。慌てずジャンプで避けて、踏みつけか剣で。'},
+  spiky:{n:'トゲトゲ', w:3, kw:['とげ'], a:'トゲがあるから踏めないよ（踏むとダメージ）。剣で倒そう。'},
+  shooter:{n:'ビームを撃つ魔物', w:4, kw:['びーむ','うってく','うつまもの','しゅーたー'], a:'ビームを撃ってくるよ。盾のスキルがあれば、緑ボタンでガードできる。'},
+  fire:{n:'火の魔物', w:4, kw:['火のまもの','ひのまもの','かぼちゃ','火の玉','ひのたま'], a:'火の玉を投げてくるよ。盾でガードできる。近づいて剣か踏みつけ。'},
+  fly:{n:'空を飛ぶ魔物', w:5, kw:['とぶまもの','空のまもの','そらのまもの','こうもり','飛ぶ敵','とぶてき'], a:'空を飛んでくるよ。ジャンプして剣か踏みつけ。'},
+  diver:{n:'急降下する魔物', w:5, kw:['きゅうこうか','急降下','おりてく'], a:'上からいきなり下りてくるよ。止まらずに動いて避けよう。'},
+  ghost:{n:'おばけ', w:6, kw:['おばけ','ごーすと','ゆうれい','幽霊'], a:'踏みつけは効かないよ。剣はスキル「無敵」を持っていると効く。レーザーでも倒せる。無理せず避けてもOK。'},
+  bomber:{n:'爆弾を落とす魔物', w:6, kw:['ばくだん','爆弾','ぼむ'], a:'爆弾は盾で防げないよ。真下にいないようにしよう。'}
 };
 function gNorm(s){
   s=String(s||'').replace(/[Ａ-Ｚａ-ｚ０-９]/g,function(c){ return String.fromCharCode(c.charCodeAt(0)-0xFEE0); }).toLowerCase();
@@ -11413,29 +11413,29 @@ function gCtx(){
   return {w:stageWorld(lv), lv:lv, name:recHeroName(hid)||'', cid:selectedChar, trait:c.traitName||'', traitDesc:c.traitDesc||'',
     sword:eqSword(), shield:eqShield(), outfit:eqOutfit(), skLv:savedSkillLv, gold:totalGold};
 }
-function gEqLine(x){ return 'いまの そうび：'+x.sword.name+'・'+x.shield.name+'・'+x.outfit.name; }
+function gEqLine(x){ return '今の装備：'+x.sword.name+'・'+x.shield.name+'・'+x.outfit.name; }
 function gUsable(it){ return !it.hero || selectedChar==='custom'; }
 function gPick(list,x,cur){   // 持っていない・使える物の中で、いちばん安い次の1つ（買えるかどうかも）
   var best=null; for(var i=0;i<list.length;i++){ var it=list[i]; if(ownedItems.indexOf(it.id)>=0 || !gUsable(it) || !it.price) continue; if(!best || it.price<best.price) best=it; }
   return best;
 }
-function gItemLine(it){ return (it.icon||'')+' '+it.name+'：'+(it.desc||'')+(it.ta?'（番外編の ごほうび）':(it.price?'（'+it.price+'G）':'（さいしょから）'))+(it.hero?' ⭐マイヒーロー専用':'')+(ownedItems.indexOf(it.id)>=0?' ✓持ってる':''); }
+function gItemLine(it){ return (it.icon||'')+' '+it.name+'：'+(it.desc||'')+(it.ta?'（大運動会のご褒美）':(it.price?'（'+it.price+'G）':'（最初から）'))+(it.hero?' ⭐マイヒーロー専用':'')+(ownedItems.indexOf(it.id)>=0?' ✓持ってる':''); }
 function gShop(kind,list,x,curIt){
   var lines=[], i, named=null;
   for(i=0;i<list.length;i++) if(x.q.indexOf(gNorm(list[i].name))>=0) named=list[i];
   if(named){
     lines.push(gItemLine(named));
-    if(named.hero && selectedChar!=='custom') lines.push('⭐ マイヒーローだけが 使えるよ。');
-    else if(named.ta && ownedItems.indexOf(named.id)<0) lines.push('🏅 '+named.taHow+'。お金では 買えないよ。');   // ★v379 番外編のごほうび
-    else if(ownedItems.indexOf(named.id)<0) lines.push(x.gold>=named.price?'いま '+x.gold+'G 持ってるから 買えるよ！（ショップ）':'あと '+(named.price-x.gold)+'G で 買えるよ。');
-    else if(curIt.id!==named.id) lines.push('持ってるよ。そうび画面で 付けかえられる。');
-    else lines.push('いま そうびしてるよ！');
+    if(named.hero && selectedChar!=='custom') lines.push('⭐ マイヒーローだけが使えるよ。');
+    else if(named.ta && ownedItems.indexOf(named.id)<0) lines.push('🏅 '+named.taHow+'。お金では買えないよ。');   // ★v379 番外編のごほうび
+    else if(ownedItems.indexOf(named.id)<0) lines.push(x.gold>=named.price?'いま '+x.gold+'G持ってるから買えるよ！（ショップ）':'あと '+(named.price-x.gold)+'Gで買えるよ。');
+    else if(curIt.id!==named.id) lines.push('持ってるよ。装備画面で付け替えられる。');
+    else lines.push('今装備してるよ！');
     return lines.join('\n');
   }
-  lines.push('いまの'+kind+'は '+curIt.name+'（'+(curIt.desc||'')+'）。');
+  lines.push('今の'+kind+'は'+curIt.name+'（'+(curIt.desc||'')+'）。');
   var nx=gPick(list,x);
-  if(nx) lines.push('つぎの おすすめは '+nx.icon+' '+nx.name+'：'+nx.desc+'（'+nx.price+'G）。'+(x.gold>=nx.price?'いまの お金で 買えるよ！':'あと '+(nx.price-x.gold)+'G'));
-  else lines.push('使える'+kind+'は ぜんぶ 持ってるよ。そうび画面で 付けかえてね。');
+  if(nx) lines.push('次のおすすめは'+nx.icon+' '+nx.name+'：'+nx.desc+'（'+nx.price+'G）。'+(x.gold>=nx.price?'今のお金で買えるよ！':'あと '+(nx.price-x.gold)+'G'));
+  else lines.push('使える'+kind+'は全部持ってるよ。装備画面で付け替えてね。');
   lines.push('');
   for(i=0;i<list.length;i++) lines.push(gItemLine(list[i]));
   return lines.join('\n');
@@ -11443,39 +11443,39 @@ function gShop(kind,list,x,curIt){
 function gEnemiesOf(w){ var a=[]; for(var k in ENEMY_KB) if(ENEMY_KB[k].w<=w) a.push(ENEMY_KB[k].n); return a; }
 function gStage(w,x){
   var s=(w-1)*STAGES_PER_WORLD+1, c=lvCfg(s), L=WORLD_LEN[w-1], st=getStageStar(s), t=[];
-  t.push((WORLD_ICONS[w-1]||'')+' ワールド'+w+'「'+WORLD_NAMES[w-1]+'」'+(w===x.w?'（いまのステージ）':'')+(st?'　'+new Array(st+1).join('★'):''));
-  t.push('・まもの：だいたい '+Math.round(c.enemyN*L)+'体（1体の体力 '+c.enemyHp+'）');
-  t.push('　出てくるのは '+gEnemiesOf(w).join('・'));
-  t.push('・あな：だいたい '+Math.round(c.holes*L)+'こ');
+  t.push((WORLD_ICONS[w-1]||'')+' ワールド'+w+'「'+WORLD_NAMES[w-1]+'」'+(w===x.w?'（今のステージ）':'')+(st?'　'+new Array(st+1).join('★'):''));
+  t.push('・魔物：だいたい'+Math.round(c.enemyN*L)+'体（1体の体力 '+c.enemyHp+'）');
+  t.push('　出てくるのは'+gEnemiesOf(w).join('・'));
+  t.push('・穴：だいたい'+Math.round(c.holes*L)+'こ');
   t.push('・ボス：体力 '+c.bossHp);
   t.push('');
   var tip=[];
-  if(w<=2) tip.push('まものは 上から ふみつけると たおせるよ。コインを10枚とると スキルが ふえる！');
-  if(w>=3) tip.push('トゲトゲは ふめないので 剣で。');
-  if(w>=4) tip.push('ビームや 火の玉は 盾（緑ボタン）で ガード。');
-  if(w>=5) tip.push('空のまものは ジャンプして 剣で。');
-  if(w>=6) tip.push('おばけは 剣が きかないことがある（スキル「無敵」が いる）。ばくだんは 盾で ふせげないよ。');
-  if(c.late) tip.push('浮き台の上や 高い所にも まものが いるよ。地面と 台を 使い分けよう。');
-  if(w>=6){ var pk=0; for(var i=0;i<PERK_SHOP.length;i++) if(hasPerk(PERK_SHOP[i].id)) pk++; if(!pk) tip.push('固有スキル（ショップ）が あると ぐっと楽になるよ。'); }
-  if(w>=9 && x.skLv<2) tip.push('スキル「ソード」を ショップで 先に 買っておこう。');
-  if(w>=7 && !(x.outfit.dmgCut||x.outfit.hpBonus)) tip.push('鎧を 着ると ダメージが へるよ（いまは '+x.outfit.name+'）。');
+  if(w<=2) tip.push('魔物は上から踏みつけると倒せるよ。コインを10枚取るとスキルが増える！');
+  if(w>=3) tip.push('トゲトゲは踏めないので剣で。');
+  if(w>=4) tip.push('ビームや火の玉は盾（緑ボタン）でガード。');
+  if(w>=5) tip.push('空の魔物はジャンプして剣で。');
+  if(w>=6) tip.push('おばけは剣が効かないことがある（スキル「無敵」がいる）。爆弾は盾で防げないよ。');
+  if(c.late) tip.push('浮き台の上や高い所にも魔物がいるよ。地面と台を使い分けよう。');
+  if(w>=6){ var pk=0; for(var i=0;i<PERK_SHOP.length;i++) if(hasPerk(PERK_SHOP[i].id)) pk++; if(!pk) tip.push('固有スキル（ショップ）があるとぐっと楽になるよ。'); }
+  if(w>=9 && x.skLv<2) tip.push('スキル「ソード」をショップで先に買っておこう。');
+  if(w>=7 && !(x.outfit.dmgCut||x.outfit.hpBonus)) tip.push('鎧を着るとダメージが減るよ（今は'+x.outfit.name+'）。');
   t.push('💡 コツ'); tip.forEach(function(v){ t.push('・'+v); });
   return t.join('\n');
 }
 function gBoss(w,x){
-  var c=lvCfg((w-1)*STAGES_PER_WORLD+1), t=['🐉 ワールド'+w+' のボス：体力 '+c.bossHp];
+  var c=lvCfg((w-1)*STAGES_PER_WORLD+1), t=['🐉 ワールド'+w+'のボス：体力'+c.bossHp];
   if(NEW_ON){
-    t.push('ボスは じゅんばんに 動くよ：');
-    t.push('① 口が 光ったら → 火の玉');
-    t.push('② 頭に「！」が 出たら → 火炎放射');
-    t.push('③ そのあと 地面に下りて 目を回す ＝ チャンス！');
-    t.push('チャンスの間は さわっても いたくないよ。近づいて 剣で きりまくろう！');
+    t.push('ボスは順番に動くよ：');
+    t.push('① 口が光ったら → 火の玉');
+    t.push('② 頭に「！」が出たら → 火炎放射');
+    t.push('③ そのあと地面に下りて目を回す ＝ チャンス！');
+    t.push('チャンスの間は触っても痛くないよ。近づいて剣で切りまくろう！');
     t.push('');
-    t.push('・火の玉と 火炎放射は 盾（緑ボタン）で ガードできる');
-    t.push('・レーザーは 長くおすほど 太く強い（3秒で3倍）');
-    t.push('・体力が 3わりくらいに へると 覚醒！ 速くなって、ふみつけが きかなくなるよ');
+    t.push('・火の玉と火炎放射は盾（緑ボタン）でガードできる');
+    t.push('・レーザーは長く押すほど太く強い（3秒で3倍）');
+    t.push('・体力が3割くらいに減ると覚醒！ 速くなって、踏みつけが効かなくなるよ');
   } else {
-    t.push('近づくと 火の玉を うってくるよ。盾で ガード、レーザーが よく きく。体力が へると 覚醒して ふみつけが きかなくなる。');
+    t.push('近づくと火の玉を撃ってくるよ。盾でガード、レーザーがよく効く。体力が減ると覚醒して踏みつけが効かなくなる。');
   }
   return t.join('\n');
 }
@@ -11485,30 +11485,30 @@ function gEnemy(k,x){
 function gChara(x){
   var t=[], q=x.q;
   for(var k in CHAR_NAMES){ if(q.indexOf(gNorm(CHAR_NAMES[k]))>=0){ var c=CHARS[k]; return (c.traitIcon||'')+' '+CHAR_NAMES[k]+' の特技：'+c.traitName+'\n'+c.traitDesc; } }
-  if(x.trait) t.push('いまの ヒーロー '+x.name+' の特技は「'+x.trait+'」：'+x.traitDesc);
+  if(x.trait) t.push('今のヒーロー '+x.name+' の特技は「'+x.trait+'」：'+x.traitDesc);
   t.push('');
   for(var k2 in CHAR_NAMES){ var c2=CHARS[k2]; if(c2) t.push((c2.traitIcon||'')+' '+CHAR_NAMES[k2]+'：'+c2.traitDesc); }
-  t.push('⭐ マイヒーロー：そうびで そだてる、じぶんだけの ヒーロー');
+  t.push('⭐ マイヒーロー：装備で育てる、自分だけのヒーロー');
   return t.join('\n');
 }
 function gSkill(x){
-  var t=['📈 コインを 10枚とるごとに スキルが ふえるよ：'];
+  var t=['📈 コインを10枚取るごとにスキルが増えるよ：'];
   t.push('① 2段ジャンプ → ② ソード → ③ 盾ガード → ④ 巨大レーザー → ⑤ 無敵');
-  t.push('ショップで スキルを 買うと、さいしょから 持って スタートできる（いま：'+(x.skLv?'「'+SKILL_SHOP[x.skLv-1].name+'」まで':'なし')+'）');
+  t.push('ショップでスキルを買うと、最初から持ってスタートできる（今：'+(x.skLv?'「'+SKILL_SHOP[x.skLv-1].name+'」まで':'なし')+'）');
   t.push('');
-  t.push('⚡ レーザー：黄ボタン。1ステージ 2回（ユリアンは スキルを とると 4回）'+(NEW_ON?'。長くおすほど 太く強い（3秒で3倍）':''));
-  t.push('🔥 コンボ：まものを つづけて 5体 たおすと、ごほうびの 強化（ロングソード・巨大化・3段ジャンプ など）が もらえるよ');
+  t.push('⚡ レーザー：黄ボタン。1ステージ2回（ユリアンはスキルを取ると4回）'+(NEW_ON?'。長く押すほど太く強い（3秒で3倍）':''));
+  t.push('🔥 コンボ：魔物を続けて5体倒すと、ご褒美の強化（ロングソード・巨大化・3段ジャンプなど）がもらえるよ');
   return t.join('\n');
 }
 function gPerk(x){
-  var t=['✨ 固有スキル（ショップで 買うと ずっと 使える）'];
+  var t=['✨ 固有スキル（ショップで買うとずっと使える）'];
   for(var i=0;i<PERK_SHOP.length;i++){ var p2=PERK_SHOP[i]; t.push(p2.icon+' '+p2.name+'：'+p2.desc+'（'+p2.price+'G）'+(hasPerk(p2.id)?' ✓持ってる':'')); }
   return t.join('\n');
 }
 var GUIDE_T=[   // 上から順に しらべる。kw がたくさん当たった話題を答える（同じ数なら上の方）
   {id:'hello', kw:['こんにち','はじめまして','やあ','おはよ','こんばん','はろー']},
   {id:'thanks', kw:['ありがと','さんきゅ']},
-  {id:'help', kw:['なにができ','なにをきけ','なにがきけ','なにきけ','きけること','なにを聞け','なにが聞け','聞けること','なにをしつもん','つかいかた','へるぷ']},
+  {id:'help', kw:['何ができ','何が聞け','何を聞け','なにができ','なにをきけ','なにがきけ','なにきけ','きけること','なにを聞け','なにが聞け','聞けること','なにをしつもん','つかいかた','へるぷ']},
   {id:'boss', kw:['ぼす','どらごん','魔王','まおう','かくせい','覚醒','火炎','かえん','ぶれす']},
   {id:'sword', kw:['剣','けん','そーど','ぶき','武器','攻撃力','こうげきりょく']},
   {id:'shield', kw:['盾','たて','しーるど','がーど','ぼうぎょ','防御','まもる']},
@@ -11534,34 +11534,34 @@ function guideLocal(raw,x){
   var id=best?best.id:null;
   if(en && id!=='boss') id='enemy';   // まものの名前が入っていたら まものの答え（「おばけに剣がきかない」など。ボスの話は ボス）
   if(!id && w) id='stage';
-  var ww=w||x.w, ch=['いまのステージのコツ','ボスのたおし方','おすすめの剣'];
+  var ww=w||x.w, ch=['今のステージのコツ','ボスの倒し方','おすすめの剣'];
   switch(id){
-    case 'hello': return {t:'こんにちは、'+(x.name||'ゆうしゃ')+'！ ぼくは 攻略ガイドの フクロウだよ。ステージ・まもの・ボス・剣・盾・よろい・スキルのことを 聞いてね。', c:ch};
+    case 'hello': return {t:'こんにちは、'+(x.name||'勇者')+'！ ぼくは攻略ガイドのフクロウだよ。ステージ・魔物・ボス・剣・盾・鎧・スキルのことを聞いてね。', c:ch};
     case 'thanks': return {t:'どういたしまして！ がんばってね！', c:ch};
-    case 'help': return {t:'こんなことに こたえられるよ：\n・ステージのコツ（例：ワールド5のコツ）\n・まもの（例：トゲトゲのたおし方）\n・ボスのたおし方\n・剣・盾・よろいの おすすめ\n・スキル・固有スキル・キャラの特技\n・★のとり方・タイムアタック・お金のかせぎ方', c:ch};
-    case 'boss': return {t:gBoss(ww,x), c:['ワールド'+ww+'のコツ','おすすめの盾','レーザーのつかい方']};
-    case 'enemy': return {t:gEnemy(en,x), c:['ワールド'+ENEMY_KB[en].w+'のコツ','おすすめの剣','ボスのたおし方']};
-    case 'sword': return {t:gShop('剣',SWORD_SKINS,x,x.sword), c:['おすすめの盾','おすすめのよろい','スキルのこと']};
-    case 'shield': return {t:gShop('盾',SHIELD_SKINS,x,x.shield), c:['おすすめの剣','おすすめのよろい','ボスのたおし方']};
-    case 'armor': return {t:gShop('よろい',OUTFIT_SKINS,x,x.outfit), c:['おすすめの剣','おすすめの盾','固有スキル']};
+    case 'help': return {t:'こんなことに答えられるよ：\n・ステージのコツ（例：ワールド5のコツ）\n・魔物（例：トゲトゲの倒し方）\n・ボスの倒し方\n・剣・盾・鎧のおすすめ\n・スキル・固有スキル・キャラの特技\n・★の取り方・大運動会・お金の稼ぎ方', c:ch};
+    case 'boss': return {t:gBoss(ww,x), c:['ワールド'+ww+'のコツ','おすすめの盾','レーザーの使い方']};
+    case 'enemy': return {t:gEnemy(en,x), c:['ワールド'+ENEMY_KB[en].w+'のコツ','おすすめの剣','ボスの倒し方']};
+    case 'sword': return {t:gShop('剣',SWORD_SKINS,x,x.sword), c:['おすすめの盾','おすすめの鎧','スキルのこと']};
+    case 'shield': return {t:gShop('盾',SHIELD_SKINS,x,x.shield), c:['おすすめの剣','おすすめの鎧','ボスの倒し方']};
+    case 'armor': return {t:gShop('鎧',OUTFIT_SKINS,x,x.outfit), c:['おすすめの剣','おすすめの盾','固有スキル']};
     case 'perk': return {t:gPerk(x), c:['スキルのこと','お金のかせぎ方']};
-    case 'skill': return {t:gSkill(x), c:['固有スキル','ボスのたおし方']};
-    case 'chara': return {t:gChara(x), c:['スキルのこと','いまのステージのコツ']};
-    case 'control': return {t:'🎮 そうさ\n・十字キー：左右に 歩く'+(NEW_ON?'（上ボタンで 飛ぶ・飛べるキャラやスキルのとき）':'')+'\n・青ボタン：ジャンプ（スキルで 2段ジャンプ）\n・赤ボタン：剣\n・緑ボタン：ガード（盾スキル）\n・黄ボタン：レーザー'+(NEW_ON?'（長くおすほど 強い）':'')+'\n・まものの 上に 落ちると ふみつけ！（トゲトゲと おばけは ダメ）', c:ch};
+    case 'skill': return {t:gSkill(x), c:['固有スキル','ボスの倒し方']};
+    case 'chara': return {t:gChara(x), c:['スキルのこと','今のステージのコツ']};
+    case 'control': return {t:'🎮 操作\n・十字キー：左右に歩く'+(NEW_ON?'（上ボタンで飛ぶ・飛べるキャラやスキルのとき）':'')+'\n・青ボタン：ジャンプ（スキルで 2段ジャンプ）\n・赤ボタン：剣\n・緑ボタン：ガード（盾スキル）\n・黄ボタン：レーザー'+(NEW_ON?'（長く押すほど強い）':'')+'\n・魔物の上に落ちると踏みつけ！（トゲトゲとおばけはダメ）', c:ch};
     case 'star': { var sNow=getStageStar((ww-1)*STAGES_PER_WORLD+1);
-      return {t:'⭐ ★のとり方\n★1：クリア\n★2：まものを '+Math.round(STAR_KILL2*100)+'%以上 たおす か、コインを '+Math.round(STAR_COIN*100)+'%以上 とる\n★3：まものを '+Math.round(STAR_KILL3*100)+'%以上 たおして、コイン '+Math.round(STAR_COIN*100)+'%以上 か ノーダメージ\n（ワールド'+ww+'は いま '+(sNow?new Array(sNow+1).join('★'):'まだ なし')+'）', c:ch}; }
-    case 'ta': { if(GAME_SEL_ON) return {t:'🏅 MyHEROの大運動会\n・下の「🎮 ゲーム」→「大運動会」から 遊べるよ\n・いまは 500m走（ほかの 種目は じゅんび中）\n・500m走で もらった ゴールドは 冒険でも 使えるよ\n・剣と盾：ハードいじょうで 1分を きると 剣か盾を 1つ えらべる → ベリーハードで 1位に なると もう1つ', c:ch};   // ★v388 タイムアタック（運動会ステージ）は ゲームの選択が あると 行けないので 大運動会を 答える
+      return {t:'⭐ ★の取り方\n★1：クリア\n★2：魔物を'+Math.round(STAR_KILL2*100)+'%以上倒すか、コインを'+Math.round(STAR_COIN*100)+'%以上取る\n★3：魔物を'+Math.round(STAR_KILL3*100)+'%以上倒して、コイン'+Math.round(STAR_COIN*100)+'%以上かノーダメージ\n（ワールド'+ww+'は今'+(sNow?new Array(sNow+1).join('★'):'まだなし')+'）', c:ch}; }
+    case 'ta': { if(GAME_SEL_ON) return {t:'🏅 MyHEROの大運動会\n・下の「🎮 ゲーム」→「大運動会」から遊べるよ\n・今は500m走（ほかの種目は準備中）\n・500m走でもらったゴールドは冒険でも使えるよ\n・剣と盾：ハード以上で1分を切ると剣か盾を1つ選べる → ベリーハードで1位になるともう1つ', c:ch};   // ★v388 タイムアタック（運動会ステージ）は ゲームの選択が あると 行けないので 大運動会を 答える
     var P=taPar();   // ★v371 運動会ステージ1つ
-      return {t:'⏱ タイムアタック（🏃 運動会ステージ）'+(taUnlocked()?'\n・ステージ選択の「⏱ タイムアタック」から 遊べるよ':'… まだ ひらいてないよ（ワールド10を クリアすると 遊べる）')+'\n・まものを '+TA_NEED_K+'体、コインを '+TA_NEED_C+'枚 とってから ゴール\n・メダル：🥇'+taFmt(P[0]*60)+' 🥈'+taFmt(P[1]*60)+' 🥉'+taFmt(P[2]*60)+(_taBest[TA_KEY]?'\n・自己ベスト '+taFmt(_taBest[TA_KEY]):''), c:ch}; }
-    case 'gold': return {t:'💰 お金（G）の ふやし方\n・コイン1枚で 2G'+(hasPerk('goldboost')?'（ゴールドブーストで +50%）':'（固有スキル「ゴールドブースト」で +50%）')+'\n・クリアで 10G＋★1つごとに5G＋ステージの番号ぶん\n・ボスを たおすと +20G\n・じっせきの ごほうび\nいま '+x.gold+'G 持ってるよ。', c:['おすすめの剣','固有スキル']};
-    case 'stage': return {t:gStage(ww,x)+'\n\n'+gEqLine(x), c:['ワールド'+ww+'のボス','おすすめの盾','おすすめのよろい']};
+      return {t:'⏱ タイムアタック（🏃 運動会ステージ）'+(taUnlocked()?'\n・ステージ選択の「⏱ タイムアタック」から遊べるよ':'… まだ開いてないよ（ワールド10をクリアすると遊べる）')+'\n・魔物を'+TA_NEED_K+'体、コインを '+TA_NEED_C+'枚取ってからゴール\n・メダル：🥇'+taFmt(P[0]*60)+' 🥈'+taFmt(P[1]*60)+' 🥉'+taFmt(P[2]*60)+(_taBest[TA_KEY]?'\n・自己ベスト '+taFmt(_taBest[TA_KEY]):''), c:ch}; }
+    case 'gold': return {t:'💰 お金（G）の増やし方\n・コイン1枚で2G'+(hasPerk('goldboost')?'（ゴールドブーストで +50%）':'（固有スキル「ゴールドブースト」で +50%）')+'\n・クリアで10G＋★1つごとに5G＋ステージの番号分\n・ボスを倒すと+20G\n・実績のご褒美\n今'+x.gold+'G持ってるよ。', c:['おすすめの剣','固有スキル']};
+    case 'stage': return {t:gStage(ww,x)+'\n\n'+gEqLine(x), c:['ワールド'+ww+'のボス','おすすめの盾','おすすめの鎧']};
   }
   return null;   // わからない → GUIDE が「わからない」と答える（推測しない）
 }
 var GUIDE={
   providers:[{name:'local', ask:function(q,ctx,done){ done(guideLocal(q,ctx)); }}],
   ask:function(q,done){ var ctx=gCtx(), ps=GUIDE.providers, i=0;
-    (function next(){ if(i>=ps.length){ done({t:'ごめんね、それは まだ わからないよ。\nステージ・まもの・ボス・剣・盾・よろい・スキル・キャラ のことなら こたえられるよ！', c:['いまのステージのコツ','ボスのたおし方','なにが聞ける？']}); return; }
+    (function next(){ if(i>=ps.length){ done({t:'ごめんね、それはまだわからないよ。\nステージ・魔物・ボス・剣・盾・鎧・スキル・キャラのことなら答えられるよ！', c:['今のステージのコツ','ボスの倒し方','何が聞ける？']}); return; }
       var pv=ps[i++]; try{ pv.ask(q,ctx,function(r){ if(r && r.t) done(r); else next(); }); }catch(e){ next(); } })(); }
 };
 var _gdLog=[];   // この画面を開いている間の会話（保存はしない）
@@ -11588,7 +11588,7 @@ function guideSubmit(text){   // 文字入力・ボタン・（将来）音声�
 function showGuide(){
   gs='guide';
   var x=gCtx();
-  if(!_gdLog.length) _gdLog.push(['bot','こんにちは、'+(x.name||'ゆうしゃ')+'！ ぼくは 攻略ガイドの フクロウだよ。\nステージ・まもの・ボス・剣・盾・よろいのことを 聞いてね。下のボタンを おしてもいいよ！']);
+  if(!_gdLog.length) _gdLog.push(['bot','こんにちは、'+(x.name||'勇者')+'！ ぼくは攻略ガイドのフクロウだよ。\nステージ・魔物・ボス・剣・盾・鎧のことを聞いてね。下のボタンを押してもいいよ！']);
   ov.className='scrollable opaque guideOv';
   ov.innerHTML='<div id="gdWrap" style="flex:1 1 auto;min-height:0;width:100%;max-width:380px;display:flex;flex-direction:column;gap:6px">'
     +'<div class="uiTitle" style="flex:0 0 auto;margin:0;font-size:19px">💬 攻略チャット</div>'
@@ -11596,14 +11596,14 @@ function showGuide(){
     +'<div id="gdLog" style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(0,0,0,0.22);border-radius:14px;padding:4px 8px"></div>'
     +'<div id="gdChips" style="flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 5px"></div>'   // 縮まない（縮むとボタンが半分切れた）
     +'<div style="flex:0 0 auto;display:flex;gap:6px;align-items:center">'
-      +'<input id="gdQ" type="text" maxlength="80" enterkeyhint="send" autocomplete="off" placeholder="しつもんを 書いてね（例：ボスのたおし方）" style="flex:1 1 auto;min-width:0;font-size:16px;padding:10px 12px;border-radius:20px;border:2px solid #8cc8ff;background:#fff;color:#222;outline:none">'
+      +'<input id="gdQ" type="text" maxlength="80" enterkeyhint="send" autocomplete="off" placeholder="質問を書いてね（例：ボスの倒し方）" style="flex:1 1 auto;min-width:0;font-size:16px;padding:10px 12px;border-radius:20px;border:2px solid #8cc8ff;background:#fff;color:#222;outline:none">'
       +'<div id="gdSend" class="uiBtn go" style="flex:0 0 auto;min-height:42px;padding:0 14px;font-size:15px;display:flex;align-items:center">送る</div>'
     +'</div>'
     +'<div id="gdBack" class="uiBtn info" style="flex:0 0 auto;align-self:center;width:170px;min-height:38px;font-size:14px">◀ ホームに戻る</div>'
   +'</div>';
   ov.style.display='flex'; ov.scrollTop=0;
   setTimeout(function(){
-    gdRender(['いまのステージのコツ','ボスのたおし方','おすすめの剣','おすすめの盾','トゲトゲのたおし方','★のとり方','なにが聞ける？']);
+    gdRender(['今のステージのコツ','ボスの倒し方','おすすめの剣','おすすめの盾','トゲトゲの倒し方','★のとり方','何が聞ける？']);
     var inp=document.getElementById('gdQ');
     function send(){ if(!inp) return; var v=inp.value; inp.value=''; guideSubmit(v); }
     _csTap(document.getElementById('gdSend'),send);
@@ -11796,7 +11796,7 @@ function renderShopPreview(kind){
     var arr=(kind==='sword'?SWORD_SKINS:(kind==='outfit'?OUTFIT_SKINS:SHIELD_SKINS));
     var it=null;
     for(var i=0;i<arr.length;i++){ if(arr[i].id===id){ it=arr[i]; break; } }
-    lb.innerHTML=it?(it.icon+' <b>'+it.name+'</b> をためし中'
+    lb.innerHTML=it?(it.icon+' <b>'+it.name+'</b>を試し中'
       +(it.hero&&selectedChar!=='custom'?' <span style="color:#ffd966;font-size:10px">(⭐マイヒーロー専用)</span>':'')):'';
   }
 }
@@ -11856,7 +11856,7 @@ function showShop(tab){
         +'</div>';
     }
     h+='</div>'
-      +'<div id="shopBackBtn" class="menuBtnSub" style="width:140px">◀ もどる</div>';
+      +'<div id="shopBackBtn" class="menuBtnSub" style="width:140px">◀ 戻る</div>';
     ov.innerHTML=h;
     ov.style.display='flex';
     setTimeout(function(){
@@ -11925,7 +11925,7 @@ function showShop(tab){
       +'</div>';
   }
   h+='</div>'
-    +'<div id="shopBackBtn" class="menuBtnSub" style="width:140px">◀ もどる</div>'+navHTML('shop');
+    +'<div id="shopBackBtn" class="menuBtnSub" style="width:140px">◀ 戻る</div>'+navHTML('shop');
   ov.className='scrollable hasnav';   // ★v280 明示指定（前画面のクラス持ち越しを防ぐ）
   ov.innerHTML=h;
   ov.style.display='flex';
@@ -11946,7 +11946,7 @@ function showShop(tab){
         tapEv(btn,function(){
           var owned=ownedItems.indexOf(it.id)>=0;
           if(equipped===it.id) return; // 装備中は何もしない
-          if(it.ta && !owned){ btn.textContent='番外編で もらえるよ'; setTimeout(function(){ showShop(tab); },1400); return; }   // ★v379
+          if(it.ta && !owned){ btn.textContent='大運動会でもらえるよ'; setTimeout(function(){ showShop(tab); },1400); return; }   // ★v379
           // ★v331 ボタンを押したアイテムは必ず試着の絵に出す（ショップは試着の場所）。
           //   以前は行のタップだけが試着で、マイヒーロー専用の装備を「装備する」で押しても絵が変わらず、
           //   実機で「ヒーローを選んでいないとヒーロー用の盾と剣が見られない」と報告された。
@@ -12202,8 +12202,8 @@ function confirmHome(){
   ov.className='';
   ov.innerHTML='<div style="font-size:34px;margin-bottom:12px">🏠</div>'
     +'<div class="uiTitle" style="font-size:17px">ホームに戻りますか？</div>'
-    +'<div class="uiPanel" style="width:300px;max-width:92%;margin:6px auto 22px;padding:10px 13px;color:#ffb3b3;font-size:12px;line-height:1.6">いまのプレイは終了します。<br>スコアやコインは記録されません。</div>'
-    +'<div id="homeNo" class="uiBtn go" style="width:236px;font-size:16px;min-height:52px;margin-bottom:14px">▶ つづける</div>'
+    +'<div class="uiPanel" style="width:300px;max-width:92%;margin:6px auto 22px;padding:10px 13px;color:#ffb3b3;font-size:12px;line-height:1.6">今のプレイは終了します。<br>スコアやコインは記録されません。</div>'
+    +'<div id="homeNo" class="uiBtn go" style="width:236px;font-size:16px;min-height:52px;margin-bottom:14px">▶ 続ける</div>'
     +'<div id="homeYes" class="uiBtn warn" style="width:190px">🏠 ホームに戻る</div>';
   ov.style.display='flex';
   setTimeout(function(){
