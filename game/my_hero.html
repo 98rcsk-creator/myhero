@@ -2633,6 +2633,9 @@ var pbombs=[]; // プレイヤーの投げ爆弾 {x,y,vx,vy,life}
 // ★巨大レーザーの「1発あたりボスに与えられる最大ダメージ」。雑魚は対象外（毎フレーム0.4のまま）。
 //   ボスHP=W1≈6/W6≈9/W10≈15。上限3＝W1で2発・W6で3発・W10で5発が目安（一撃撃破を防止）。
 var LASER_BOSS_CAP=3;
+// ★v393 ボスへの ダメージは ボスの体力の %（ユーザー「爆弾は ボスの体力の 30%、通常の剣は 5%、レーザーは 15%」→ おすすめ「レーザーは 短く押して 15%・3秒 ためて 最大 30%」）。
+//   BOSS_U＝5%。剣は 1回 5%（剛力・剣の 攻撃ボーナス 1つごとに +5%）・踏みつけ／はね返した弾／炎の盾／急降下の 衝撃も 5%・レーザーは 1発 15〜30%・爆弾は 30%
+var BOSS_U=5, LAS_BOSS_PCT=15, BOMB_BOSS_PCT=30;
 // ★v358 テスト版：レーザーは押している長さで太く・強く（ユーザー「タップ継続時間で光線の太さ。MAX3秒。0.1秒ごとに太さと強さ。3秒で今の3倍」）
 //   0.1秒（6フレーム）ごとに1段・30段（3秒）で3倍。すぐ離すと今と同じ1倍。3秒たったら離さなくても撃つ
 var LAS_MAX=180;
@@ -2780,7 +2783,8 @@ function lvCfg(lv){
     enemyN:   bossDensity?Math.round(enemyN*0.6):((NEW_ON && LATE_TEST[w])?LATE_TEST[w].en:enemyN),  // ★v230 密度側（★v364 テスト版の W8〜W10 は LATE_TEST）
     enemySpd: enemySpd,
     enemyHp:  enemyHp,
-    bossHp:   NEW_ON?(6+Math.round(d*16)):(5 + Math.round(d*8)),   // W1≈6 / W6≈9 / W10≈15（★v365 テスト版は約1.8倍：W1 7・W5 12・W8 19・W10 23）
+    bossHp:   NEW_ON?100:(5 + Math.round(d*8)),   // ★v393 ボスの体力は 100（＝%）。ダメージは BOSS_U（5%）の 何倍か で 決める。前は W1 7〜W10 23 で、剣1回の 効き方が 14%〜4% と バラバラだった
+      // W1≈6 / W6≈9 / W10≈15（★v365 テスト版は約1.8倍：W1 7・W5 12・W8 19・W10 23）
     hasFast:  w>=3,   // ★v232 旧 d>=0.14(実質 W3) → ワールド番号ベースへ
     hasFlying:w>=5,   // ★v232 旧 d>=0.18(W3) → W5へ（W1-3を低学年向けに）
     hasBomber:w>=6,   // ★v232 旧 d>=0.45(W6) と同値。表記を揃えただけ
@@ -6916,8 +6920,8 @@ function update(){
         var _ldmg=0.4*_lm;
         // ★ボスは1レーザーあたりの被ダメージに上限（LASER_BOSS_CAP）。雑魚は従来通り毎フレーム0.4。（★v358 どちらも長押しの倍率を掛ける）
         if(e2.isBoss){
-          var _rem=LASER_BOSS_CAP*_lm-(e2.lasShotDmg||0);
-          _ldmg=(_rem<=0)?0:Math.min(0.4*_lm,_rem);
+          var _rem=(NEW_ON?LAS_BOSS_PCT*(1+(_lm-1)/2):LASER_BOSS_CAP*_lm)-(e2.lasShotDmg||0);   // ★v393 1発 15%（3秒 ためて 30%）
+          _ldmg=(_rem<=0)?0:Math.min(0.4*_lm*(NEW_ON?BOSS_U:1),_rem);
           e2.lasShotDmg=(e2.lasShotDmg||0)+_ldmg;
         }
         e2.hp-=_ldmg;
@@ -7084,7 +7088,7 @@ function update(){
       var sdx=Math.abs((se.x+se.w/2)-(p.x+pw()/2));
       var sdy=Math.abs((se.y+se.h/2)-(p.y+ph()/2));
       if(sdx<75 && sdy<60){
-        se.hp-=se.isBoss?1:2;
+        se.hp-=se.isBoss?(NEW_ON?BOSS_U:1):2;
         burst(se.x+se.w/2,se.y+se.h/2,'#ffaa00',6);
         if(se.hp<=0){
           se.dead=true; se.dy=24;
@@ -7421,7 +7425,7 @@ function update(){
       else if(e.lastHitSwing===p.swingId){ /* このスイングで既にヒット済み */ }
       else {
         e.lastHitSwing=p.swingId; // このスイングでヒット記録
-        e.hp-=((p.trait==='atk'?2:1)+(eqSword().atk||0));  // 剛力+1・装備剣の攻撃ボーナス
+        e.hp-=((p.trait==='atk'?2:1)+(eqSword().atk||0))*(e.isBoss&&NEW_ON?BOSS_U:1);  // 剛力+1・装備剣の攻撃ボーナス（★v393 ボスは 1つ 5%）
         shake=Math.max(shake,3); // ヒット時シェイク
         hitStop=Math.max(hitStop,2); // 斬った瞬間2F停止
         SFX.slash();
@@ -7455,7 +7459,7 @@ function update(){
       var spikyStompTry=(e.type==='spiky') && (p.vy>0) && !p.flying && (preFeetY <= e.y + e.h*0.5);
       var rageBossStompTry=(e.type==='boss' && e.rage) && (p.vy>0) && !p.flying && (preFeetY <= e.y + e.h*0.5); // 覚醒ボスへ上から乗った
       if(stompable && p.stompGrace<=0){
-        hurtEnemy(e, 1, '#ffffff');
+        hurtEnemy(e, e.isBoss&&NEW_ON?BOSS_U:1, '#ffffff');
         p.vy=-9; p.djUsed=false;          // ピョンと跳ねる
         p.stompGrace=12;                  // 短いクールダウン（点滅なし＝被弾演出にならない）
         shake=Math.max(shake,4);
@@ -7499,7 +7503,7 @@ function update(){
           p.vx=(p.dir>0?-2.5:2.5);
           // ★v342 炎の盾：ぶつかってきた敵に炎のダメージ
           var _burn=eqShield().burn;
-          if(_burn && !e.dead){ hurtEnemy(e, e.isBoss?1:_burn, '#ff7a2a'); burst(e.x+e.w/2,e.y+e.h/2,'#ff7a2a',10); burst(e.x+e.w/2,e.y+e.h/2,'#ffd34d',6);
+          if(_burn && !e.dead){ hurtEnemy(e, e.isBoss?(NEW_ON?BOSS_U:1):_burn, '#ff7a2a'); burst(e.x+e.w/2,e.y+e.h/2,'#ff7a2a',10); burst(e.x+e.w/2,e.y+e.h/2,'#ffd34d',6);
             pops.push({x:p.x+pw()/2,y:p.y-12,txt:'🔥',life:36,ml:36,col:'#ffb04d',sz:13}); }
         }
       } else {
@@ -7613,7 +7617,7 @@ function update(){
         if(be.dead) continue;
         if(aabb({x:B.x-7,y:B.y-7,w:14,h:14},be)){
           hitSomething=true;
-          if(be.type!=='ghost') hurtEnemy(be,3,'#ffcc44');  // 威力3（ゴーストは無効）
+          if(be.type!=='ghost') hurtEnemy(be,be.isBoss&&NEW_ON?BOMB_BOSS_PCT:3,'#ffcc44');  // 威力3（ゴーストは無効）
           break;
         }
       }
@@ -7675,7 +7679,7 @@ function update(){
         var re=enms[rei];
         if(re.dead) continue;
         if(aabb({x:re.x,y:re.y,w:re.w,h:re.h},{x:b.x-b.r,y:b.y-b.r,w:b.r*2,h:b.r*2})){
-          hurtEnemy(re, re.isBoss?1:2, '#aaddff');
+          hurtEnemy(re, re.isBoss?(NEW_ON?BOSS_U:1):2, '#aaddff');
           refHit=true; break;
         }
       }
@@ -9845,7 +9849,7 @@ function draw(){
       ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(-hbw/2-2,hbY,hbw+4,9);
       ctx.fillStyle=isRageB?'#cc44ff':'#ff3322';ctx.fillRect(-hbw/2,hbY+2,hbw*hpR,5);
       ctx.fillStyle='#ffd24a';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
-      ctx.fillText((isRageB?'覚醒 ':'BOSS ')+(NEW_ON?Math.ceil(e.hp):e.hp)+'/'+e.maxHp,0,hbY-3);   // ★v365 レーザーで小数になるので切り上げ
+      ctx.fillText((isRageB?'覚醒 ':'BOSS ')+(NEW_ON?Math.ceil(e.hp/e.maxHp*100)+'%':e.hp+'/'+e.maxHp),0,hbY-3);   // ★v365 レーザーで小数になるので切り上げ
     }
 
     // HP表示
@@ -11485,7 +11489,7 @@ function gStage(w,x){
   return t.join('\n');
 }
 function gBoss(w,x){
-  var c=lvCfg((w-1)*STAGES_PER_WORLD+1), t=['🐉 ワールド'+w+'のボス：体力'+c.bossHp];
+  var c=lvCfg((w-1)*STAGES_PER_WORLD+1), t=[NEW_ON?'🐉 ワールド'+w+'のボス（剣1回で5%・レーザー15〜30%・爆弾30%）':'🐉 ワールド'+w+'のボス：体力'+c.bossHp];
   if(NEW_ON){
     t.push('ボスは順番に動くよ：');
     t.push('① 口が光ったら → 火の玉');
