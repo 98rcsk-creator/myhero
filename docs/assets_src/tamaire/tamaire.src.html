@@ -74,7 +74,7 @@ html,body{margin:0;width:100%;height:100%;background:#0d0d1a;color:#fff;font-fam
     <canvas id="cv"></canvas>
     <div id="tmBox"><div id="tmT">60</div><div id="tmMe">自分 <b id="tmN">0</b> 個</div></div>
     <div id="tmPause" class="tap">⏸</div>
-    <div id="tag">大運動会・玉入れ 試作3</div>
+    <div id="tag">大運動会・玉入れ 試作4</div>
   </div>
   <div id="ov"></div>
 </div>
@@ -89,6 +89,10 @@ html,body{margin:0;width:100%;height:100%;background:#0d0d1a;color:#fff;font-fam
 //   場所は「横 x・高さ y・奥 z（メートル）」。カメラは主人公のうしろ CAM_B・高さ CAM_Y で まっすぐ奥を見る
 var FROM_GAME=/[?&]from=game/.test(location.search), TEST_Q=/[?&]test=1/.test(location.search);   // ★v388
 if(!TEST_Q){ var tagE=document.getElementById('tag'); if(tagE) tagE.style.display='none'; }   // ★v388 本番では「試作◯」の 札を 出さない
+// ★v390 500m走・玉入れの 記録も テスト版（tk_）と 本番で 分ける。前は 同じ 置き場所で、テストの 自己ベストや ごほうびの 剣・盾が 本番にも 出ていた
+//   （ユーザー「本番で まだ 一回も プレイしてないのに 自己ベストが 出てる」）。1回だけ、いままでの 記録（ぜんぶ テストで 作った もの）を テスト側へ 移す。本編・500m走・玉入れ の どれが 先に ひらいても 同じ ように 動く
+var LSP=TEST_Q?'tk_':'';
+(function(){ try{ if(localStorage.getItem('ta3d_mig39')) return; ['ta3d_char','ta3d_flags_500r','ta3d_ghost_500r','ta3d_tut2','ta3d_lv','ta3d_rank_500r','ta3d_sdtut','ta3d_reset33','ta3d_rank_500r_bk33','ta3d_ghost_500r_bk33','tama_rec'].forEach(function(k){ var v=localStorage.getItem(k); if(v==null) return; if(localStorage.getItem('tk_'+k)==null) localStorage.setItem('tk_'+k,v); localStorage.removeItem(k); }); localStorage.setItem('ta3d_mig39','1'); }catch(e){} })();
 var ART=/*ART*/null, CROWD=/*CROWD*/null, MON=/*MON*/null;   // MON＝じゃまをする まもの（ゲームの絵・飛ぶまもの）
 var W=390, H=600, F=600, HOR=280, SC=1;
 var CAM_Y=1.5, CAM_B=3.2;                       // カメラ（主人公の 3.2m うしろ・高さ 1.5m）
@@ -333,7 +337,7 @@ function countEnd(){ st='final'; stT=0; var r=cnt.r, w=cnt.w; winner=r>w?'r':(r<
 function skipCount(){ if(st!=='count') return; while(st==='count'){ ci++; var any=0; ['r','w'].forEach(function(tm){ var T=TEAM[tm]; if(T.n>0){ T.n--; T.dirty=1; cnt[tm]=ci; any=1; } }); if(!any||(TEAM.r.n===0&&TEAM.w.n===0)) countEnd(); } }
 
 // ---- 記録（じぶんが入れた数のベスト・あそんだ回数・かった回数）。My HERO の「大運動会」の画面も ここを読む ----
-var REC_KEY='tama_rec';
+var REC_KEY=LSP+'tama_rec';
 function recLoad(){ try{ var o=JSON.parse(localStorage.getItem(REC_KEY)||'null'); return (o && typeof o==='object' && o.v===2)?o:{best:0,play:0,win:0,v:2}; }catch(e){ return {best:0,play:0,win:0,v:2}; } }   // ★試作2 v:2＝30秒の記録（60秒のころの記録は 0 から やりなおす）
 var lastNew=false;
 (function(){ var o=recLoad(); try{ localStorage.setItem(REC_KEY,JSON.stringify(o)); }catch(e){} })();   // ★試作2 60秒のころの記録を ひらいた時点で 0 に（My HERO の大運動会の画面も 0 になる）

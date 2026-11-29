@@ -1449,6 +1449,9 @@ var TEST_MODE=(function(){
     return /[?&]test=1/.test(q) || /(^|#)test\b/.test(h);
   }catch(e){ return false; }
 })();
+// ★v390 500m走・玉入れの 記録も テスト版（tk_）と 本番で 分ける。前は 同じ 置き場所で、テストの 自己ベストや ごほうびの 剣・盾が 本番にも 出ていた
+//   （ユーザー「本番で まだ 一回も プレイしてないのに 自己ベストが 出てる」）。1回だけ、いままでの 記録（ぜんぶ テストで 作った もの）を テスト側へ 移す。本編・500m走・玉入れ の どれが 先に ひらいても 同じ ように 動く
+(function(){ try{ if(localStorage.getItem('ta3d_mig39')) return; ['ta3d_char','ta3d_flags_500r','ta3d_ghost_500r','ta3d_tut2','ta3d_lv','ta3d_rank_500r','ta3d_sdtut','ta3d_reset33','ta3d_rank_500r_bk33','ta3d_ghost_500r_bk33','tama_rec'].forEach(function(k){ var v=localStorage.getItem(k); if(v==null) return; if(localStorage.getItem('tk_'+k)==null) localStorage.setItem('tk_'+k,v); localStorage.removeItem(k); }); localStorage.setItem('ta3d_mig39','1'); }catch(e){} })();
 // ★v321 新しい体（BODY_SPR）を使うか。テスト版だけ。本番は「③ゲーム中」まで今の体のまま
 //   （キャラ選択とゲーム中で体が食い違わないように）。新しい体ではマントを出さない（ユーザー指定）。
 //   ⚠ MH_SLOTS など後ろの定義で使うので、ここ（TEST_MODE の直後）で定義する（§2-9）。
@@ -2299,11 +2302,15 @@ if(TEST_MODE){
 //   前に完走・金メダルをとっていた人も、次に開いたときに もらえる。もらった物は taExtraHTML で知らせる
 var _taItemsGot=[];
 function taItemGrant(){
-  if(!NEW_ON) return; var fl={}; try{ fl=JSON.parse(localStorage.getItem('ta3d_flags_500r')||'{}')||{}; }catch(e){}
+  if(!NEW_ON) return; var fl={}; try{ fl=JSON.parse(localStorage.getItem((TEST_MODE?'tk_':'')+'ta3d_flags_500r')||'{}')||{}; }catch(e){}
   var its=fl.items; if(!its){ its=[]; if(fl.first) its.push('kohaku'); if(fl.m0) its.push('medalshield'); }   // ★v381 番外編の items（金メダル1回目＝えらんだ1つ・2回目＝のこり）。試作21 までの記録は 完走で剣・金メダルで盾を渡していた
   its.forEach(function(id){ if((id==='kohaku'||id==='medalshield') && ownedItems.indexOf(id)<0){ ownedItems.push(id); _taItemsGot.push(id); } });
   if(_taItemsGot.length) store.set('yk_owned',JSON.stringify(ownedItems));
 }
+// ★v390 本番の セーブに、テスト版の 500m走で もらった 剣・盾が まざっていた（記録の 置き場所が 同じだった）→ 1回だけ、本番の 記録に ない ものを はずす
+if(!TEST_MODE && store.get('yk_mig39')!=='1'){ try{ var _pf=JSON.parse(localStorage.getItem('ta3d_flags_500r')||'{}')||{}, _pok=_pf.items||[];
+  ['kohaku','medalshield'].forEach(function(id){ var i=ownedItems.indexOf(id); if(i>=0 && _pok.indexOf(id)<0){ ownedItems.splice(i,1); if(equippedSword===id){ equippedSword='silver'; store.set('yk_sword','silver'); } if(equippedShield===id){ equippedShield='normal'; store.set('yk_shield','normal'); } } });
+  store.set('yk_owned',JSON.stringify(ownedItems)); }catch(e){} store.set('yk_mig39','1'); }
 taItemGrant();
 function buyPerk(id,price){
   if(ownedItems.indexOf(id)>=0) return 'owned';
@@ -10956,9 +10963,9 @@ function showGameSelect(){
 }
 // ★v381 テスト版：大運動会の 種目を えらぶ画面。500m走（test/ta3d.html）・★v382 玉入れ（test/tamaire.html・試作1）。のこり（応援団・組体操）は「準備中」
 function showSportsDay(){
-  var best=0; try{ (JSON.parse(localStorage.getItem('ta3d_rank_500r')||'[]')||[]).forEach(function(e){ if(e && e.t!=null && (!best || e.t<best)) best=e.t; }); }catch(e){}   // 500m走の 自己ベスト（500m走のページの記録）
+  var best=0; try{ (JSON.parse(localStorage.getItem((TEST_MODE?'tk_':'')+'ta3d_rank_500r')||'[]')||[]).forEach(function(e){ if(e && e.t!=null && (!best || e.t<best)) best=e.t; }); }catch(e){}   // 500m走の 自己ベスト（500m走のページの記録）
   function bt(t){ t=Math.floor(t*10+1e-6)/10; var m=Math.floor(t/60), r=(t-m*60).toFixed(1); return m+':'+(r.length<4?'0':'')+r; }
-  var tb=0; try{ tb=(JSON.parse(localStorage.getItem('tama_rec')||'{}')||{}).best||0; }catch(e){}   // ★v382 玉入れの 自己ベスト（じぶんが入れた数。玉入れのページの記録）
+  var tb=0; try{ tb=(JSON.parse(localStorage.getItem((TEST_MODE?'tk_':'')+'tama_rec')||'{}')||{}).best||0; }catch(e){}   // ★v382 玉入れの 自己ベスト（じぶんが入れた数。玉入れのページの記録）
   function soon(ic,nm,tx){ return '<div style="width:100%;display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:14px;box-sizing:border-box;border:2px dashed rgba(255,255,255,0.22);background:rgba(255,255,255,0.04);opacity:0.7">'
     +'<span style="flex:0 0 auto;width:46px;font-size:30px;line-height:1;text-align:center">'+ic+'</span><div style="flex:1;text-align:left"><div style="color:#fff;font-size:14px;font-weight:900">'+nm+'</div><div style="color:#b4c6dc;font-size:11px;font-weight:bold">'+tx+'</div></div>'
     +'<span style="color:#ffd24a;font-size:11px;font-weight:900;white-space:nowrap">準備中</span></div>'; }
@@ -10978,7 +10985,7 @@ function showSportsDay(){
         +'<span style="font-size:22px;line-height:1">🧺</span><span style="font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,0.6)">玉入れ</span>'
         +'<span style="margin-left:auto;color:#ffd24a;font-size:11px;font-weight:900">試作</span></div>'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 12px">'
-        +'<div style="color:#dfeeff;font-size:12px;font-weight:bold;text-align:left;line-height:1.5">赤組 対 白組<br>自己ベスト <span style="color:#ffe44d;font-size:17px;font-weight:900">'+tb+'こ</span></div>'
+        +'<div style="color:#dfeeff;font-size:12px;font-weight:bold;text-align:left;line-height:1.5">赤組 対 白組<br>自己ベスト <span style="color:#ffe44d;font-size:17px;font-weight:900">'+tb+'個</span></div>'
         +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ 投げる</span></div></div>')
     +soon('📣','応援団','リズムに合わせて応援しよう')
     +soon('🤸','組体操','みんなでピラミッドを作ろう')
