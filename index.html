@@ -1112,6 +1112,12 @@ var SFX={
   gameover:function(){ arp([392,330,262,196],150,0.32,'triangle',0.14); },
   select:function(){ beep(880,0.05,'square',0.1); },
   bossRoar:function(){ beep(110,0.5,'sawtooth',0.17,70); beep(82,0.5,'square',0.11,55); noise(0.28,0.07,400); },
+  // ★v394 爆弾：ドーン（低い音）＋破裂音（こもっていくノイズ）＋パチパチ（iPhoneのスピーカーでも聞こえる中音が主）。スマホ相当でボスの咆哮より約4.5dB大きい（いちばん大きい効果音）
+  boom:function(){ if(!SND.on||!SND.ctx) return; try{ var c=SND.ctx, t=c.currentTime;
+    var o=c.createOscillator(), g=c.createGain(); o.type='sine'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(38,t+0.7); g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.3,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.9); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+0.95);
+    var n=Math.floor(c.sampleRate*1.1), buf=c.createBuffer(1,n,c.sampleRate), d=buf.getChannelData(0); for(var i=0;i<n;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/n,1.5);
+    var s=c.createBufferSource(), f=c.createBiquadFilter(), g2=c.createGain(); s.buffer=buf; f.type='lowpass'; f.frequency.setValueAtTime(3200,t); f.frequency.exponentialRampToValueAtTime(260,t+0.9); g2.gain.setValueAtTime(0.33,t); g2.gain.exponentialRampToValueAtTime(0.0001,t+1.05); s.connect(f); f.connect(g2); g2.connect(c.destination); s.start(t); s.stop(t+1.1);
+  }catch(e){} [70,150,240,330].forEach(function(ms,i){ setTimeout(function(){ noise(0.05,0.05-i*0.008,2500); },ms); }); },
 };
 // ===== BGM（チップチューン：ワールド毎に専用曲。ステージが変わっても同ワールド内は同じ曲）=====
 // ★スペシャル版：全10ワールドをNES風4ch（pulseリード＋pulseハモリ＋triangleベース＋noiseドラム）で統一。
@@ -2488,7 +2494,7 @@ function resetP(keepLives){
   // ★飛行：メルティ=3秒×2回 / 固有スキルflight5=6秒×1回（ステージ毎にリセット）
   p.flying=false; p.flyTimer=0;
   p.flyUses=(p.trait==='fly2'?2:0)+(hasPerk('flight5')?1:0);
-  p.hasBomb=false; pbombs.length=0;  // ★爆弾の保持と投擲をリセット
+  p.hasBomb=false; p.bombT=0; pbombs.length=0; booms.length=0; flashW=0;  // ★爆弾の保持と投擲をリセット
   p.stompGrace=0;                    // 踏みつけ後の短いクールダウン
   p.fallGrace=0;                     // 穴落ち復活直後の連続落下ダメージ防止
   p.fallFreeze=0;                    // ★穴落ち後：手前地面で2秒間その場フリーズ（点滅・操作不可）
@@ -2630,6 +2636,66 @@ function maybeDrop(e){
 }
 // ★敵にダメージを与える共通処理（基本攻撃/踏みつけ/爆弾で共用）
 var pbombs=[]; // プレイヤーの投げ爆弾 {x,y,vx,vy,life}
+// ★v394 爆弾を作り直し（ユーザー「ボス手前でしか出てこないのが良くない。ゲットして5秒で消える。ステージ毎に数を変える。爆発はもっと派手に。大ダメージ食らわせられるからこそ大袈裟に。デザインまで見直して。想像以上の仕上がりに期待」）
+//   拾うと頭の上で導火線が燃えて短くなる（BOMB_T＝5秒）→ 残り1秒で赤く点滅 → 投げなければプシューと消える。
+//   爆発は0.9秒（光の筋 → もこもこの火の玉 → 衝撃の輪2つ → 黒いかけら・火の粉 → 煙）＋画面が白く光る・大きく揺れる・一瞬止まる・「ドカーン!!」・低いドーンと破裂音。
+//   周り（BOOM_R）の魔物はまとめて倒す（おばけには効かない）。ボスは30%（BOMB_BOSS_PCT）
+var booms=[], BOMB_T=300, BOOM_R=90, flashW=0;
+function _rnd(i){ var v=Math.sin(i*127.1)*43758.5453; return v-Math.floor(v); }
+var _fxSpr={};   // 爆弾と爆発の動かない部分は、最初に1回だけ絵にして貼る（毎コマ グラデを作って塗らない。§1-19）
+function _fxCv(w,h){ var c=document.createElement('canvas'); c.width=Math.ceil(w); c.height=Math.ceil(h); return c; }
+function _fxGlow(k,n,r0,stops){ var c=_fxSpr[k]; if(c) return c; c=_fxCv(n,n); var g=c.getContext('2d'), h=n/2, rg=g.createRadialGradient(h,h,h*r0,h,h,h);
+  for(var i=0;i<stops.length;i+=2) rg.addColorStop(stops[i],stops[i+1]); g.fillStyle=rg; g.fillRect(0,0,n,n); _fxSpr[k]=c; return c; }
+function _bombBody(r,warn,air){ var k='b'+r+(warn?'w':'')+(air?'a':''), c=_fxSpr[k]; if(c) return c;   // 影・玉・赤い帯・ドクロ・光・金具
+  var S=3; c=_fxCv(2.2*r*S,2.55*r*S); var g=c.getContext('2d'); g.scale(S,S); g.translate(1.1*r,1.2*r);
+  if(!air){ g.globalAlpha=0.3; g.fillStyle='#000'; ctxEllipse(g,0,r*1.05,r*0.85,r*0.22,0,0,Math.PI*2); g.fill(); g.globalAlpha=1; }
+  var bg=g.createRadialGradient(-r*0.35,-r*0.4,r*0.1,0,0,r); bg.addColorStop(0,'#5a6275'); bg.addColorStop(0.45,'#1d2230'); bg.addColorStop(1,'#07080d');
+  g.fillStyle=bg; g.beginPath(); g.arc(0,0,r,0,7); g.fill();
+  g.strokeStyle='rgba(255,170,90,0.55)'; g.lineWidth=r*0.09; g.beginPath(); g.arc(0,0,r*0.95,0.15*Math.PI,0.85*Math.PI); g.stroke();
+  g.save(); g.beginPath(); g.arc(0,0,r,0,7); g.clip(); g.fillStyle=warn?'#ff3b30':'#d8262a'; g.fillRect(-r,r*0.05,r*2,r*0.32); g.fillStyle='rgba(0,0,0,0.25)'; g.fillRect(-r,r*0.3,r*2,r*0.07); g.restore();
+  g.fillStyle='#fff'; g.beginPath(); g.arc(0,r*0.2,r*0.13,0,7); g.fill(); g.fillStyle='#d8262a'; g.fillRect(-r*0.07,r*0.17,r*0.05,r*0.05); g.fillRect(r*0.02,r*0.17,r*0.05,r*0.05);
+  g.fillStyle='rgba(255,255,255,0.55)'; ctxEllipse(g,-r*0.38,-r*0.42,r*0.28,r*0.16,-0.6,0,Math.PI*2); g.fill();
+  g.fillStyle='rgba(255,255,255,0.9)'; g.beginPath(); g.arc(-r*0.5,-r*0.5,r*0.07,0,7); g.fill();
+  var cg=g.createLinearGradient(-r*0.3,0,r*0.3,0); cg.addColorStop(0,'#6b7380'); cg.addColorStop(0.5,'#e8edf3'); cg.addColorStop(1,'#59606b');
+  g.fillStyle=cg; g.fillRect(-r*0.28,-r*1.12,r*0.56,r*0.26); g.fillStyle='#3b414b'; g.fillRect(-r*0.28,-r*0.9,r*0.56,r*0.05);
+  _fxSpr[k]=c; return c; }
+function _boomTxt(){ var c=_fxSpr.txt; if(c) return c; var S=2; c=_fxCv(230*S,76*S); var g=c.getContext('2d'); g.scale(S,S); g.translate(115,46); g.rotate(-0.08);   // 傾きも焼いておく（貼るときに回さない）
+  g.font='900 30px sans-serif'; g.textAlign='center'; g.lineJoin='round'; g.lineWidth=7; g.strokeStyle='#3a0d00'; g.strokeText('ドカーン!!',0,0); g.fillStyle='#ffe44d'; g.fillText('ドカーン!!',0,0); _fxSpr.txt=c; return c; }
+function drawBomb(g,x,y,r,fuse,t,warn,air){   // air＝持っている・投げた（地面の影を描かない）
+  g.save(); g.translate(x,y);
+  if(warn){ g.globalAlpha=0.35+0.35*Math.sin(t*28); g.drawImage(_fxGlow('wr',64,0.316,[0,'rgba(255,40,30,1)',1,'rgba(255,40,30,0)']),-r*1.9,-r*1.9,r*3.8,r*3.8); g.globalAlpha=1; }
+  g.drawImage(_bombBody(r,warn,air),-1.1*r,-1.2*r,2.2*r,2.55*r);
+  var L=r*1.1*Math.max(0.05,fuse), ex=r*0.12+L*0.55, ey=-r*1.12-L*0.8, cx1=r*0.05+L*0.1, cy1=-r*1.12-L*0.7;
+  g.lineCap='round'; g.strokeStyle='#c9a46a'; g.lineWidth=r*0.13; g.beginPath(); g.moveTo(0,-r*1.1); g.quadraticCurveTo(cx1,cy1,ex,ey); g.stroke();
+  g.strokeStyle='#7a5a30'; g.lineWidth=r*0.04; g.setLineDash([r*0.12,r*0.1]); g.beginPath(); g.moveTo(0,-r*1.1); g.quadraticCurveTo(cx1,cy1,ex,ey); g.stroke(); g.setLineDash([]);
+  var sp=r*(0.55+0.18*Math.sin(t*40)); g.drawImage(_fxGlow('sp',64,0,[0,'rgba(255,255,240,1)',0.3,'rgba(255,220,80,0.95)',1,'rgba(255,90,0,0)']),ex-sp*1.6,ey-sp*1.6,sp*3.2,sp*3.2);
+  g.strokeStyle='#fff6a0'; g.lineWidth=1.4; g.beginPath(); for(var i=0;i<8;i++){ var a=i/8*6.283+t*9, l=sp*(1.1+0.6*((i*37)%5)/5); g.moveTo(ex+Math.cos(a)*sp*0.3,ey+Math.sin(a)*sp*0.3); g.lineTo(ex+Math.cos(a)*l,ey+Math.sin(a)*l); } g.stroke();
+  g.restore();
+}
+function drawBoom(g,x,y,t){   // t: 0〜1（0.9秒）。同じ色の煙・かけら・火の粉は1回でまとめて描く（§1-7）
+  g.save(); var i, a;
+  var al=t<0.15?0:0.55*(1-Math.max(0,(t-0.45)/0.55));
+  if(al>0){ g.fillStyle='rgba(60,52,50,'+al+')'; g.beginPath(); for(i=0;i<9;i++){ a=_rnd(i)*6.283; var d=20+60*Math.min(1,t*1.6)*(0.6+0.4*_rnd(i+9)), sr=12+28*Math.min(1,t*1.4)*(0.7+0.5*_rnd(i+3)), sx=x+Math.cos(a)*d, sy=y+Math.sin(a)*d*0.6-40*t; g.moveTo(sx+sr,sy); g.arc(sx,sy,sr,0,7); } g.fill(); }
+  if(t<0.32){ var ra=1-t/0.32; g.fillStyle='rgba(255,235,120,'+(0.8*ra)+')'; g.beginPath(); for(i=0;i<14;i++){ a=i/14*6.283+_rnd(i)*0.3; var Ln=40+90*(t/0.32)*(0.6+0.6*_rnd(i+20)); g.moveTo(x+Math.cos(a-0.06)*14,y+Math.sin(a-0.06)*14); g.lineTo(x+Math.cos(a)*Ln,y+Math.sin(a)*Ln); g.lineTo(x+Math.cos(a+0.06)*14,y+Math.sin(a+0.06)*14); } g.fill(); }
+  var grow=t<0.2?t/0.2:1, fade=t<0.25?1:Math.max(0,1-(t-0.25)/0.45);
+  if(fade>0){ var fb=_fxGlow('fb',64,0,[0,'rgba(255,255,235,1)',0.3,'rgba(255,225,110,1)',0.65,'rgba(255,120,20,0.9)',1,'rgba(160,30,10,0)']); g.globalAlpha=fade;
+    for(i=0;i<8;i++){ a=i/8*6.283+_rnd(i+70); var d2=(i<7?34:0)*grow*(0.7+0.5*_rnd(i+80)), br=(i<7?30:46)*(0.35+0.65*grow)*(0.8+0.4*_rnd(i+90))*(0.75+0.25*fade); g.drawImage(fb,x+Math.cos(a)*d2-br,y+Math.sin(a)*d2*0.75-18*t-br,br*2,br*2); }
+    g.globalAlpha=1; }
+  for(var k=0;k<2;k++){ var tt=(t-k*0.09)/0.45; if(tt>0 && tt<1){ g.strokeStyle=k?'rgba(255,170,70,'+(0.9*(1-tt))+')':'rgba(255,255,255,'+(1-tt)+')'; g.lineWidth=6*(1-tt)+1; g.beginPath(); ctxEllipse(g,x,y,24+160*tt,(24+160*tt)*0.75,0,0,Math.PI*2); g.stroke(); } }
+  if(t>0.03 && t<0.9){ g.fillStyle='#2a1a14'; g.beginPath(); for(i=0;i<10;i++){ a=-Math.PI*_rnd(i+100); var v=70+90*_rnd(i+110), px=x+Math.cos(a)*v*t, py=y+Math.sin(a)*v*t+160*t*t, rc=Math.cos(t*12+i)*2.5, rs=Math.sin(t*12+i)*2.5;
+      g.moveTo(px-rc+rs,py-rs-rc); g.lineTo(px+rc+rs,py+rs-rc); g.lineTo(px+rc-rs,py+rs+rc); g.lineTo(px-rc-rs,py-rs+rc); g.closePath(); } g.fill(); }
+  if(t>0.02 && t<0.85){ g.globalAlpha=1-t; for(var c2=0;c2<2;c2++){ g.fillStyle=c2?'#ff6a1a':'#ffcf4a'; g.beginPath(); for(i=0;i<22;i++){ if((i%3===0)!==(c2===1)) continue; a=_rnd(i+40)*6.283; var v2=60+110*_rnd(i+60), ex2=x+Math.cos(a)*v2*t, ey2=y+Math.sin(a)*v2*t*0.8+120*t*t, er=i%4?2:3.2; g.moveTo(ex2+er,ey2); g.arc(ex2,ey2,er,0,7); } g.fill(); } g.globalAlpha=1; }
+  if(t>0.04 && t<0.75){ var k2=t<0.12?1.6-5*(t-0.04):1, al2=t>0.6?1-(t-0.6)/0.15:1; g.save(); g.globalAlpha=al2; g.translate(Math.max(80,Math.min(W-80,x)),Math.max(40,y-64));   /* 画面の端でも文字がはみ出さない */ g.scale(k2,k2); g.drawImage(_boomTxt(),-115,-46,230,76); g.restore(); }
+  g.restore();
+}
+function bombBoom(x,y){ booms.push({x:x,y:y,t:0}); shake=Math.max(shake,14); hitStop=Math.max(hitStop,6); flashW=1; if(SFX&&SFX.boom) SFX.boom();
+  for(var i=0;i<enms.length;i++){ var e=enms[i]; if(e.dead||e.type==='ghost') continue; var dx=Math.max(e.x-x,0,x-(e.x+e.w)), dy=Math.max(e.y-y,0,y-(e.y+e.h));   /* 体のいちばん近い点まで（中心までだと、大きいボスの端に当てても届かない） */
+    if(dx*dx+dy*dy<BOOM_R*BOOM_R) hurtEnemy(e, e.isBoss?(NEW_ON?BOMB_BOSS_PCT:3):99, '#ffcc44'); } }
+// 置く場所：ステージ1＝1個（ボス手前）・2〜4＝2個（1個はボス手前）・5〜7＝3個（ボス手前・ボスと戦う場所・道中）・8〜10＝6個（3個はボス付近）。残りは道中に等間隔。穴の上には置かない
+function placeBombs(w){ if(TA_ON) return; var nb=w<=1?[1,0]:(w<=4?[1,1]:(w<=7?[2,1]:[3,3])), near=[GOAL_X-720,GOAL_X-480,GOAL_X-600], xs=[];
+  for(var i=0;i<nb[0];i++) xs.push(near[i]);
+  for(var k=0;k<nb[1];k++) xs.push(600+(GOAL_X-1700)*(k+0.5)/nb[1]);
+  xs.forEach(function(x){ for(var t=0;t<40 && getGroundY(x+8)>GROUND+10;t++) x+=24; items.push({x:x, y:getGroundY(x+8)-40, vy:0, type:'bomb', life:99999, onG:false}); }); }
 // ★巨大レーザーの「1発あたりボスに与えられる最大ダメージ」。雑魚は対象外（毎フレーム0.4のまま）。
 //   ボスHP=W1≈6/W6≈9/W10≈15。上限3＝W1で2発・W6で3発・W10で5発が目安（一撃撃破を防止）。
 var LASER_BOSS_CAP=3;
@@ -3222,7 +3288,8 @@ function buildWorld(lv){
     }
     // ★レーザー(スキル4 or ユリアン固有)を使えない時のみ、ボス用の代替手段として爆弾(威力3)を配置。
     //   レーザー持ちは爆弾ボタン=レーザーなので、爆弾は出さない（臨機応変）。
-    if(!(hasSk(4) || p.trait==='laser')){
+    if(NEW_ON) placeBombs(lvW);   // ★v394 ステージごとの数。レーザーを持っていても置く
+    else if(!(hasSk(4) || p.trait==='laser')){
       items.push({x:GOAL_X-620, y:GROUND-40, vy:0, type:'bomb', life:99999, onG:false});
       items.push({x:GOAL_X-360, y:GROUND-40, vy:0, type:'bomb', life:99999, onG:false});
     }
@@ -6848,7 +6915,7 @@ function update(){
   var lasEdge=gLas()&&!p.lasPrep; p.lasPrep=gLas();
   // ★爆弾所持中はレーザーボタンで投げる（レーザーより優先）。威力3。
   if(lasEdge && p.hasBomb){
-    pbombs.push({x:p.x+pw()/2+p.dir*10, y:p.y+ph()*0.4, vx:p.dir*6.5, vy:-4.2, life:150, rot:0});
+    pbombs.push({x:p.x+pw()/2+p.dir*10, y:p.y+ph()*0.4, vx:p.dir*6.5, vy:-4.2, life:150, rot:0, fuse:NEW_ON?Math.max(0.1,p.bombT/BOMB_T):1});
     p.hasBomb=false;
     if(SFX&&SFX.slash) SFX.slash();
     burst(p.x+pw()/2+p.dir*10,p.y+ph()*0.4,'#ffcc44',8);
@@ -7575,13 +7642,13 @@ function update(){
       if(it.y>H+40){ items.splice(ii,1); continue; } // 穴に落ちた
     }
     it.life--;
-    if(it.life<=0 || it.x<cam-60){ items.splice(ii,1); continue; }
-    // 取得判定
-    if(aabb({x:p.x,y:p.y,w:pw(),h:ph()},{x:it.x-8,y:it.y-8,w:16,h:16})){
+    if(it.life<=0 || (it.x<cam-60 && !(it.type==='bomb' && NEW_ON))){ items.splice(ii,1); continue; }   // ★v394 爆弾は通り過ぎても消さない（ボス戦で戻って拾える）
+    // 取得判定（★v394 爆弾を持っている間は次の爆弾を拾わない＝ムダに消えない）
+    if(aabb({x:p.x,y:p.y,w:pw(),h:ph()},{x:it.x-8,y:it.y-8,w:16,h:16}) && !(it.type==='bomb' && NEW_ON && p.hasBomb)){
       if(it.type==='bomb'){
         // ★爆弾を拾う（攻撃ボタンで投げる）
-        p.hasBomb=true;
-        pops.push({x:it.x,y:it.y-12,txt:'💣GET! レーザーで投げる',life:66,ml:66,col:'#ffcc44'});
+        p.hasBomb=true; if(NEW_ON) p.bombT=BOMB_T;   // ★v394 5秒で消える
+        pops.push({x:NEW_ON?cam+W/2:it.x,y:it.y-24,txt:NEW_ON?'💣ゲット！ 5秒以内に⚡ボタンで投げよう':'💣GET! レーザーで投げる',life:90,ml:90,col:'#ffcc44',sz:NEW_ON?14:undefined});
         if(SFX&&SFX.skillup) SFX.skillup();
         burst(it.x,it.y,'#ffcc44',10);
         items.splice(ii,1);
@@ -7603,6 +7670,10 @@ function update(){
   }
   ptcl=ptcl.filter(function(q){return q.life>0;});
 
+  // ★v394 持っている爆弾は5秒で消える・爆発の演出を進める
+  if(NEW_ON && p.hasBomb){ p.bombT--; if(p.bombT<=0){ p.hasBomb=false; burst(p.x+pw()/2,p.y-50,'#9a9a9a',12); pops.push({x:p.x+pw()/2,y:p.y-56,txt:'プシュー…',life:50,ml:50,col:'#cfd6e0',sz:13}); } }
+  for(var bmi=booms.length-1;bmi>=0;bmi--){ booms[bmi].t+=1/54; if(booms[bmi].t>=1) booms.splice(bmi,1); }
+  if(flashW>0) flashW=Math.max(0,flashW-0.12);
   // ★プレイヤーの投げ爆弾 更新＆敵への当たり判定（威力3）
   for(var pb=pbombs.length-1;pb>=0;pb--){
     var B=pbombs[pb];
@@ -7617,16 +7688,17 @@ function update(){
         if(be.dead) continue;
         if(aabb({x:B.x-7,y:B.y-7,w:14,h:14},be)){
           hitSomething=true;
-          if(be.type!=='ghost') hurtEnemy(be,be.isBoss&&NEW_ON?BOMB_BOSS_PCT:3,'#ffcc44');  // 威力3（ゴーストは無効）
+          if(!NEW_ON && be.type!=='ghost') hurtEnemy(be,3,'#ffcc44');  // 威力3（ゴーストは無効）。★v394 は bombBoom で周りにまとめて
           break;
         }
       }
     }
     if(hitSomething || B.life<=0 || B.x<cam-60){
       // 爆発エフェクト
-      burst(B.x,B.y,'#ffcc44',16); burst(B.x,B.y,'#ff6600',10); burst(B.x,B.y,'#ffffff',6);
+      if(NEW_ON) bombBoom(B.x,B.y);
+      else { burst(B.x,B.y,'#ffcc44',16); burst(B.x,B.y,'#ff6600',10); burst(B.x,B.y,'#ffffff',6);
       shake=Math.max(shake,5);
-      if(SFX&&SFX.kill) SFX.kill();
+      if(SFX&&SFX.kill) SFX.kill(); }
       pbombs.splice(pb,1);
     }
   }
@@ -9911,7 +9983,10 @@ function draw(){
     var blink=itd.life<120 && Math.floor(itd.life/6)%2===0; // 消滅前点滅
     if(blink) continue;
     ctx.save();
-    if(itd.type==='bomb'){
+    if(itd.type==='bomb' && NEW_ON){   // ★v394 新しい爆弾の絵＋金色の輪で気づかせる（画面の外は描かない）
+      if(itd.x-cam>-40 && itd.x-cam<W+40){ ctx.strokeStyle='rgba(255,230,120,'+(0.5+0.3*Math.sin(fr*0.15))+')'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(itd.x-cam,itd.y+bob-2,19+2*Math.sin(fr*0.15),0,Math.PI*2); ctx.stroke();
+      drawBomb(ctx,itd.x-cam,itd.y+bob,11,1,fr/60,false); }
+    } else if(itd.type==='bomb'){
       ctx.shadowColor='#ffcc44'; ctx.shadowBlur=10;
       ctx.font='18px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.fillText('💣',itd.x-cam,itd.y+bob);
@@ -9927,11 +10002,15 @@ function draw(){
     var PB=pbombs[pbi];
     ctx.save();
     ctx.translate(PB.x-cam,PB.y); ctx.rotate(PB.rot||0);
-    ctx.shadowColor='#ffaa00'; ctx.shadowBlur=8;
+    if(NEW_ON) drawBomb(ctx,0,0,10,PB.fuse||1,fr/60,false,true);
+    else { ctx.shadowColor='#ffaa00'; ctx.shadowBlur=8;
     ctx.font='16px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText('💣',0,0);
+    ctx.fillText('💣',0,0); }
     ctx.restore();
   }
+  // ★v394 爆発（0.9秒）と画面の白い光
+  for(var bmj=0;bmj<booms.length;bmj++) drawBoom(ctx,booms[bmj].x-cam,booms[bmj].y,booms[bmj].t);
+  if(flashW>0){ ctx.save(); ctx.fillStyle='rgba(255,255,255,'+(0.6*flashW)+')'; ctx.fillRect(0,0,W,H); ctx.restore(); }
 
   // スコアポップ（撃破時に+100等がふわっと浮く）
   for(var pi2=0;pi2<pops.length;pi2++){
@@ -10034,7 +10113,9 @@ function draw(){
     }
     drawStick((p.x+pw()/2)-cam,p.y+ph(),p.dir,p.st,p.af,p.ifrm,p.skillLv,p.atkT,gG());
     // ★爆弾所持中：頭上にアイコン表示
-    if(p.hasBomb){
+    if(p.hasBomb && NEW_ON){   // ★v394 頭の上で導火線が燃えて短くなる（残り1秒で赤く点滅）
+      drawBomb(ctx,(p.x+pw()/2)-cam,p.y+ph()-84+Math.sin(fr*0.2)*2,10,p.bombT/BOMB_T,fr/60,p.bombT<60,true);
+    } else if(p.hasBomb){
       ctx.save();
       ctx.font='15px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
       ctx.shadowColor='#ffaa00'; ctx.shadowBlur=8;
