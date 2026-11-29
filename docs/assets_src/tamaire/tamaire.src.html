@@ -72,9 +72,9 @@ html,body{margin:0;width:100%;height:100%;background:#0d0d1a;color:#fff;font-fam
 <div id="wrap">
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="tmBox"><div id="tmT">60</div><div id="tmMe">じぶん <b id="tmN">0</b> こ</div></div>
+    <div id="tmBox"><div id="tmT">60</div><div id="tmMe">自分 <b id="tmN">0</b> 個</div></div>
     <div id="tmPause" class="tap">⏸</div>
-    <div id="tag">大運動会・玉入れ 試作2</div>
+    <div id="tag">大運動会・玉入れ 試作3</div>
   </div>
   <div id="ov"></div>
 </div>
@@ -236,10 +236,10 @@ function cpuThrow(tm,hit){ var T=TEAM[tm], S, k;
   var an=Math.random()*6.2832, rr=hit?0.25*Math.sqrt(Math.random()):0.5+Math.random()*0.6, th=(62+Math.random()*12)*Math.PI/180, ox=Math.cos(an)*rr, oz=T.z+Math.sin(an)*rr, tx=T.x+ox;
   for(var it=0;it<2;it++) tx=rimXAt(T,flightT(S,tx,oz,th))+ox; launch(S,tx,oz,tm,false,th); }   // 入る／入らないは 先に決めた順（plan）。外すときは ふちに当たるくらい〜大きく外す
 function judgeMiss(b,T){ if(!b.own||b.judged) return; b.judged=1; combo=0; var dx=b.x-T.x, dz=b.z-T.z, al=dx*b.dir[0]+dz*b.dir[1], lat=dx*b.dir[1]-dz*b.dir[0], t;
-  if(Math.sqrt(dx*dx+dz*dz)<RIM_HIT+0.05) t='おしい！'; else if(Math.abs(al)>=Math.abs(lat)) t=al<0?'とどかない！ もうすこし ながく':'とびすぎ！ もうすこし みじかく'; else t=lat>0?'みぎに それた':'ひだりに それた';
+  if(Math.sqrt(dx*dx+dz*dz)<RIM_HIT+0.05) t='惜しい！'; else if(Math.abs(al)>=Math.abs(lat)) t=al<0?'届かない！ もう少し長く':'飛びすぎ！ もう少し短く'; else t=lat>0?'右にそれた':'左にそれた';
   var o=pj(T.x,RIM_Y,T.z); pops.push({x:o.x,y:o.y-26,t:t,c:'#ffffff',life:1.0,sz:15}); }
 function scoreIn(b,T,tm){ T.n++; T.dirty=1; if(!b.own) return; me.n++; combo++; var o=pj(T.x,RIM_Y,T.z);
-  pops.push({x:o.x,y:o.y-30,t:combo>=2?combo+'れんぞく！':'はいった！',c:combo>=3?'#ffe44d':'#ffffff',life:0.9,sz:combo>=3?24:20});
+  pops.push({x:o.x,y:o.y-30,t:combo>=2?combo+'連続！':'入った！',c:combo>=3?'#ffe44d':'#ffffff',life:0.9,sz:combo>=3?24:20});
   for(var i=0;i<14;i++){ var a=Math.random()*6.2832, v=40+Math.random()*90; parts.push({x:o.x,y:o.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-50,life:0.5,c:i%2?'#ffe44d':'#ffffff'}); }
   sfxN(900,320,0.11,0.22,'lowpass'); tone('triangle',880+Math.min(combo,8)*90,1320+Math.min(combo,8)*90,0.12,0.07,0.03); hintOff(); }
 function ballStep(dt){
@@ -247,7 +247,7 @@ function ballStep(dt){
     if(b.st==='fly'){ var py=b.y; b.x+=b.vx*dt; b.y+=b.vy*dt; b.z+=b.vz*dt; b.vy-=GRAV*dt;
       var dx=b.x-T.x, dz=b.z-T.z, d=Math.sqrt(dx*dx+dz*dz);
       if(b.tm==='r' && !b.rim) for(var m=0;m<mons.length;m++){ var M=mons[m], mx=b.x-M.x, my=b.y-M.y, mz=b.z-M.z; if(mx*mx+my*my+mz*mz<MON_R*MON_R){   // ★試作2 まものに当たった：手前へ はね返る
-          b.rim=1; b.vz=-Math.abs(b.vz)*0.45-0.6; b.vy=Math.max(0,b.vy)*0.3+1.2; b.vx+=mx*3; M.wob=0.35; if(b.own){ tone('triangle',330,660,0.12,0.07); combo=0; b.judged=1; var mo=pj(M.x,M.y,M.z); if(mo) pops.push({x:mo.x,y:mo.y-30,t:'じゃまされた！',c:'#ffb0e0',life:1.0,sz:16}); } break; } }
+          b.rim=1; b.vz=-Math.abs(b.vz)*0.45-0.6; b.vy=Math.max(0,b.vy)*0.3+1.2; b.vx+=mx*3; M.wob=0.35; if(b.own){ tone('triangle',330,660,0.12,0.07); combo=0; b.judged=1; var mo=pj(M.x,M.y,M.z); if(mo) pops.push({x:mo.x,y:mo.y-30,t:'邪魔された！',c:'#ffb0e0',life:1.0,sz:16}); } break; } }
       if(py>RIM_Y && b.y<=RIM_Y && b.vy<0 && !b.rim){
         if(d<MAG_R){ b.st='in'; scoreIn(b,T,b.tm); continue; }
         if(d<RIM_HIT){ b.rim=1; var nx=dx/(d||1), nz=dz/(d||1); b.vx=nx*1.5+b.vx*0.25; b.vz=nz*1.5+b.vz*0.25; b.vy=Math.abs(b.vy)*0.3; b.y=RIM_Y+0.01; if(b.own) tone('square',1500,1350,0.07,0.04); }
@@ -268,7 +268,7 @@ function swBegin(t){ var p=toCv(t); sw={id:t.identifier,x0:p.x,y0:p.y,x:p.x,y:p.
 function swMove(t){ if(!sw||t.identifier!==sw.id) return; var p=toCv(t); sw.x=p.x; sw.y=p.y; trail.push({x:p.x,y:p.y,t:tAll}); if(trail.length>24) trail.shift(); }
 function swEnd(t){ if(!sw||t.identifier!==sw.id) return; var p=toCv(t), dx=p.x-sw.x0, L=sw.y0-p.y; sw=null;
   if(st!=='play') return;
-  if(L<MIN_L){ pops.push({x:W/2,y:H*0.7,t:'上へ シュッ！と はじいてね',c:'#ffffff',life:0.9,sz:15}); return; }
+  if(L<MIN_L){ pops.push({x:W/2,y:H*0.7,t:'上へシュッ！とはじいてね',c:'#ffffff',life:0.9,sz:15}); return; }
   hint.throws++; if(hint.throws>=4) hintOff();
   if(cd>0) queued={dx:dx,L:L}; else myThrow(dx,L); }
 var tapOf={};
@@ -303,14 +303,14 @@ function step(dt){ tAll+=dt; stT+=dt;
   // ★試作2 かごの ゆれ：段階ごとの はば へ なめらかに近づく（とつぜん 動かない）。おわったら まん中へ もどる
   var el=GAME_T-left, ph=st==='play'?(el>=SWAY[1][0]?2:(el>=SWAY[0][0]?1:0)):0, tA=ph?SWAY[ph-1][1]:0; if(ph) swP=SWAY[ph-1][2];
   swA+=(tA-swA)*Math.min(1,dt*1.5); swPh+=dt*6.2832/swP; TEAM.r.x=TEAM.r.bx+swA*Math.sin(swPh);
-  if(st==='play' && ph>phase){ phase=ph; if(ph===1) say('かごが うごくよ！','#ffe44d',36,1.3); else say('ラスト10びょう！','#ff8a8a',40,1.3); }
+  if(st==='play' && ph>phase){ phase=ph; if(ph===1) say('かごが動くよ！','#ffe44d',36,1.3); else say('ラスト10秒！','#ff8a8a',40,1.3); }
   if(st==='play' && monI<MON_T.length && el>=MON_T[monI]){ var dir=monI%2?-1:1; mons.push({x:-2.8*dir,y:MON_Y,z:MON_Z,vx:MON_V*dir,ph:0,wob:0}); monI++; sfxN(700,260,0.25,0.12); }
   for(var mi=mons.length-1;mi>=0;mi--){ var M=mons[mi]; M.x+=M.vx*dt; M.ph+=dt; if(st==='play' && Math.abs(M.x)>MON_X && M.x*M.vx>0) M.vx=-M.vx;   /* おわるまで かごの上を 行ったり来たり・おわったら 横へ 出ていく */ M.y=MON_Y+Math.sin(M.ph*5)*0.08; if(M.wob>0) M.wob-=dt; if(Math.abs(M.x)>3.2) mons.splice(mi,1); }
   if(st==='ready'){ hero.pose=stT<0.9?'hold':'ready'; if(stT>=1.6){ st='play'; stT=0; whistle(0.22); say('スタート！','#ffe44d',46,0.8); mus('U'); hero.pose='hold'; } }
   else if(st==='play'){ left-=dt; if(left<=0){ left=0; st='stop'; stT=0; whistle(0.95); say('そこまで！','#ffffff',48,1.6); mus(null); hero.pose='hold'; }
     ['r','w'].forEach(function(tm){ var T=TEAM[tm]; T.nx-=dt; if(T.nx<=0 && T.plan.length){ cpuThrow(tm,T.plan.pop()); T.nx=T.gap*(0.55+Math.random()*0.9); } });
     if(cd>0){ cd-=dt; if(hero.pose==='throwP' && cd<THROW_CD-0.2) hero.pose='pick'; if(cd<=0){ hero.pose='hold'; if(queued){ var q=queued; queued=null; myThrow(q.dx,q.L); } } } }
-  else if(st==='stop'){ var flying=balls.some(function(b){ return b.st==='fly'||b.st==='in'; }); if(stT>3.2 || (stT>1.8 && !flying)){ st='count'; stT=0; ci=0; cT=1.1; say('みんなで かぞえるよ！','#ffe44d',30,1.1); } }
+  else if(st==='stop'){ var flying=balls.some(function(b){ return b.st==='fly'||b.st==='in'; }); if(stT>3.2 || (stT>1.8 && !flying)){ st='count'; stT=0; ci=0; cT=1.1; say('みんなで数えるよ！','#ffe44d',30,1.1); } }
   else if(st==='count'){ cT-=dt; if(cT<=0){ countOne(); cT=Math.max(0.11,0.42*Math.pow(0.93,ci)); } }
   else if(st==='final'){ if(stT>2.4 && ov.style.display==='none') showResult(); }
   ballStep(dt);
@@ -326,9 +326,9 @@ function countOne(){ ci++; var any=0;
   if(!any || (TEAM.r.n===0 && TEAM.w.n===0)) countEnd(); }
 var countPop=0;
 function countEnd(){ st='final'; stT=0; var r=cnt.r, w=cnt.w; winner=r>w?'r':(r<w?'w':'d');
-  if(winner==='r'){ say('あかぐみの かち！','#ff6a6a',40,2.4); hero.pose='win'; mus('C'); for(var i=0;i<60;i++){ var a=Math.random()*6.2832, v=80+Math.random()*200; parts.push({x:W/2,y:H*0.35,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1.4,c:['#ff5a5a','#ffd84a','#6aff8a','#5ad4ff','#ffffff'][i%5]}); } }
-  else if(winner==='w'){ say('しろぐみの かち…','#ffffff',38,2.4); hero.pose='lose'; tone('triangle',440,330,0.5,0.06); }
-  else { say('ひきわけ！','#ffe44d',44,2.4); hero.pose='hold'; }
+  if(winner==='r'){ say('赤組の勝ち！','#ff6a6a',40,2.4); hero.pose='win'; mus('C'); for(var i=0;i<60;i++){ var a=Math.random()*6.2832, v=80+Math.random()*200; parts.push({x:W/2,y:H*0.35,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,life:1.4,c:['#ff5a5a','#ffd84a','#6aff8a','#5ad4ff','#ffffff'][i%5]}); } }
+  else if(winner==='w'){ say('白組の勝ち…','#ffffff',38,2.4); hero.pose='lose'; tone('triangle',440,330,0.5,0.06); }
+  else { say('引き分け！','#ffe44d',44,2.4); hero.pose='hold'; }
   recSave(); }
 function skipCount(){ if(st!=='count') return; while(st==='count'){ ci++; var any=0; ['r','w'].forEach(function(tm){ var T=TEAM[tm]; if(T.n>0){ T.n--; T.dirty=1; cnt[tm]=ci; any=1; } }); if(!any||(TEAM.r.n===0&&TEAM.w.n===0)) countEnd(); } }
 
@@ -361,11 +361,11 @@ function draw(){ g.setTransform(DPR,0,0,DPR,0,0);
 function txt(t,x,y,px,fill){ g.font='900 '+px+'px -apple-system,"Hiragino Sans",sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.lineJoin='round'; g.lineWidth=px*0.22; g.strokeStyle='#0a1a3a'; g.strokeText(t,x,y); g.fillStyle=fill; g.fillText(t,x,y); }
 function hintDraw(){ var k=(tAll%1.6)/1.6, L0=L_K*H, x=W*0.66, y0=H*0.86, y=y0-L0*Math.min(1,k*1.4), a=k<0.8?1:clamp((1-k)/0.2,0,1);
   g.globalAlpha=0.55; g.strokeStyle='#ffffff'; g.lineWidth=3; g.setLineDash([6,7]); g.beginPath(); g.moveTo(x,y0); g.lineTo(x,y0-L0); g.stroke(); g.setLineDash([]);
-  g.globalAlpha=a; g.font='38px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('👆',x+4,y+14); g.globalAlpha=1; txt('このくらい シュッ！',x-12,y0+26,15,'#ffffff'); }
+  g.globalAlpha=a; g.font='38px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('👆',x+4,y+14); g.globalAlpha=1; txt('このくらいシュッ！',x-12,y0+26,15,'#ffffff'); }
 function countDraw(){ var y=H*0.6, pw=300, ph=86, x0=W/2-pw/2; g.fillStyle='rgba(10,20,45,0.78)'; g.beginPath(); g.moveTo(x0+16,y); g.arcTo(x0+pw,y,x0+pw,y+ph,16); g.arcTo(x0+pw,y+ph,x0,y+ph,16); g.arcTo(x0,y+ph,x0,y,16); g.arcTo(x0,y,x0+pw,y,16); g.fill();
-  txt('あかぐみ',W/2-75,y+20,15,'#ff8a8a'); txt('しろぐみ',W/2+75,y+20,15,'#ffffff');
+  txt('赤組',W/2-75,y+20,15,'#ff8a8a'); txt('白組',W/2+75,y+20,15,'#ffffff');
   var pr=st==='count'?1+countPop*1.6:1; ['r','w'].forEach(function(tm,i){ var done=st==='final'||(TEAM[tm].n===0 && ci>cnt[tm]); g.save(); g.translate(W/2+(i?75:-75),y+56); if(!done) g.scale(pr,pr); txt(String(cnt[tm]),0,0,38,tm==='r'?'#ff6a6a':'#ffffff'); g.restore(); });
-  if(st==='count') txt('タップで とばす',W/2,y+ph+16,12,'#cfe3ff'); }
+  if(st==='count') txt('タップで飛ばす',W/2,y+ph+16,12,'#cfe3ff'); }
 
 // ---- 画面（ホーム・あそびかた・ポーズ・結果）----
 var tmBox=document.getElementById('tmBox'), tmT=document.getElementById('tmT'), tmN=document.getElementById('tmN'), tmPause=document.getElementById('tmPause'), hudK='';
@@ -375,36 +375,36 @@ function show(h,cls){ ov.innerHTML=h; ov.className=cls||''; ov.style.display='fl
 function hide(){ ov.style.display='none'; ov.className=''; }
 function title(){ st='title'; resetGame(); mus(null); TEAM.r.n=14; TEAM.w.n=11; TEAM.r.dirty=TEAM.w.dirty=1;   // ホームの絵では かごに少し入れておく
   var o=recLoad();
-  show('<div class="logo"><div class="rib">MyHEROの大運動会</div><div class="t1">玉入れ</div><div class="t2"><span class="r">あかぐみ</span> たい <span class="w">しろぐみ</span></div></div>'
+  show('<div class="logo"><div class="rib">MyHEROの大運動会</div><div class="t1">玉入れ</div><div class="t2"><span class="r">赤組</span> 対 <span class="w">白組</span></div></div>'
     +'<div style="display:flex;flex-direction:column;align-items:center;gap:13px">'
-      +'<div class="uiPanel best"><div class="l">じこベスト（じぶんが 入れた数）<br><span style="color:#8fa6bd">かった '+(o.win||0)+'回 ／ あそんだ '+(o.play||0)+'回</span></div><div class="v">'+(o.best||0)+'こ</div></div>'
+      +'<div class="uiPanel best"><div class="l">自己ベスト（自分が入れた数）<br><span style="color:#8fa6bd">勝った'+(o.win||0)+'回 ／ 遊んだ'+(o.play||0)+'回</span></div><div class="v">'+(o.best||0)+'個</div></div>'
       +'<div class="uiBtn go lg" id="go">▶ スタート</div>'
-      +'<div class="uiBtn info mid" id="hh">📖 あそびかた</div>'
-      +(FROM_GAME?'<div class="uiBtn info mid" id="bk">◀ My HERO にもどる</div>':'')
+      +'<div class="uiBtn info mid" id="hh">📖 遊び方</div>'
+      +(FROM_GAME?'<div class="uiBtn info mid" id="bk">◀ My HEROに戻る</div>':'')
     +'</div>','home');
   onTap(document.getElementById('go'),start); onTap(document.getElementById('hh'),howto);
   if(FROM_GAME) onTap(document.getElementById('bk'),function(){ mus(null); location.href='../index.html?'+(TEST_Q?'test=1&':'')+'from=ta'; }); }   /* ★v388 来た ほうへ もどる */
-function howto(){ show('<div class="uiTitle">📖 あそびかた</div>'
+function howto(){ show('<div class="uiTitle">📖 遊び方</div>'
     +'<div class="htChips">'
-      +'<div class="htChip"><big>👆</big><span>画面を <em>上へ シュッ！</em>と はじくと<br>玉を なげる</span></div>'
-      +'<div class="htChip"><big>📏</big><span><em>ながく</em> はじくと とおくへ<br><em>みじかく</em> はじくと ちかくへ</span></div>'
-      +'<div class="htChip"><big>↗️</big><span>ななめに はじくと 左右へ</span></div>'
-      +'<div class="htChip"><big>🧺</big><span>'+GAME_T+'びょうで <em>赤組の かご</em>に<br>たくさん 入れよう</span></div>'
-      +'<div class="htChip"><big>⚠️</big><span>とちゅうから <em>かごが ゆれる</em><br>さいごは まものが じゃまするよ</span></div>'
-      +'<div class="htChip"><big>🔢</big><span>さいごに みんなで かぞえる<br>白組より 多ければ <em>かち！</em></span></div>'
+      +'<div class="htChip"><big>👆</big><span>画面を<em>上へシュッ！</em>とはじくと<br>玉を投げる</span></div>'
+      +'<div class="htChip"><big>📏</big><span><em>長く</em>はじくと遠くへ<br><em>短く</em>はじくと近くへ</span></div>'
+      +'<div class="htChip"><big>↗️</big><span>斜めにはじくと左右へ</span></div>'
+      +'<div class="htChip"><big>🧺</big><span>'+GAME_T+'秒で<em>赤組のかご</em>に<br>たくさん入れよう</span></div>'
+      +'<div class="htChip"><big>⚠️</big><span>途中から<em>かごが揺れる</em><br>最後は魔物が邪魔するよ</span></div>'
+      +'<div class="htChip"><big>🔢</big><span>最後にみんなで数える<br>白組より多ければ<em>勝ち！</em></span></div>'
     +'</div>'
-    +'<div class="uiBtn go mid" id="hg" style="margin-top:6px">▶ スタート</div><div class="uiBtn info mid" id="hb">◀ もどる</div>','htv');
+    +'<div class="uiBtn go mid" id="hg" style="margin-top:6px">▶ スタート</div><div class="uiBtn info mid" id="hb">◀ 戻る</div>','htv');
   onTap(document.getElementById('hg'),start); onTap(document.getElementById('hb'),title); }
 function start(){ audioOn(); resetGame(); hide(); st='ready'; stT=0; say('よーい','#ffffff',44,1.3); hint.on=hint.on||!recLoad().play; }
 function pause(){ if(st!=='play') return; st='pause'; mus(null);
-  show('<div class="uiTitle">⏸ おやすみ</div><div class="uiBtn go mid" id="pc">▶ つづける</div><div class="uiBtn info mid" id="pr">↺ はじめから</div><div class="uiBtn info mid" id="ph">🏠 ホームへ</div>');
+  show('<div class="uiTitle">⏸ ポーズ</div><div class="uiBtn go mid" id="pc">▶ 続ける</div><div class="uiBtn info mid" id="pr">↺ 最初から</div><div class="uiBtn info mid" id="ph">🏠 ホームへ</div>');
   onTap(document.getElementById('pc'),function(){ hide(); st='play'; mus('U'); }); onTap(document.getElementById('pr'),start); onTap(document.getElementById('ph'),title); }
 onTap(tmPause,pause);
 function showResult(){ st='res'; var o=recLoad(), r=cnt.r, w=cnt.w, acc=me.thr?Math.round(me.n/me.thr*100):0;
-  show('<div class="stamp'+(winner==='w'?' lose':'')+'">'+(winner==='r'?'かち！':(winner==='w'?'まけ…':'ひきわけ'))+'</div>'
-    +'<div class="score"><div><small>あかぐみ</small><span class="r">'+r+'</span></div><span style="color:#8fa6bd;font-size:26px">−</span><div><small>しろぐみ</small><span class="w">'+w+'</span></div></div>'
-    +'<div class="stats">じぶんが 入れた <b>'+me.n+'</b> こ'+(lastNew&&me.n>0?'<span class="new">ベスト！</span>':'')+'<br><span style="font-size:12px;color:#b4c6dc">なげた '+me.thr+'こ ／ 入った 割合 '+acc+'% ／ じこベスト '+(o.best||0)+'こ</span></div>'
-    +'<div class="uiBtn go lg" id="ra">▶ もういちど</div><div class="uiBtn info mid" id="rh">🏠 ホームへ</div>','res');
+  show('<div class="stamp'+(winner==='w'?' lose':'')+'">'+(winner==='r'?'勝ち！':(winner==='w'?'負け…':'引き分け'))+'</div>'
+    +'<div class="score"><div><small>赤組</small><span class="r">'+r+'</span></div><span style="color:#8fa6bd;font-size:26px">−</span><div><small>白組</small><span class="w">'+w+'</span></div></div>'
+    +'<div class="stats">自分が入れた <b>'+me.n+'</b> 個'+(lastNew&&me.n>0?'<span class="new">ベスト！</span>':'')+'<br><span style="font-size:12px;color:#b4c6dc">投げた'+me.thr+'個 ／ 入った割合'+acc+'% ／ 自己ベスト'+(o.best||0)+'個</span></div>'
+    +'<div class="uiBtn go lg" id="ra">▶ もう一度</div><div class="uiBtn info mid" id="rh">🏠 ホームへ</div>','res');
   onTap(document.getElementById('ra'),start); onTap(document.getElementById('rh'),title); }
 
 // ---- ループ（1/60秒ずつ すすめる）----
