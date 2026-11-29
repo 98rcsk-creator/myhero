@@ -27,7 +27,7 @@ html,body{margin:0;width:100%;height:100%;background:#0d0d1a;color:#fff;font-fam
 #taRk b.r3{color:#ffb070}
 #taRk b.r4{color:#ffffff}
 #taC b{color:#ffe44d;font-size:21px;font-variant-numeric:tabular-nums}
-/* ---- 画面の上に重ねる案内（ホーム・ランキング・あそびかた・ポーズ・ゴール・失格）★試作11 画面全体（上の表示〜コントローラー）をおおう ---- */
+/* ---- 画面の上に重ねる案内（ホーム・ランキング・遊び方・ポーズ・ゴール・失格）★試作11 画面全体（上の表示〜コントローラー）をおおう ---- */
 #ov{position:absolute;left:0;top:0;width:390px;bottom:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(8,16,40,0.7);text-align:center;padding:14px 16px;box-sizing:border-box}
 #ov.home{justify-content:space-between;background:linear-gradient(180deg,rgba(8,20,48,0.05) 0%,rgba(8,20,48,0.2) 42%,rgba(8,20,48,0.9) 64%,#0b1838 100%);padding:22px 18px 18px}
 #ov.res{justify-content:flex-start;gap:0;background:linear-gradient(180deg,rgba(8,20,48,0) 0%,rgba(8,20,48,0) 34%,rgba(8,20,48,0.85) 55%,#0b1838 72%);padding:0 16px 14px}   /* ★試作33 上に 順位・下に タイムと ボタン */
@@ -133,7 +133,7 @@ html,body{margin:0;width:100%;height:100%;background:#0d0d1a;color:#fff;font-fam
 #ov .rk small{font-size:11px;color:#8fa6bd}
 #ov .rk .me{color:#ffe44d}
 #ov .stamp{display:inline-block;padding:4px 14px;border:3px solid #ff5a6e;border-radius:10px;color:#ff5a6e;font-size:22px;font-weight:900;transform:rotate(-8deg);background:rgba(255,255,255,0.92);box-shadow:0 4px 10px rgba(0,0,0,0.35);animation:stampIn .35s cubic-bezier(.2,1.6,.4,1) both}
-/* ★試作15 あそびかた（ユーザー「もう少しポップなデザインで見やすく」）。背景は不透明・ボタンの絵つきのカード・文は短く */
+/* ★試作15 遊び方（ユーザー「もう少しポップなデザインで見やすく」）。背景は不透明・ボタンの絵つきのカード・文は短く */
 #ov.htv{justify-content:flex-start;gap:8px;padding:16px 14px 14px;background:linear-gradient(180deg,#1d3a78 0%,#13264d 45%,#0b1838 100%)}
 .htSub{display:inline-block;padding:5px 14px;border-radius:999px;background:linear-gradient(180deg,#fff6c4,#ffd84a);color:#5a3a00;font-size:14px;font-weight:900;box-shadow:0 3px 0 #c99a1e}
 .htSec{width:100%;max-width:360px;text-align:left;font-size:12px;font-weight:900;letter-spacing:2px;color:#8fc1ff;margin:4px 0 -2px 4px}
@@ -163,7 +163,7 @@ html,body{margin:0;width:100%;height:100%;background:#0d0d1a;color:#fff;font-fam
 .htGoal b{flex:1;min-width:0;border-radius:8px;padding:2px 0;font:900 14px/1.15 Menlo,monospace;color:#fff;text-align:center}
 .htGoal i{display:block;font:bold 9px/1.2 sans-serif;font-style:normal;white-space:nowrap}
 @keyframes stampIn{from{transform:rotate(-8deg) scale(2.6);opacity:0}to{transform:rotate(-8deg) scale(1);opacity:1}}
-@media (max-height:600px){ #ov.htv{gap:5px;padding-top:10px} #ov.htv .htSub,#ov.htv .htSec{display:none} }   /* ★試作27 SE：あそびかたの 下の ボタンが 切れていた（試作26 から）。小見出しを かくして つめる */
+@media (max-height:600px){ #ov.htv{gap:5px;padding-top:10px} #ov.htv .htSub,#ov.htv .htSec{display:none} }   /* ★試作27 SE：遊び方の 下の ボタンが 切れていた（試作26 から）。小見出しを かくして つめる */
 @media (max-height:600px){ #ov.res .big{font-size:42px} #ov.res .stamp{font-size:17px} }   /* ★試作26 小さい画面（SE）は 結果の文字を 少し小さく（4人の けっかの ぶん） */
 /* ★試作30 レースの けっかは 1まいの パネルに 1位〜5位を たてに（ユーザー「縦に1位〜5位で並べてほしい。背景は別に なんでもいい」）。
    見出しに「🏁 ◯◯の レース ◯位・ランキング ◯位」。1〜3位の 丸は 金・銀・銅。じぶんは 黄色の わく。試作26〜29 は 2列の こうし（1・2位が よこ）で 上から 読めなかった */
@@ -393,21 +393,21 @@ body.rsOn #hud{visibility:hidden}
 <div id="wrap">
   <div id="hud">
     <div class="hcol"><div class="hlb">ハート</div><div class="hv" id="hLife" style="letter-spacing:1px;font-size:13px"></div></div>
-    <div class="hcol"><div class="hlb">のこり</div><div class="hv" id="hRem">500m</div></div>
+    <div class="hcol"><div class="hlb">残り</div><div class="hv" id="hRem">500m</div></div>
     <div class="hcol"><div class="hlb">COIN</div><div class="hv" id="hCo">0</div></div>
-    <div class="hcol"><div class="hlb">たおした</div><div class="hv" id="hKi">0</div></div>
+    <div class="hcol"><div class="hlb">倒した</div><div class="hv" id="hKi">0</div></div>
     <div id="hPause" class="tap">⏸</div>
   </div>
   <div id="ov"></div>
   <div id="stage">
     <canvas id="cv"></canvas>
-    <div id="tag">大運動会・試作37</div>
-    <div id="taBox"><div id="taT">0:00.0</div><div id="taC">のこり <b id="taR">500</b> m</div><div id="taRk"></div></div>
+    <div id="tag">大運動会・試作38</div>
+    <div id="taBox"><div id="taT">0:00.0</div><div id="taC">残り <b id="taR">500</b> m</div><div id="taRk"></div></div>
   </div>
   <div id="pad">
     <div id="stick"><div id="stickBase"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div id="knob"></div></div>
     <div id="apad">
-      <!-- ★試作18 ボタンの絵柄を1.4倍に（ユーザー「パッと見でもっとわかるように」。本編 v378 と同じ。あそびかたの図はここの絵を写すので いっしょに大きくなる） -->
+      <!-- ★試作18 ボタンの絵柄を1.4倍に（ユーザー「パッと見でもっとわかるように」。本編 v378 と同じ。遊び方の図はここの絵を写すので いっしょに大きくなる） -->
       <div class="abtn" id="bj" data-k="jump"><svg viewBox="0 0 24 24" width="42" height="42" fill="none"><path d="M12 5 Q12.9 5 13.5 5.7 L18.6 11.2 Q19.4 12 18.4 12.6 Q17.6 13 16.8 12.4 L14.3 10 L14.3 18 Q14.3 19.2 13 19.2 L11 19.2 Q9.7 19.2 9.7 18 L9.7 10 L7.2 12.4 Q6.4 13 5.6 12.6 Q4.6 12 5.4 11.2 L10.5 5.7 Q11.1 5 12 5 Z" fill="#fff" stroke="rgba(0,0,0,0.2)" stroke-width="0.9" stroke-linejoin="round"/></svg></div>
       <div class="abtn" id="ba" data-k="atk"><svg viewBox="0 0 24 24" width="43" height="43" fill="none"><path d="M6 9.5 Q6 7 8.5 7 L16 7 Q19 7 19 10 L19 14 Q19 18 15 18 L10 18 Q6 18 6 14 Z" fill="#fff" stroke="rgba(0,0,0,0.25)" stroke-width="1" stroke-linejoin="round"/><path d="M9.6 7.4 V11 M12.8 7.2 V11 M16 7.4 V11 M6.4 12.2 H13.5 Q15 12.2 15 13.8" stroke="rgba(0,0,0,0.3)" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg><small>パンチ</small></div>
       <div class="abtn" id="bdash" data-k="dash"><svg viewBox="0 0 24 24" width="42" height="42" fill="none"><path d="M4 6.5 L10.5 12 L4 17.5 Z M12 6.5 L19.5 12 L12 17.5 Z" fill="#fff" stroke="rgba(0,0,0,0.22)" stroke-width="1" stroke-linejoin="round"/></svg><small>ダッシュ</small></div>
@@ -437,17 +437,17 @@ var STAR_COIN=1, STAR_BREAD=3, STAR_KILL=3;
 // ★試作24 スタートダッシュ：カウントダウン中に ダッシュボタンを おしつづけると ゲージがたまる（SD_FILL 秒で満タン）。GO のとき SD_LO〜SD_HI ならロケットスタート・満タンは ためすぎ（ふつうのスタート）
 var SD_FILL=2.4, SD_LO=0.55, SD_HI=0.97;
 // ★試作31 ロケットの みどりの はばを むずかしさで かえる（ユーザー「ゲージの 幅を 狭くしたい。イージーや ベリーハードで 幅を かえても いい。いまは ベリーイージー」）。
-//   試作26〜30 は 55〜97%＝「3」が出てから 0.67〜1.68秒の あいだ（1秒）に 押せば ロケット。まん中は そのまま（「2」が出た すぐ あと＝はじめての「いまだ！」で 押すと 77%）。
+//   試作26〜30 は 55〜97%＝「3」が出てから 0.67〜1.68秒の あいだ（1秒）に 押せば ロケット。まん中は そのまま（「2」が出た すぐ あと＝はじめての「今だ！」で 押すと 77%）。
 //   押しはじめて よい 時間：イージー 1.0秒（いまのまま）／ノーマル 0.5秒（0.90〜1.40秒）／ハード 0.3秒（1.00〜1.30秒）／ベリーハード 0.18秒（1.06〜1.24秒）。スタートの練習も えらんでいる はば
 var SD_Z=[[0.55,0.97],[0.667,0.875],[0.709,0.834],[0.734,0.809]];
 function sdZone(){ SD_LO=SD_Z[lv][0]; SD_HI=SD_Z[lv][1]; }   // ★試作26 1.3→2.4秒（「2」の あたりで おしはじめると みどり。おしはじめて よい はばが 約0.5→約1秒）
 // ★試作26 スタートの前：「位置について」INTRO_T 秒（カメラが 上から 主人公の うしろへ おりてくる・4人が ならぶ）→ 3・2・1 を BEAT 秒ずつ（0.8→1.0）→ スタート（ピストル）
 var INTRO_T=2.2, BEAT=1.0, camEH=0, camEB=0;
-// ★試作27 スタートの練習（ユーザー「初見は難しい」）：はじめての1回は「2」で 止まって「いまだ！」と教える（TUT_KEY）／あそびかたの「スタートの練習」で スタートだけ くり返す
+// ★試作27 スタートの練習（ユーザー「初見は難しい」）：はじめての1回は「2」で 止まって「今だ！」と教える（TUT_KEY）／遊び方の「スタートの練習」で スタートだけ くり返す
 var TUT_KEY='ta3d_sdtut', tutOn=false, tutWait=false, practice=false, prN=0, prOK=0, prT=0;
 // ★試作30 かんたん チュートリアル（ユーザー「簡単な チュートリアルが あった方が いい」）：はじめての レースで、ハードル・穴・みどりの網・まものが
-//   はじめて 目の前に 来た ときだけ ピタッと 止めて「⬆ ジャンプで とびこえよう！」と 押す ボタンを 👇 で さす。押したら 動きだす（止まって いる間は タイムも ライバルも 止まる）。
-//   止まらない ヒント：スタートの すぐあと ダッシュ・はじめて ★が たまったら スター。ゴールか 失格で おわり（GT_KEY）。あそびかたの「🎓 チュートリアル」で もう1回
+//   はじめて 目の前に 来た ときだけ ピタッと 止めて「⬆ ジャンプで飛び越えよう！」と 押す ボタンを 👇 で さす。押したら 動きだす（止まって いる間は タイムも ライバルも 止まる）。
+//   止まらない ヒント：スタートの すぐあと ダッシュ・はじめて ★が たまったら スター。ゴールか 失格で おわり（GT_KEY）。遊び方の「🎓 チュートリアル」で もう1回
 var GT_KEY='ta3d_tut2', gTut=false, gTutHold=null, gTutDone={}, gTutHint={}, gTutAs=0, gTutE=null, gTutPk=null;
 function gTutFg(id){ var f=document.getElementById('gtFg'); if(!id){ if(f) f.remove(); return; } var b=document.getElementById(id); if(!b) return; if(!f){ f=document.createElement('div'); f.id='gtFg'; f.textContent='👇'; document.body.appendChild(f); }
   var r=b.getBoundingClientRect(); f.style.left=Math.round(r.left+r.width/2-20)+'px'; f.style.top=Math.round(r.top-44)+'px'; }
@@ -469,15 +469,15 @@ function charUse(id){ var c=CH[id]; if(!c) return; PS=c.PS; FACE=c.FACE; curChar
 function charLoad(id){ if(CH[id]){ charUse(id); return; } if(!CHVER[id] || chBusy) return; chBusy=id; chUI();
   var sc=document.createElement('script'); sc.src='ta3d_chars/'+id+'.js?v='+CHVER[id];
   sc.onload=function(){ chBusy=null; if(CH[id]) charUse(id); else chUI(); loadDone(); };
-  sc.onerror=function(){ chBusy=null; chUI(); var e=document.getElementById('chNm'); if(e) e.textContent='よみこめなかった（つうしんを たしかめてね）'; chWait=null; };
+  sc.onerror=function(){ chBusy=null; chUI(); var e=document.getElementById('chNm'); if(e) e.textContent='読み込めなかった（通信を確かめてね）'; chWait=null; };
   document.head.appendChild(sc); }
 function chUI(){ var w=document.getElementById('chPick'); if(!w) return; for(var i=0;i<CHARS.length;i++){ var el=document.getElementById('chI'+i); if(el) el.className='chI tap'+(CHARS[i][0]===(chBusy||curChar)?' on':'')+(CHVER[CHARS[i][0]]||i===0?'':' off'); }
-  var nm=document.getElementById('chNm'), c=CHARS.filter(function(x){ return x[0]===(chBusy||curChar); })[0]; if(nm) nm.textContent=chBusy?(c[1]+' を よみこみ中…'):c[1]; }
+  var nm=document.getElementById('chNm'), c=CHARS.filter(function(x){ return x[0]===(chBusy||curChar); })[0]; if(nm) nm.textContent=chBusy?(c[1]+' を読み込み中…'):c[1]; }
 // ★試作26 4人で レース（ユーザー「えらんだキャラ いがいで ランダムに3人。自分を入れて4人で 順位を きそう」）。ライバルは となりのレーンを まっすぐ走る（ハードル・穴は とぶ／ゲートは すべる）。
 //   まもの・主人公とは ぶつからない。うしろ姿の絵だけ使うので 小さいファイル test/ta3d_chars/<ID>_r.js（1人 約0.1MB）を ホームで 先に読む
 var CHR={}, RIV=[], rivPick=[], rivBusy=0, raceT=0, RIV_N=4;   // ★試作27 5人で レース（ライバル4人＝レース5つ ぜんぶ）
 // ★試作29 むずかしさを 4つから えらぶ（ユーザー「思った以上に 敵のレベル高い。結構ちゃんとやって5位。イージー、ハード、ベリーハードみたいに 何段階か」）。
-//   試作27 の「じこベストに あわせる」は やめた：1回 いい記録（54秒くらい）が出ると、そのあと ずっと 55〜58秒の ライバルになる（スクショ 56.7/57.1/58.0 で 5位。試算でも 60秒なら 88% 5位）。
+//   試作27 の「自己ベストに あわせる」は やめた：1回 いい記録（54秒くらい）が出ると、そのあと ずっと 55〜58秒の ライバルになる（スクショ 56.7/57.1/58.0 で 5位。試算でも 60秒なら 88% 5位）。
 //   数字は ゴールの目やす（秒）。±0.75 の くじ・ひきはなすと おそく／おくれると はやく（rivStep）は そのまま。400回の試算（じぶんが 一定の はやさ）：
 //   イージー 65秒より はやければ 1位・70秒で 2位／ノーマル 58秒で 1位・60秒で 8割 1位・62秒で 2位／ハード 55秒で 8割 1位・58秒で 3位／ベリーハード 49秒（ずっとダッシュ）で 1位
 //   ★試作30 イージーを 76・86・98・108秒に（ユーザー「初心者や ゲーム苦手な子でも トップ3に 入れるぐらい」）＋ハートが へらない（heartLoss）。
@@ -558,7 +558,7 @@ document.addEventListener('touchstart',function(e){ if(AC && AC.state!=='running
       var bs=document.querySelectorAll('#pad .abtn'), bd=1e9; for(var j=0;j<bs.length;j++){ var r=bs[j].getBoundingClientRect(), dd=Math.pow(t.clientX-(r.left+r.width/2),2)+Math.pow(t.clientY-(r.top+r.height/2),2); if(dd<bd){ bd=dd; b=bs[j]; } } }
     if(b){ btnOf[t.identifier]=b; press(b.dataset.k,b); }
     else if(tp){ tapOf[t.identifier]=tp; }
-    else if(dm){ demoOf[t.identifier]=dm; dm.classList.add('act'); }   // ★試作17 あそびかたの図のボタン：押すと へこむだけ（ゲームの入力にはしない）
+    else if(dm){ demoOf[t.identifier]=dm; dm.classList.add('act'); }   // ★試作17 遊び方の図のボタン：押すと へこむだけ（ゲームの入力にはしない）
     else if(stickId===null && t.target.closest && t.target.closest('#pad') && t.clientX<stickEl.getBoundingClientRect().right+24){ stickId=t.identifier; stickSet(t.clientX,t.clientY); } } },{passive:false});
 document.addEventListener('touchmove',function(e){ e.preventDefault(); for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i]; if(t.identifier===stickId) stickSet(t.clientX,t.clientY); } },{passive:false});
 function tEnd(e){ e.preventDefault(); for(var i=0;i<e.changedTouches.length;i++){ var t=e.changedTouches[i], id=t.identifier;
@@ -647,20 +647,20 @@ function step(){
     if(!tutWait){ var b0=Math.floor(tRun/BEAT); tRun+=DT; var b1=Math.floor(tRun/BEAT); if(b1!==b0) sfx(b1>=3?'go':'count');
     if(hold.dash && !sdOver){ sdG+=DT/SD_FILL; if(sdG>=1){ sdG=1; sdOver=1; sfx('hurdle'); } } else if(!hold.dash){ sdG=Math.max(0,sdG-DT/0.4); sdOver=0; } }   // ★試作24 はなすと 0.4秒で へる（GO の瞬間に おしているかが大事）
     if(tRun>=3*BEAT){ var jd=sdJudge(); sfxN(3600,900,0.16,0.34,'highpass');   /* ★試作26 ピストルの パン！ */
-      if(practice){ prN++; if(jd==='rocket'){ prOK++; sfx('dash'); } say({rocket:'ロケット！！ せいこう',over:'はやすぎ！（ためすぎ）',late:'おそい！ もうすこし はやく',none:'ダッシュボタンを おしつづけてね'}[jd],jd==='rocket'?'#7dff8a':'#ffb0a0'); st='prc'; prT=1.7; }
+      if(practice){ prN++; if(jd==='rocket'){ prOK++; sfx('dash'); } say({rocket:'ロケット！！ 成功',over:'早すぎ！（ためすぎ）',late:'遅い！ もう少し早く',none:'ダッシュボタンを押し続けてね'}[jd],jd==='rocket'?'#7dff8a':'#ffb0a0'); st='prc'; prT=1.7; }
       else { st='run'; tRun=0;
-      if(jd==='over'){ say('はやすぎ！（ためすぎ）','#ffb0a0'); onoma(P.x,1.8,P.s,'プシュー'); }
-      else if(jd==='rocket'){ P.cnt.rocket=1; boostT=1.3; P.vs=RUN*1.7; sfx('dash'); say('ロケットスタート！！','#7dff8a'); cheer('はやい！'); }   // 1.3秒だけ はやい（今までと同じ）
-      else if(jd==='late') say('おそい！ もうすこし はやく','#ffe44d');   // ★試作27 ロケットに ならなかった わけを 出す
+      if(jd==='over'){ say('早すぎ！（ためすぎ）','#ffb0a0'); onoma(P.x,1.8,P.s,'プシュー'); }
+      else if(jd==='rocket'){ P.cnt.rocket=1; boostT=1.3; P.vs=RUN*1.7; sfx('dash'); say('ロケットスタート！！','#7dff8a'); cheer('速い！'); }   // 1.3秒だけ はやい（今までと同じ）
+      else if(jd==='late') say('遅い！ もう少し早く','#ffe44d');   // ★試作27 ロケットに ならなかった わけを 出す
       else say('スタート！！','#ffe44d'); sdG=0; sdOver=0; } } }
-  else if(st==='run'||st==='fall'){ tRun+=DT; if(gTut && st==='run' && !gTutHint.d && tRun>1.6){ gTutHint.d=1; say('ダッシュボタンを おしている 間 はやく 走れるよ','#b9e64e'); } }   // ★試作30
+  else if(st==='run'||st==='fall'){ tRun+=DT; if(gTut && st==='run' && !gTutHint.d && tRun>1.6){ gTutHint.d=1; say('ダッシュボタンを押している間、速く走れるよ','#b9e64e'); } }   // ★試作30
   if(st==='run'||st==='fall'||st==='goal'||st==='lost') rivStep();   // ★試作26
   var live=(st==='run'), star=starT>0;
   // ★試作35 息切れ（ユーザー「ダッシュボタン 押しすぎたら 息切れ」）：ゲージが 0 に なったら 1.2秒 ハァハァ（ふつうより おそい ×0.8）・3割 たまるまで ダッシュ できない
   //   いままでは「おしっぱなし」が いちばん 速かった（0 で 止まって すぐ また 少し 使える）。0 に なる 前に はなすのが 上手さに なる
   //   1.5秒×0.75 だと おしっぱなし 72秒＞ダッシュ なし 70秒（ダッシュ すると おそくなる）に なったので 弱めた。おしっぱなし 64秒／うまく 57秒（ボット）
   var dashing=live && hold.dash && stam>0.02 && !P.lock && joy.y<-0.2 && P.stun<=0;
-  if(dashing){ if(!P.dashing) sfx('dash'); stam=Math.max(0,stam-STAM_USE*DT); if(stam<=0.02 && !star){ stam=0; P.lock=1; P.puff=1.2; P.cnt.puff++; onoma(P.x,2.1,P.s,'ハァハァ…'); sfxN(900,500,0.35,0.12); if(!puffSaid){ puffSaid=1; say('ゲージが 0 で 息切れ！ 手前で はなそう','#ffb0a0'); } } }
+  if(dashing){ if(!P.dashing) sfx('dash'); stam=Math.max(0,stam-STAM_USE*DT); if(stam<=0.02 && !star){ stam=0; P.lock=1; P.puff=1.2; P.cnt.puff++; onoma(P.x,2.1,P.s,'ハァハァ…'); sfxN(900,500,0.35,0.12); if(!puffSaid){ puffSaid=1; say('ゲージが0で息切れ！ 手前で離そう','#ffb0a0'); } } }
   else if(!hold.dash||stam<=0.02||P.lock) stam=Math.min(1,stam+STAM_REC*DT);
   if(P.lock && stam>=STAM_ON) P.lock=0;
   if(live){ P.rT+=DT; if(dashing) P.dT+=DT; if(P.puff>0 && Math.random()<0.25) parts.push({x:P.x+(Math.random()-0.5)*0.7,y:1.5+Math.random()*0.4,s:P.s,vx:(Math.random()-0.5)*1.5,vy:1.2,vs:0,l:0.45,c:'#9fe0ff',st:1}); }   // 汗
@@ -712,8 +712,8 @@ function step(){
     // コースアウト：ふちの赤白をこえたら負け
     if(st==='run' && P.y<=0 && Math.abs(P.x)>HW+KERB){ onoma(P.x,1.6,P.s,'コースアウト！'); P.cnt.out++; sfx('fall'); shake=0.3; if(!heartLoss('コースアウト！')){ P.x=(P.x>0?1:-1)*(HW-1.4); P.vx=0; P.vs*=0.3; P.stun=0.35; P.inv=1.6; } }   // コースの中へもどす
     if(P.s>=nextSp && nextSp<GOAL){ splits.push(+tRun.toFixed(2)); var bi=splits.length-1, bs=ghost&&ghost.sp?ghost.sp[bi]:null, df=bs!=null?tRun-bs:null;   // ★試作14 100mごとの区間タイム。ベストがあれば差（緑＝速い・赤＝おそい）
-      say(nextSp+'m　'+(df==null?fmt(tRun):(df<=0?'−':'＋')+Math.abs(df).toFixed(1)+'秒'),df==null?'#ffffff':(df<=0?'#7dff8a':'#ff8a8a')); if(df!=null) cheer(df<=0?'ベストより はやい！':'おいあげろー！'); nextSp+=100; }
-    if(GOAL-P.s<=50 && mile.length){ mile=[]; say('ラスト 50m！！','#ff7a7a'); cheer('ラストー！！'); }
+      say(nextSp+'m　'+(df==null?fmt(tRun):(df<=0?'−':'＋')+Math.abs(df).toFixed(1)+'秒'),df==null?'#ffffff':(df<=0?'#7dff8a':'#ff8a8a')); if(df!=null) cheer(df<=0?'ベストより速い！':'追い上げろー！'); nextSp+=100; }
+    if(GOAL-P.s<=50 && mile.length){ mile=[]; say('ラスト50m！！','#ff7a7a'); cheer('ラストー！！'); }
     if(++recF%6===0) rec.push(+P.s.toFixed(1),+P.x.toFixed(1));                                       // ゴースト用：0.1秒ごとの位置
     var gh=ghAt(tRun); gap=gh?P.s-gh.s:null;
     // 大玉：こっちへ ころがってくる。当たると はじかれる（ハートはへらない）。パンチで はねかえせる
@@ -721,7 +721,7 @@ function step(){
       d=bl.s-P.s; if(P.sw>0.08 && d>-0.3 && d<2.6 && Math.abs(bl.x-P.x)<1.6 && bl.hitT<=0){ bl.hitT=1.2; bl.vx=(bl.x>=P.x?1:-1)*3; onoma(bl.x,1.6,bl.s,'ボヨーン！'); sfx('kill'); faceTmpT=0.7; }
       else if(Math.abs(d)<1.0 && Math.abs(bl.x-P.x)<1.25 && P.y<1.6 && bl.hitT<=0){ if(starT>0){ bl.hitT=1.5; bl.vx=(bl.x>=P.x?1:-1)*5; onoma(bl.x,1.6,bl.s,'ドカーン！'); sfx('kill'); } else if(P.inv<=0){ P.vs=-6; P.stun=0.7; P.inv=1.0; shake=0.3; sfx('hit'); onoma(P.x,1.9,P.s,'ボヨン！'); bl.hitT=0.8; } } });
     // パン食い：ジャンプで かじる（コイン3枚ぶん）
-    if(lv>=2 && !poiSaid && breads.some(function(br){ var d=br.s-P.s; return br.poi && !br.got && d>4 && d<16; })){ poiSaid=1; say('むらさきの パンは 毒！ とらないで','#e2b0ff'); }   // ★試作32 はじめて 見えたら
+    if(lv>=2 && !poiSaid && breads.some(function(br){ var d=br.s-P.s; return br.poi && !br.got && d>4 && d<16; })){ poiSaid=1; say('紫のパンは毒！ 取らないで','#e2b0ff'); }   // ★試作32 はじめて 見えたら
     breads.forEach(function(br){ if(!br.got && br.poi && Math.abs(br.x-P.x)<0.85 && Math.abs(br.s-P.s)<0.7 && P.y>0.45){ br.got=1;   // ★試作32 毒パン：★が 9 へる（スター中は のこりが 2秒 へる）
         P.cnt.poi++; if(starT>0) starT=Math.max(0.01,starT-2); else starC=Math.max(0,starC-9); meterPop=1; sfx('hit'); sfxN(500,200,0.3,0.25); onoma(br.x,2.0,br.s,'うえっ！'); burst(br.x,1.6,br.s,'#a35ad8',12); shake=0.15; } });
     breads.forEach(function(br){ if(!br.got && Math.abs(br.x-P.x)<0.85 && Math.abs(br.s-P.s)<0.7 && P.y>0.45){ br.got=1; got+=3; P.cnt.bread++; starAdd(STAR_BREAD,br.x,1.6,br.s); sfx('coin'); onoma(br.x,2.0,br.s,'パクッ！'); burst(br.x,1.6,br.s,'#f3d9a0',8); faceTmpT=0.7; } });
@@ -730,7 +730,7 @@ function step(){
     if(faceTmpT>0) faceTmpT-=DT; if(faceHold>0) faceHold-=DT;
     if(st==='run'){ var fw=faceNow(); if(fw!==face && (faceHold<=0 || fw==='hit' || fw==='scared')){ face=fw; faceHold=0.45; } }
   }
-  if(st==='fall'){ fallT+=DT; P.y-=6*DT; P.vs*=0.8; P.vx*=0.8; if(fallT>0.9 && !heartLoss('穴に 落ちた！')){ var q2=P.pit; P.s=q2.s0-5; P.x=clamp(P.x,-HW+1,HW-1); P.y=0; P.vs=0; P.inv=1.6; P.stun=0.2; st='run'; say('もういちど！','#9fe4ff'); } }
+  if(st==='fall'){ fallT+=DT; P.y-=6*DT; P.vs*=0.8; P.vx*=0.8; if(fallT>0.9 && !heartLoss('穴に落ちた！')){ var q2=P.pit; P.s=q2.s0-5; P.x=clamp(P.x,-HW+1,HW-1); P.y=0; P.vs=0; P.inv=1.6; P.stun=0.2; st='run'; say('もう一度！','#9fe4ff'); } }
   if(st==='goal'){   // ★試作11 ゴールのあと：ゆっくり走って、こちらへ。とびはねて よろこぶ
     if(P.s>GOAL+12){ P.vs*=0.85; P.jog=1; } else P.vs+=(3.2-P.vs)*0.05;
     P.vx*=0.9; P.x+=(0-P.x)*0.03;
@@ -784,12 +784,12 @@ function rivDraw(r,o){ var ps=rivArt(r.id); if(!ps) return; var cyc=Math.floor(r
   if(st==='intro'||st==='count'||(st==='title'&&r.vs<0.6)) txt(r.nm,o.x,o.y-p.h*k-8,Math.max(10,Math.min(14,o.s*0.22)),'#ffffff');   // スタートラインでは 名前
   g.globalAlpha=1; }
 // ★試作26 ★メーターに たす（たした所から ★へ「+1」「+3」が 飛ぶ）。満タンで スター
-function starAdd(n,x,y,sv){ if(starT>0) return; if(gTut && !gTutHint.s){ gTutHint.s=1; say('コインや パンで ★が たまると スター！','#ffe44d'); }   /* ★試作30 */ starC=Math.min(STAR_NEED,starC+n); var o=pj(x,y,sv); toks.push({x:o?o.x:W/2,y:o?o.y:HOR+80,t:0,n:n}); starTry(); }
-function starTry(){ if(starT>0 || starC<STAR_NEED) return; P.cnt.star++; starT=STAR_T; starC=0; meterPop=0.5; sfx('star'); say('スター モード！！','#fff27a'); flash=-0.4; }
+function starAdd(n,x,y,sv){ if(starT>0) return; if(gTut && !gTutHint.s){ gTutHint.s=1; say('コインやパンで★がたまるとスター！','#ffe44d'); }   /* ★試作30 */ starC=Math.min(STAR_NEED,starC+n); var o=pj(x,y,sv); toks.push({x:o?o.x:W/2,y:o?o.y:HOR+80,t:0,n:n}); starTry(); }
+function starTry(){ if(starT>0 || starC<STAR_NEED) return; P.cnt.star++; starT=STAR_T; starC=0; meterPop=0.5; sfx('star'); say('スターモード！！','#fff27a'); flash=-0.4; }
 // ★試作7 ハート5つ。まものに当たる・穴に落ちる・コースアウト で1つへる。0 で失格（ハードル・ゲートは へらない）
-function heartLoss(why){ if(lv===0 && !practice){ flash=0.3; say(ezSaid?'いたた！':'いたた！ イージーは ハートが へらないよ','#ff9aa8'); ezSaid=1; return false; }   // ★試作30 イージーは 失格なし（ころぶ・もどされる だけ）
-  life--; flash=0.3; if(life<=0){ lose(why); return true; } say('♥ のこり '+life,'#ff9aa8'); return false; }
-// ★試作35 いらない ジャンプ：前に ハードル・穴・まもの・大玉・パン・高い コインが ない ときの ジャンプ（ジャンプの 着地で 0.25秒 おそくなる・1回 約0.1秒）
+function heartLoss(why){ if(lv===0 && !practice){ flash=0.3; say(ezSaid?'いたた！':'いたた！ イージーはハートが減らないよ','#ff9aa8'); ezSaid=1; return false; }   // ★試作30 イージーは 失格なし（ころぶ・もどされる だけ）
+  life--; flash=0.3; if(life<=0){ lose(why); return true; } say('♥ 残り'+life,'#ff9aa8'); return false; }
+// ★試作35 いらない ジャンプ：前に ハードル・穴・魔物・大玉・パン・高い コインが ない ときの ジャンプ（ジャンプの 着地で 0.25秒 おそくなる・1回 約0.1秒）
 function jumpUseful(){ var i, d;
   for(i=0;i<hurd.length;i++){ d=hurd[i].s-P.s; if(!hurd[i].down && !hurd[i].bar && d>-0.3 && d<5.5 && Math.abs(hurd[i].x-P.x)<1.3) return true; }
   for(i=0;i<pits.length;i++){ d=pits[i].s0-P.s; if(d>-0.5 && d<5.5 && P.x>pits[i].x0-0.6 && P.x<pits[i].x1+0.6) return true; }
@@ -798,13 +798,13 @@ function jumpUseful(){ var i, d;
   for(i=0;i<breads.length;i++){ d=breads[i].s-P.s; if(!breads[i].got && d>-0.5 && d<3 && Math.abs(breads[i].x-P.x)<1.1) return true; }
   for(i=0;i<coins.length;i++){ d=coins[i].s-P.s; if(!coins[i].got && coins[i].y>0.9 && d>-0.3 && d<3.5 && Math.abs(coins[i].x-P.x)<1) return true; }
   return false; }
-function hit(){ P.cnt.hit++; P.vs=-7; P.stun=0.8; P.inv=1.2; shake=0.32; combo=0; sfx('hit'); onoma(P.x,1.9,P.s+0.2,'ドカッ！'); cheer('だいじょうぶ！？'); heartLoss('ハートが なくなった！'); }
+function hit(){ P.cnt.hit++; P.vs=-7; P.stun=0.8; P.inv=1.2; shake=0.32; combo=0; sfx('hit'); onoma(P.x,1.9,P.s+0.2,'ドカッ！'); cheer('大丈夫！？'); heartLoss('ハートがなくなった！'); }
 function lose(why){ if(st==='lost') return; gTutEnd(); st='lost'; lostWhy=why; face='cry'; shake=0.3; sfx('fall'); mus(null); setTimeout(showLost,800); }
 function burst(x,y,s,col,n){ for(var i=0;i<n;i++){ var a=Math.random()*6.28, v=1.5+Math.random()*3; parts.push({x:x,y:y,s:s,vx:Math.cos(a)*v,vy:2+Math.random()*3.5,vs:Math.sin(a)*v*0.4,l:0.45+Math.random()*0.35,c:col}); } }
 function dust(n){ for(var i=0;i<n;i++) parts.push({x:P.x+(Math.random()-0.5)*0.6,y:0.05,s:P.s-0.2,vx:(Math.random()-0.5)*1.5,vy:0.8+Math.random(),vs:-1.5,l:0.35,c:'rgba(240,220,190,0.8)',st:1}); }
 function onoma(x,y,s,t){ pops.push({x:x,y:y,s:s,t:t,l:0.7,m:0.7,r:(Math.random()-0.5)*0.5}); }
 function say(t,c){ banner={t:t,c:c,l:1.5,m:1.5}; }
-var CHEER=['がんばれー！','いけー！','はやい！','ファイト！','そこだー！','まけるなー！','かっこいい！','フレー フレー！'];
+var CHEER=['がんばれー！','いけー！','速い！','ファイト！','そこだー！','負けるなー！','かっこいい！','フレー フレー！'];
 function cheer(t){ var best=null; for(var i=0;i<specs.length;i++){ var d=dep(specs[i].s); if(d>13 && d<30 && specs[i].x<0 && (!best||Math.random()<0.25)) best=specs[i]; }   /* ★試作36 左の 観客だけ（右は ダッシュの ゲージ） */ if(!best) return; if(bubs.length>(st==='goal'?4:2)) bubs.shift();
   bubs.push({s:best.s,x:best.x,t:t||CHEER[Math.random()*CHEER.length|0],l:1.5,m:1.5}); }
 
@@ -857,7 +857,7 @@ function signDraw(sg){ var a=pj(-HW-1.3,0,sg.s), b=pj(HW+1.3,0,sg.s); if(!a||!b)
   var C=['#e8443a','#3a6fe0','#f6c432','#3fae5a','#ffffff','#a24ee0'], ax=a.x, ay=a.y-4.1*a.s, bx=b.x, by=b.y-4.1*b.s;
   for(var ci=0;ci<6;ci++){ g.fillStyle=C[ci]; g.beginPath(); for(var j=ci;j<18;j+=6){ var t=(j+0.5)/18; g.rect(ax+(bx-ax)*t-0.24*s,ay+(by-ay)*t+2.6*t*(1-t)*s,0.48*s,0.36*s); } g.fill(); }
   var mx=(ax+bx)/2, my=(ay+by)/2-0.2*s, bw=4.2*s, bh=1.0*s; g.fillStyle=sg.rem<=100?'#e8443a':'#1c3f8a'; g.fillRect(mx-bw/2,my-bh,bw,bh); g.strokeStyle='#fff'; g.lineWidth=Math.max(1,0.07*s); g.strokeRect(mx-bw/2,my-bh,bw,bh);
-  g.fillStyle='#fff'; g.textAlign='center'; g.font='900 '+Math.max(6,0.68*s)+'px sans-serif'; g.fillText('のこり '+sg.rem+'m',mx,my-0.26*s); g.globalAlpha=1; }
+  g.fillStyle='#fff'; g.textAlign='center'; g.font='900 '+Math.max(6,0.68*s)+'px sans-serif'; g.fillText('残り'+sg.rem+'m',mx,my-0.26*s); g.globalAlpha=1; }
 function launchFw(){ var C=['#ff5a8a','#ffe44d','#6ad7ff','#8dff8a','#ffffff','#ff9a3c','#c08cff'], c=C[Math.random()*C.length|0]; fws.push({x:40+Math.random()*(W-80),y:HOR+6,vx:(Math.random()-0.5)*20,vy:-170-Math.random()*40,ty:24+Math.random()*(HOR-50),l:3,r:1,c:c,c2:C[Math.random()*C.length|0]}); }
 function finaleSky(){ if(st!=='goal'||camO===0) return; var i, cx=W/2, cy=HOR-6, rot=tAll*0.35;   // 後光の線と 花火（空の上・地面より奥）
   g.fillStyle='rgba(255,255,255,0.13)'; g.beginPath(); for(i=0;i<14;i++){ var a=rot+i*Math.PI/7; g.moveTo(cx,cy); g.lineTo(cx+Math.cos(a)*700,cy+Math.sin(a)*700); g.lineTo(cx+Math.cos(a+0.11)*700,cy+Math.sin(a+0.11)*700); g.closePath(); } g.fill();
@@ -1043,7 +1043,7 @@ function podSound(r){ var T=POD_T1, M=POD_M, E=POD_END, t=0.25, k; if(!AC) retur
 function podStart(){ st='podium'; podT=0; podSnd=[0,0,0]; podEv={}; podK=-1; podMake(); audioOn(); mus(null);
   podW=innerWidth; podH=innerHeight; podDp=Math.min(2,window.devicePixelRatio||1); var c=pdG.canvas; c.width=Math.round(podW*podDp); c.height=Math.round(podH*podDp);
   var L=podLay(); pdL.style.setProperty('--py',Math.round(L.base-L.HH[0]-L.ch*0.6)+'px');
-  document.getElementById('pdOk').textContent=P.race<=3?'やったー！':'つぎへ ▶'; pdL.className='on'; pdIn.className=''; igP=[]; igW=podW; igH=podH; if(AC){ podBus=AC.createGain(); podBus.connect(AC.destination); } podSound(P.race||5); }
+  document.getElementById('pdOk').textContent=P.race<=3?'やったー！':'次へ ▶'; pdL.className='on'; pdIn.className=''; igP=[]; igW=podW; igH=podH; if(AC){ podBus=AC.createGain(); podBus.connect(AC.destination); } podSound(P.race||5); }
 function podSkip(){ podT=Math.max(podT,POD_END); podEv={go:1,cn:1,c2:1,l0:1,l1:1,l2:1,me:1,end:1}; podSnd=[1,1,1]; pdL.classList.add('go','end'); }   // タップ：さいごの場面へ（フラッシュ・音は なし）
 function podEnd(){ if(st!=='podium') return; st='goal'; if(pdL){ pdL.className=''; pdIn.className=''; } igP=[];
   if(AC && podBus){ var t=AC.currentTime; podBus.gain.setValueAtTime(1,t); podBus.gain.linearRampToValueAtTime(0,t+2); if(podAmb) try{ podAmb.stop(t+2.1); }catch(e){} } podBus=null; podAmb=null; mus('C'); showResult(); }   // ★試作30 拍手は 2秒で 小さく
@@ -1102,28 +1102,28 @@ function podPaint(){ var t=podT, L=podLay(), i, e, cx=podW/2, top=(P.order||[]).
         if(e.me && !podEv.me){ podEv.me=1; igConf(mx,my,50,-1.57); igConf(0,podH*0.8,30,-0.9); igConf(podW,podH*0.8,30,-2.24); } }   // じぶんの メダル：もう1回 はじける
       g.restore(); }
     if(k>=1){ var pw=L.bw-10, px0=fx-pw/2, py0=L.base+6; g.fillStyle=e.me?'#fff3b0':'#ffffff'; g.beginPath(); rrect(px0,py0,pw,L.pl,9); g.fill();   // 名札（名前と タイム）
-      g.textAlign='center'; g.fillStyle=e.me?'#c0161e':'#20284a'; g.font='900 '+(L.pl<40?13:14)+'px sans-serif'; var nm=e.me?'じぶん':e.nm, nw=g.measureText(nm).width; if(nw>pw-8) g.font='900 '+Math.floor((L.pl<40?13:14)*(pw-8)/nw)+'px sans-serif';
+      g.textAlign='center'; g.fillStyle=e.me?'#c0161e':'#20284a'; g.font='900 '+(L.pl<40?13:14)+'px sans-serif'; var nm=e.me?'自分':e.nm, nw=g.measureText(nm).width; if(nw>pw-8) g.font='900 '+Math.floor((L.pl<40?13:14)*(pw-8)/nw)+'px sans-serif';
       g.fillText(nm,fx,py0+(L.pl<40?15:17)); g.fillStyle='#55607a'; g.font='bold '+(L.pl<40?11:12)+'px sans-serif'; g.fillText(fmt(e.t),fx,py0+(L.pl<40?29:34)); } }
   var tk=clamp((t-0.1)/0.35,0,1); if(tk>0){ g.save(); g.globalAlpha=tk; g.translate(cx,podH*0.085); var s1=1+2*(1-tk)*(1-tk); g.scale(s1,s1); txt('表彰式',0,0,38,'#ffe44d'); g.restore(); }   // ドン
-  var wk=clamp((t-POD_T1-0.4)/0.35,0,1); if(wk>0 && top[0]){ g.save(); g.globalAlpha=wk; g.translate(cx,podH*0.085+46+Math.sin(t*3)*2); var s3=1+1.5*(1-wk)*(1-wk); g.scale(s3,s3); fitTxt((top[0].me?'じぶん':top[0].nm)+' 1位！',0,0,30,'#ffffff',podW-30); g.restore(); }
+  var wk=clamp((t-POD_T1-0.4)/0.35,0,1); if(wk>0 && top[0]){ g.save(); g.globalAlpha=wk; g.translate(cx,podH*0.085+46+Math.sin(t*3)*2); var s3=1+1.5*(1-wk)*(1-wk); g.scale(s3,s3); fitTxt((top[0].me?'自分':top[0].nm)+' 1位！',0,0,30,'#ffffff',podW-30); g.restore(); }
   if(a1>0) for(i=0;i<46;i++){ var cy2=((t-POD_T1)*95+i*53)%(podH+30)-30, cx2=(i*61)%podW+Math.sin(t*2+i)*12; g.fillStyle=IG_COL[i%6]; g.save(); g.translate(cx2,cy2); g.rotate(t*3+i); g.fillRect(-4,-2,8,4); g.restore(); }   // ふりつづける 紙ふぶき
   var ek=clamp((t-POD_END)/0.3,0,1); if(ek>0 && P.race){ var my2=podH*0.95-74; g.globalAlpha=ek;
-    if(P.race<=3) fitTxt('じぶん '+P.race+'位！ '+['金','銀','銅'][P.race-1]+'メダル ゲット！',cx,my2,22,['#ffe44d','#eef4ff','#ffc08a'][P.race-1],podW-24);
-    else fitTxt('じぶんは '+P.race+'位　つぎは メダルを ねらおう！',cx,my2,17,'#ffffff',podW-24); g.globalAlpha=1; }
+    if(P.race<=3) fitTxt('自分'+P.race+'位！ '+['金','銀','銅'][P.race-1]+'メダルゲット！',cx,my2,22,['#ffe44d','#eef4ff','#ffc08a'][P.race-1],podW-24);
+    else fitTxt('自分は'+P.race+'位　次はメダルを狙おう！',cx,my2,17,'#ffffff',podW-24); g.globalAlpha=1; }
   g.font='900 12px sans-serif'; var lw=g.measureText(LV[lv][0]).width+18; g.fillStyle=LV[lv][2]; g.beginPath(); rrect(podW-10-lw,10,lw,22,11); g.fill(); g.fillStyle='#ffffff'; g.textAlign='center'; g.fillText(LV[lv][0],podW-10-lw/2,25);   // ★試作29 むずかしさ
   igParts(g,podH); }
 // ★試作27 はじめての1回：「2」で 止めて ダッシュボタンを 指さす
-function tutDraw(){ g.fillStyle='rgba(0,0,0,0.35)'; g.fillRect(0,0,W,H); txt('いまだ！',W/2,HOR+150,44,'#ffe44d'); txt('ダッシュボタンを おしつづけて！',W/2,HOR+192,19,'#ffffff');
+function tutDraw(){ g.fillStyle='rgba(0,0,0,0.35)'; g.fillRect(0,0,W,H); txt('今だ！',W/2,HOR+150,44,'#ffe44d'); txt('ダッシュボタンを押し続けて！',W/2,HOR+192,19,'#ffffff');
   var b=document.getElementById('bdash'), c=cv.getBoundingClientRect(), r=b?b.getBoundingClientRect():null, x=r?(r.left+r.width/2-c.left)*W/c.width:W*0.62;
   g.font='40px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('👇',clamp(x,30,W-30),H-34+Math.abs(Math.sin(tAll*6))*8); g.textBaseline='alphabetic'; }
-function gTutDraw(){ var T={h:['ハードルだ！','⬆ ジャンプで とびこえよう！'],p:['あなだ！','⬆ ジャンプで とびこえよう！'],b:['みどりの あみだ！','⬇ スライディングで くぐろう！'],e:['まものだ！','👊 パンチで たおそう！']}[gTutHold];
+function gTutDraw(){ var T={h:['ハードルだ！','⬆ ジャンプで飛び越えよう！'],p:['穴だ！','⬆ ジャンプで飛び越えよう！'],b:['緑の網だ！','⬇ スライディングでくぐろう！'],e:['魔物だ！','👊 パンチで倒そう！']}[gTutHold];
   g.fillStyle='rgba(0,0,0,0.3)'; g.fillRect(0,0,W,H); txt(T[0],W/2,H-104,30,'#ffe44d'); txt(T[1],W/2,H-76,18,'#ffffff'); }   // 主人公の 足もと（前は ハードル・まものが 見える）。👇 は ボタンの 上（gTutFg）
 function sdDraw(){ var w=220, h=16, x=W/2-w/2, y=H-66; g.fillStyle='rgba(10,20,45,0.75)'; g.beginPath(); rrect(x-8,y-24,w+16,h+32,10); g.fill();
   g.fillStyle='rgba(40,150,70,0.55)'; g.fillRect(x+w*SD_LO,y,w*(SD_HI-SD_LO),h);
   g.fillStyle=sdOver?'#ff6a5a':(sdG>=SD_LO?'#9dff7a':'#ffe44d'); g.fillRect(x,y+3,w*sdG,h-6);
   if(sdG>0){ g.fillStyle='#fff'; g.fillRect(x+w*sdG-2,y-5,4,h+10); }   // いまの位置（はり）
   g.strokeStyle='#fff'; g.lineWidth=2; g.strokeRect(x,y,w,h); g.strokeStyle='#7dff8a'; g.beginPath(); g.moveTo(x+w*SD_LO,y-3); g.lineTo(x+w*SD_LO,y+h+3); g.moveTo(x+w*SD_HI,y-3); g.lineTo(x+w*SD_HI,y+h+3); g.stroke();
-  txt(st==='prc'?(practice?'もう1回！':''):st==='intro'?'「2」で ダッシュボタンを おしつづけよう':(sdOver?'ためすぎ！ 1回 はなして':(hold.dash?'みどりで GO！':'ダッシュボタンを おしつづけて！')),W/2,y-11,13,sdOver?'#ffb0a0':'#fff'); }
+  txt(st==='prc'?(practice?'もう1回！':''):st==='intro'?'「2」でダッシュボタンを押し続けよう':(sdOver?'ためすぎ！ 1回離して':(hold.dash?'緑でGO！':'ダッシュボタンを押し続けて！')),W/2,y-11,13,sdOver?'#ffb0a0':'#fff'); }
 // ★試作26 ★メーター（画面の右上）：下から 黄色が たまる。8割を こえると ゆれる。スター中は 虹色で へっていく
 var MX=0, MY=0;
 function starPath(R){ g.beginPath(); for(var i=0;i<10;i++){ var r=i%2?R*0.48:R, a=-Math.PI/2+i*Math.PI/5; g[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r); } g.closePath(); }
@@ -1176,7 +1176,7 @@ function draw(){
   g.restore();
   // 進みぐあいのバー（下）
   if(st!=='title'){ var pr=clamp(P.s/GOAL,0,1); g.fillStyle='rgba(10,20,45,0.6)'; g.beginPath(); rrect(12,H-17,W-24,9,4.5); g.fill(); g.fillStyle=starT>0?'#fff27a':'#ffd24a'; g.beginPath(); rrect(12,H-17,Math.max(9,(W-24)*pr),9,4.5); g.fill();
-  var gh2=(st==='run'||st==='fall')?ghAt(tRun):null; if(gh2){ g.fillStyle='rgba(255,255,255,0.75)'; g.beginPath(); g.arc(12+(W-24)*clamp(gh2.s/GOAL,0,1),H-12.5,4,0,7); g.fill(); if(gap!=null){ g.font='900 11px sans-serif'; g.textAlign='left'; g.fillStyle=gap>=0?'#7dff8a':'#ff8a8a'; g.fillText('BEST'+(gap>=0?' より +':' まで ')+Math.abs(gap).toFixed(0)+'m',14,H-22); } }
+  var gh2=(st==='run'||st==='fall')?ghAt(tRun):null; if(gh2){ g.fillStyle='rgba(255,255,255,0.75)'; g.beginPath(); g.arc(12+(W-24)*clamp(gh2.s/GOAL,0,1),H-12.5,4,0,7); g.fill(); if(gap!=null){ g.font='900 11px sans-serif'; g.textAlign='left'; g.fillStyle=gap>=0?'#7dff8a':'#ff8a8a'; g.fillText('BEST'+(gap>=0?'より+':'まで')+Math.abs(gap).toFixed(0)+'m',14,H-22); } }
   g.fillStyle='#fff'; g.beginPath(); g.arc(12+(W-24)*pr,H-12.5,6,0,7); g.fill(); g.fillStyle='#e0352f'; g.beginPath(); g.arc(12+(W-24)*pr,H-12.5,3.4,0,7); g.fill(); g.font='900 9px sans-serif'; g.textAlign='right'; g.fillStyle='#fff'; g.fillText('GOAL',W-12,H-21); }
   if(combo>=2) txt(combo+' コンボ',W/2,H-30,15,'#ffb0e0');
   if(st!=='title' && !(st==='goal' && resShown)){ selfie(); starMeter(); }   // ★試作33 結果の 間は かくす
@@ -1218,13 +1218,13 @@ var rkEl=document.getElementById('taRk'), tmEl=document.getElementById('taT'), r
 function fmt(t){ t=Math.floor(t*10+1e-6)/10; var m=Math.floor(t/60), r=(t-m*60).toFixed(1);   /* ★試作21 0.1秒の下は切りすて（59.96秒が「0:60.0」と出て 金なのに60秒に見えないように） */ return m+':'+(r.length<4?'0':'')+r; }
 var hudC='';
 function hud(){ var rem=Math.max(0,Math.ceil(GOAL-P.s)), t=st==='goal'||st==='lost'?(P.fin||tRun):(st==='count'||st==='title'||st==='intro'||st==='prc'?0:tRun), sig=fmt(t)+rem+got+kills+Math.round(stam*50)+(P.lock?'L':'')+life+'|'+st+raceRank()+(practice?prOK+'/'+prN:'');
-  if(sig===hudC) return; hudC=sig; tmEl.textContent=fmt(t); remEl.textContent=rem; var rk=st==='goal'?P.race:raceRank(); rkEl.innerHTML=(st==='run'||st==='fall'||st==='goal')?'いま <b class="r'+rk+'">'+rk+'</b> 位':(practice?'れんしゅう　ロケット <b>'+prOK+'</b> / '+prN+'回':(st==='count'||st==='intro'?LV[lv][0]+'　'+(RIV.length+1)+'人で レース！':'')); els.hRem.textContent=rem+'m'; els.hLife.innerHTML='<span style="color:#ff5a6e">'+new Array(Math.max(0,life)+1).join('♥')+'</span><span style="color:#444">'+new Array(LIFE_MAX-Math.max(0,life)+1).join('♥')+'</span>'; els.hCo.textContent=got; els.hKi.textContent=kills;
+  if(sig===hudC) return; hudC=sig; tmEl.textContent=fmt(t); remEl.textContent=rem; var rk=st==='goal'?P.race:raceRank(); rkEl.innerHTML=(st==='run'||st==='fall'||st==='goal')?'今 <b class="r'+rk+'">'+rk+'</b> 位':(practice?'練習　ロケット <b>'+prOK+'</b> / '+prN+'回':(st==='count'||st==='intro'?LV[lv][0]+'　'+(RIV.length+1)+'人でレース！':'')); els.hRem.textContent=rem+'m'; els.hLife.innerHTML='<span style="color:#ff5a6e">'+new Array(Math.max(0,life)+1).join('♥')+'</span><span style="color:#444">'+new Array(LIFE_MAX-Math.max(0,life)+1).join('♥')+'</span>'; els.hCo.textContent=got; els.hKi.textContent=kills;
   els.bdash.className='abtn'+(stam<0.05||P.lock?' empty':'')+(hold.dash?' act':'')+(st==='count'||st==='intro'||st==='prc'?' sdCue':'');
   }
 // ★試作11 ランキング（この端末の記録）。完走はタイムの順、失格は そのあと 走った距離の順。日時は記録したときの時刻
 var RK_KEY='ta3d_rank_500r';   // ★試作13 速さを変えたので、前の記録（速すぎた走り）とは別にする
 // ★試作33 テストの 記録を 1回だけ リセット（ユーザー「ベストタイムは 本番は 蓄積で いいけど、テストの やつは いったん リセット」）。
-//   ランキング（じこベスト）と ベストの 影を けす。まえの 記録は _bk33 に のこす（もどすときは キーを もとに 書きもどす）。ゴールド・もらった 剣と盾・はじめての完走の しるしは そのまま
+//   ランキング（自己ベスト）と ベストの 影を けす。まえの 記録は _bk33 に のこす（もどすときは キーを もとに 書きもどす）。ゴールド・もらった 剣と盾・はじめての完走の しるしは そのまま
 (function(){ try{ if(localStorage.getItem('ta3d_reset33')) return; [RK_KEY,'ta3d_ghost_500r'].forEach(function(k){ var v=localStorage.getItem(k); if(v!=null) localStorage.setItem(k+'_bk33',v); localStorage.removeItem(k); }); localStorage.setItem('ta3d_reset33','1'); }catch(e){} })();
 function rkLoad(){ try{ var a=JSON.parse(localStorage.getItem(RK_KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
 function rkSort(a){ return a.sort(function(x,y){ if((x.t!=null)!==(y.t!=null)) return x.t!=null?-1:1; return x.t!=null?x.t-y.t:y.d-x.d; }); }
@@ -1236,8 +1236,8 @@ function start(){ audioOn(); if(chBusy||rivBusy>0){ chWait=start; return; }   /*
   build(); sdZone(); document.body.classList.remove('rsOn'); ov.style.display='none'; ov.className=''; hideTa(0); menuMode(0); st='intro'; tRun=0; camEH=5.5; camEB=9; say('位置について','#ffffff'); mus(null); mus('U'); prEndBtn(0);   /* ★試作33 かならず かけなおす */
   practice=false; tutWait=false; tutOn=false; ezSaid=0; poiSaid=0; puffSaid=0; gTut=false; gTutHold=null; document.body.classList.remove('gtut'); gTutFg(null); gTutDone={}; gTutHint={}; gTutAs=0; gTutE=null; gTutPk=null; try{ tutOn=!localStorage.getItem(TUT_KEY); gTut=!localStorage.getItem(GT_KEY); }catch(e){} }
 // ★試作27 スタートの練習：レースは しないで「3・2・1」だけ くり返す（「おわる」で ホーム）
-function prStart(){ audioOn(); build(); sdZone(); document.body.classList.remove('rsOn'); ov.style.display='none'; ov.className=''; hideTa(0); menuMode(0); practice=true; prN=0; prOK=0; tutOn=false; tutWait=false; gTut=false; gTutHold=null; st='count'; tRun=0; say('スタートの れんしゅう','#ffffff'); prEndBtn(1); }
-function prEndBtn(on){ var b=document.getElementById('prEnd'); if(on && !b){ b=document.createElement('div'); b.id='prEnd'; b.className='uiBtn info'; b.textContent='✕ れんしゅうを おわる'; b.style.cssText='position:absolute;left:8px;top:116px;z-index:5;font-size:12px;min-height:36px;padding:4px 10px';   /* ワイプの下（下は ゲージ） */
+function prStart(){ audioOn(); build(); sdZone(); document.body.classList.remove('rsOn'); ov.style.display='none'; ov.className=''; hideTa(0); menuMode(0); practice=true; prN=0; prOK=0; tutOn=false; tutWait=false; gTut=false; gTutHold=null; st='count'; tRun=0; say('スタートの練習','#ffffff'); prEndBtn(1); }
+function prEndBtn(on){ var b=document.getElementById('prEnd'); if(on && !b){ b=document.createElement('div'); b.id='prEnd'; b.className='uiBtn info'; b.textContent='✕ 練習を終わる'; b.style.cssText='position:absolute;left:8px;top:116px;z-index:5;font-size:12px;min-height:36px;padding:4px 10px';   /* ワイプの下（下は ゲージ） */
   document.getElementById('stage').appendChild(b); onTap(b,function(){ practice=false; prEndBtn(0); title(); }); } else if(!on && b) b.parentNode.removeChild(b); }
 function hideTa(v){ document.getElementById('taBox').style.display=v?'none':''; }
 function menuMode(on){ document.getElementById('hud').style.visibility=on?'hidden':''; }   // ★試作11 メニューの画面では 上の表示（ハート・のこり…）をかくす
@@ -1247,56 +1247,56 @@ function title(){ document.body.classList.remove('rsOn'); st='title'; practice=f
     +'<div style="display:flex;flex-direction:column;align-items:center;gap:13px">'
       +'<div id="chPick"><div class="chRow">'+CHARS.map(function(c,i){ return '<div class="chI" id="chI'+i+'">'+(CHICON[c[0]]?'<img src="data:image/webp;base64,'+CHICON[c[0]]+'" alt="">':'')+'</div>'; }).join('')+'</div><div id="chNm"></div></div>'   /* ★試作25 キャラを えらぶ */
       +'<div id="lvPick">'+LV.map(function(v,i){ return '<div class="lvB'+(i===lv?' on':'')+'" id="lvB'+i+'" style="--c:'+v[2]+'">'+v[0]+'</div>'; }).join('')+'</div>'   /* ★試作29 むずかしさ */
-      +'<div class="uiPanel best tap" id="hb"><div class="l">じこベスト<br><span style="color:#8fa6bd">ランキング ▶</span></div><div class="v">'+(b?fmt(b):'--:--.-')+'</div></div>'
+      +'<div class="uiPanel best tap" id="hb"><div class="l">自己ベスト<br><span style="color:#8fa6bd">ランキング ▶</span></div><div class="v">'+(b?fmt(b):'--:--.-')+'</div></div>'
       +'<div class="uiBtn go lg" id="go">▶ スタート</div>'
-      +'<div class="row"><div class="uiBtn gold half" id="hr">🏆 ランキング</div><div class="uiBtn info half" id="hh">📖 あそびかた</div></div>'
-      +(FROM_GAME?'<div class="uiBtn info mid" id="bk" style="margin-top:4px">◀ My HERO にもどる</div>':'')
+      +'<div class="row"><div class="uiBtn gold half" id="hr">🏆 ランキング</div><div class="uiBtn info half" id="hh">📖 遊び方</div></div>'
+      +(FROM_GAME?'<div class="uiBtn info mid" id="bk" style="margin-top:4px">◀ My HEROに戻る</div>':'')
     +'</div>');
   ov.className='home';
   onTap(document.getElementById('go'),start); onTap(document.getElementById('hr'),ranking); onTap(document.getElementById('hb'),ranking); onTap(document.getElementById('hh'),howto);
   LV.forEach(function(v,i){ onTap(document.getElementById('lvB'+i),function(){ audioOn(); sfx('coin'); lv=i; try{ localStorage.setItem(LV_KEY,String(i)); }catch(e){}   // ★試作29 えらびなおしても 画面は 作りなおさない（§2-14）
     for(var j=0;j<LV.length;j++) document.getElementById('lvB'+j).classList.toggle('on',j===i); }); });
-  CHARS.forEach(function(c,i){ onTap(document.getElementById('chI'+i),function(){ audioOn(); if(i>0 && !CHVER[c[0]]){ var e=document.getElementById('chNm'); if(e) e.textContent=c[1]+' は 絵を じゅんび中'; return; } sfx('coin'); if(i===0) charUse('men_0'); else charLoad(c[0]); }); }); chUI();
+  CHARS.forEach(function(c,i){ onTap(document.getElementById('chI'+i),function(){ audioOn(); if(i>0 && !CHVER[c[0]]){ var e=document.getElementById('chNm'); if(e) e.textContent=c[1]+'は絵を準備中'; return; } sfx('coin'); if(i===0) charUse('men_0'); else charLoad(c[0]); }); }); chUI();
   if(FROM_GAME) onTap(document.getElementById('bk'),function(){ mus(null); location.href='../index.html?'+(TEST_Q?'test=1&':'')+'from=ta'; }); }   /* ★v388 来た ほうへ もどる（前は 本番から 来ても テスト版へ もどっていた）。★試作21 from=ta＝ゲームはオープニングを出さずにホームへ */
 function howto(){ menuMode(1);
   // ★試作16 そうさは コントローラーの図で説明（並び・色・絵は本物と同じ。ボタンの絵は本物から写すので 二重に書かない）
   function ic(id){ return document.querySelector('#'+id+' svg').outerHTML; }
   function lb(c,col,name,txt){ return '<div class="hcLb '+c+'"><b style="color:'+col+'">'+name+'</b><span>'+txt+'</span></div>'; }
-  show('<div class="uiTitle">📖 あそびかた</div>'
-    +'<div class="htSub">🏁 ゴールまで 500m！</div>'
-    +'<div class="htSec">そうさ</div>'
+  show('<div class="uiTitle">📖 遊び方</div>'
+    +'<div class="htSub">🏁 ゴールまで500m！</div>'
+    +'<div class="htSec">操作</div>'
     +'<div class="hcPad">'
-      +'<div class="hcL"><b style="color:#e6e6ef">スティック</b><div class="hcSW"><div class="hcStk"><div class="hcSB"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="hcKn"></div></div></div><span>走る・よける</span></div>'
+      +'<div class="hcL"><b style="color:#e6e6ef">スティック</b><div class="hcSW"><div class="hcStk"><div class="hcSB"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div><div class="hcKn"></div></div></div><span>走る・避ける</span></div>'
       +'<div class="hcR">'
         +lb('t','#7cc4ff','ジャンプ','ハードル・穴')
-        +lb('l','#b9e64e','ダッシュ','0で 息切れ')
+        +lb('l','#b9e64e','ダッシュ','0で息切れ')
         +'<div class="hcDW"><div class="hcDia"><div class="abtn hcJ">'+ic('bj')+'</div><div class="abtn hcA">'+ic('ba')+'</div><div class="abtn hcDs">'+ic('bdash')+'</div><div class="abtn hcSl">'+ic('bslide')+'</div></div></div>'
-        +lb('r','#ff8a8a','パンチ','まもの・大玉')
-        +lb('b','#ffc928','スライディング','みどりの網を くぐる')
+        +lb('r','#ff8a8a','パンチ','魔物・大玉')
+        +lb('b','#ffc928','スライディング','緑の網をくぐる')
       +'</div>'
     +'</div>'
     +'<div class="htSec">ルール</div><div class="htChips">'
-      +'<div class="htChip"><big>❤️</big><span>ハートは <em>5つ</em><br>当たると へる</span></div>'
-      +'<div class="htChip"><big>⭐</big><span>コイン・パン・まもので<br><em>★が たまる</em>。満タンで スター！</span></div>'
-      +'<div class="htChip"><big>🚀</big><span>「2」で ダッシュを<br>おしつづけて <em>ロケット</em></span></div>'
-      +'<div class="htChip"><big>🍞</big><span>パンは ジャンプで<br><em>パクッ！</em></span></div>'
+      +'<div class="htChip"><big>❤️</big><span>ハートは<em>5つ</em><br>当たると減る</span></div>'
+      +'<div class="htChip"><big>⭐</big><span>コイン・パン・魔物で<br><em>★がたまる</em>。満タンでスター！</span></div>'
+      +'<div class="htChip"><big>🚀</big><span>「2」でダッシュを<br>押し続けて<em>ロケット</em></span></div>'
+      +'<div class="htChip"><big>🍞</big><span>パンはジャンプで<br><em>パクッ！</em></span></div>'
     +'</div>'
-    +'<div class="htGoal"><span>🎯 タイムの<br>もくひょう</span>'+GOALS.map(function(g,i){ return '<b style="background:'+LV[i][2]+'">'+g[0]+'秒<i>'+LV[i][0]+'</i></b>'; }).join('')+'</div>'
-    +'<div class="row" style="margin-top:4px"><div class="uiBtn gold half" id="ht">🎓 チュートリアル</div><div class="uiBtn go half" id="hp">🚀 スタートの練習</div></div><div class="uiBtn info mid" id="hx">◀ もどる</div>'); ov.className='htv';   /* ★試作27（★試作30 チュートリアル・もどるは いちばん下 §10-5） */
+    +'<div class="htGoal"><span>🎯 タイムの<br>目標</span>'+GOALS.map(function(g,i){ return '<b style="background:'+LV[i][2]+'">'+g[0]+'秒<i>'+LV[i][0]+'</i></b>'; }).join('')+'</div>'
+    +'<div class="row" style="margin-top:4px"><div class="uiBtn gold half" id="ht">🎓 チュートリアル</div><div class="uiBtn go half" id="hp">🚀 スタートの練習</div></div><div class="uiBtn info mid" id="hx">◀ 戻る</div>'); ov.className='htv';   /* ★試作27（★試作30 チュートリアル・もどるは いちばん下 §10-5） */
   onTap(document.getElementById('hx'),title); onTap(document.getElementById('hp'),prStart);
   onTap(document.getElementById('ht'),function(){ try{ localStorage.removeItem(GT_KEY); localStorage.removeItem(TUT_KEY); }catch(e){} start(); }); }   // ★試作30 もう1回
 function ranking(){ menuMode(1); var a=rkSort(rkLoad()).slice(0,10), h='';
-  for(var i=0;i<a.length;i++){ var e=a[i]; h+='<div class="'+(lastRes&&lastRes===e.at?'me':'')+'"><b>'+(i+1)+'</b><span class="t'+(e.t==null?' ng':'')+'">'+(e.t!=null?fmt(e.t):e.d+'m で失格')+'</span><small>'+md(e.at)+'</small></div>'; }
+  for(var i=0;i<a.length;i++){ var e=a[i]; h+='<div class="'+(lastRes&&lastRes===e.at?'me':'')+'"><b>'+(i+1)+'</b><span class="t'+(e.t==null?' ng':'')+'">'+(e.t!=null?fmt(e.t):e.d+'mで失格')+'</span><small>'+md(e.at)+'</small></div>'; }
   show('<div class="uiTitle">🏆 ランキング</div><div class="rk">'+(h||'<p class="note" style="text-align:center;padding:20px 0">まだ記録がないよ。走ってみよう！</p>')+'</div>'
-    +'<p class="note" style="font-size:11px">この端末の記録（完走はタイム順・失格は走った距離の順）</p><div class="uiBtn info mid" id="rx">◀ もどる</div>'); ov.className='';
+    +'<p class="note" style="font-size:11px">この端末の記録（完走はタイム順・失格は走った距離の順）</p><div class="uiBtn info mid" id="rx">◀ 戻る</div>'); ov.className='';
   onTap(document.getElementById('rx'),title); }
 // ★試作22 ごほうびの剣・盾（ユーザー指定 2026-11-18「金メダル1回で 盾も剣も は豪華すぎる。どちらか えらべる。2回目の金メダルで もう1つ」。種目が ふえたら 条件を かえる予定）
 //   記録は FLAG_KEY の items（もらった物の id）。ゲーム（taItemGrant）も 同じ items を見て 渡す。絵は build.py が ゲームの ITEM_SPR から入れる
-var ITEMS_IMG=/*ITEMS*/null, IT_INFO={kohaku:['🎀 紅白の剣','まものを たおすと 育つ剣！<br>Lv5 で 金色のオーラ'],medalshield:['🏅 金メダルの盾','ガード時間 +50%・ガード成功で HP +1<br>1位の しるし！']};
+var ITEMS_IMG=/*ITEMS*/null, IT_INFO={kohaku:['🎀 紅白の剣','魔物を倒すと育つ剣！<br>Lv5で金色のオーラ'],medalshield:['🏅 金メダルの盾','ガード時間 +50%・ガード成功で HP +1<br>1位の印！']};
 function taItemsOf(fl){ if(!fl.items){ fl.items=[]; if(fl.first) fl.items.push('kohaku'); if(fl.m0) fl.items.push('medalshield'); } return fl.items; }   // 試作21 までの記録：完走で剣・金メダルで盾を もう渡していた
 var IT_T2=60, IT_TX='1分切り';   // ★試作37 1つ目の 剣・盾＝ハードいじょうで 1分切り（ユーザー「1位 なれんくても ゲット できるって 言うのが ええ」「58秒じゃなくて 1分 切れたら」）。試作36 は 58秒・試作35 は 56秒
-function itemChip(k){ return k==='choose'?'🎁 ごほうびを えらぼう':IT_INFO[k][0]+' ゲット'; }   // ★試作33 結果の 札   // ★試作32 2つ目の 剣・盾の タイム
-function itemNote(k){ return k==='choose'?'🎁 1位の ごほうびを えらぼう！':'🎁 '+IT_INFO[k][0]+' ゲット！<br><span style="font-size:11px;color:#b4c6dc">My HERO の そうびで 使えるよ</span>'; }
+function itemChip(k){ return k==='choose'?'🎁 ご褒美を選ぼう':IT_INFO[k][0]+' ゲット'; }   // ★試作33 結果の 札   // ★試作32 2つ目の 剣・盾の タイム
+function itemNote(k){ return k==='choose'?'🎁 1位のご褒美を選ぼう！':'🎁 '+IT_INFO[k][0]+' ゲット！<br><span style="font-size:11px;color:#b4c6dc">My HEROの装備で使えるよ</span>'; }
 function itemSave(k){ var fl={}; try{ fl=JSON.parse(localStorage.getItem(FLAG_KEY)||'{}')||{}; }catch(e){} var its=taItemsOf(fl); if(its.indexOf(k)<0) its.push(k); try{ localStorage.setItem(FLAG_KEY,JSON.stringify(fl)); }catch(e){} }
 var igL=null, igG=null, igP=[], igRun=false, igT0=0, igK=-1, igW=0, igH=0;
 function igTone(f,t0,d,type,v){ if(!AC) return; try{ var o=AC.createOscillator(), gg=AC.createGain(); o.type=type||'square'; o.frequency.value=f; o.connect(gg); gg.connect(igOut||AC.destination);
@@ -1307,9 +1307,9 @@ function igFanfare(o){ audioOn(); o=o||0;   // じゃららら → ジャーン�
   [1568,2093,2637,3136,2637,3136,4186].forEach(function(f,i){ igTone(f,o+0.95+i*0.09,0.25,'triangle',0.05); }); igTone(196,o+0.7,0.5,'triangle',0.12); }
 function igMake(){ if(igL) return; igL=document.createElement('div'); igL.id='igL';
   var T='NEW ITEM GET!!';
-  igL.innerHTML='<div class="igSky"></div><div id="igPick"><div class="igMedal">⏱</div><div class="igP1">'+IT_TX+' おめでとう！</div><div class="igP2">ごほうびを 1つ えらんでね</div><div class="igCards">'
-    +['kohaku','medalshield'].map(function(k){ return '<div class="igCard" data-it="'+k+'"><div class="igPic"><img src="'+(ITEMS_IMG?ITEMS_IMG[k]:'')+'" alt=""></div><b>'+IT_INFO[k][0]+'</b><span>'+(k==='kohaku'?'まものを たおすと<br>どんどん 強くなる':'ガードが 長くなって<br>HP も 回復')+'</span></div>'; }).join('')
-    +'</div><div class="igHint">のこりの 1つは ベリーハードで<br>1位に なると もらえるよ</div></div>'
+  igL.innerHTML='<div class="igSky"></div><div id="igPick"><div class="igMedal">⏱</div><div class="igP1">'+IT_TX+' おめでとう！</div><div class="igP2">ご褒美を1つ選んでね</div><div class="igCards">'
+    +['kohaku','medalshield'].map(function(k){ return '<div class="igCard" data-it="'+k+'"><div class="igPic"><img src="'+(ITEMS_IMG?ITEMS_IMG[k]:'')+'" alt=""></div><b>'+IT_INFO[k][0]+'</b><span>'+(k==='kohaku'?'魔物を倒すと<br>どんどん強くなる':'ガードが長くなって<br>HPも回復')+'</span></div>'; }).join('')
+    +'</div><div class="igHint">残りの1つはベリーハードで<br>1位になるともらえるよ</div></div>'
     +'<div id="igFx"><div class="igDim"></div><div class="igRays"></div><div class="igRays r2"></div><div class="igPillar"></div><div class="igGlow"></div><div class="igRing"></div><div class="igRing k2"></div><div class="igRing k3"></div>'
     +'<div class="igItem" id="igIt"><img id="igBig" alt=""></div><div class="igTtl"><div class="igT1">'+T.split('').map(function(c,i){ return c===' '?'<i style="width:.3em"> </i>':'<i style="--d:'+(i*0.05)+'s">'+c+'</i>'; }).join('')+'</div><div class="igT2">ニューアイテム ゲット！</div></div>'
     +'<div class="igPlate"><b id="igPn"></b><span id="igPd"></span></div><div class="igOk" id="igOk">やったー！</div><div class="igFlash"></div><div class="igFlash f2"></div></div><canvas id="igCv"></canvas>';
@@ -1339,21 +1339,21 @@ function igParts(g,H2){   // ★試作28 igLoop から 出した（表彰式も�
 }
 function igPlay(k){ igFanfare(); var cv2=document.getElementById('igCv'), d=Math.min(2,window.devicePixelRatio||1); igW=innerWidth; igH=innerHeight; cv2.width=igW*d; cv2.height=igH*d; igG.setTransform(d,0,0,d,0,0);
   document.getElementById('igBig').src=ITEMS_IMG?ITEMS_IMG[k]:''; document.getElementById('igIt').className='igItem'+(k==='medalshield'?' sh':'');
-  document.getElementById('igPn').textContent=IT_INFO[k][0]; document.getElementById('igPd').innerHTML=IT_INFO[k][1]+'<br><span style="font-size:12px;color:#8a5a10">My HERO の そうびで 使えるよ</span>';
+  document.getElementById('igPn').textContent=IT_INFO[k][0]; document.getElementById('igPd').innerHTML=IT_INFO[k][1]+'<br><span style="font-size:12px;color:#8a5a10">My HEROの装備で使えるよ</span>';
   var fx=document.getElementById('igFx'); document.getElementById('igPick').classList.add('off'); fx.classList.remove('on','shake'); void fx.offsetWidth; fx.classList.add('on');
   setTimeout(function(){ fx.classList.add('shake'); igConf(0,igH,70,-1.05); igConf(igW,igH,70,-2.09); igConf(igW/2,igH*0.42,40,-1.57); },700);
   setTimeout(function(){ igCoins(36); },1000); setTimeout(function(){ igConf(0,igH*0.6,40,-0.7); igConf(igW,igH*0.6,40,-2.44); },1800);
   igP=[]; igK=-1; igT0=performance.now(); if(!igRun){ igRun=true; requestAnimationFrame(igLoop); } }
 function finish(){ gTutEnd(); P.race=raceRank();   // ★試作26 4人の 順位（まだ走っている子は いまの速さから ゴールの時間を 見こむ）
-  P.order=RIV.map(function(r){ return {id:r.id,nm:r.nm,t:r.fin!=null?r.fin:raceT+Math.max(0,GOAL-r.s)/(GOAL/(r.T-1.0))}; }).concat([{id:curChar,nm:'じぶん',t:P.fin,me:1}]).sort(function(a,b){ return a.t-b.t; }); rivChoose();
+  P.order=RIV.map(function(r){ return {id:r.id,nm:r.nm,t:r.fin!=null?r.fin:raceT+Math.max(0,GOAL-r.s)/(GOAL/(r.T-1.0))}; }).concat([{id:curChar,nm:'自分',t:P.fin,me:1}]).sort(function(a,b){ return a.t-b.t; }); rivChoose();
   face='happy'; gT=0; camO=0; resShown=false; hideTa(1); mus('C'); sfx('star'); var b=best(); P.wasBest=b; P.at=Date.now(); lastRes=P.at; P.rank=rkAdd({t:P.fin,d:GOAL,k:kills,c:got,at:P.at}); P.first=!b; P.nb=!b||P.fin<b;
   splits.push(+P.fin.toFixed(2)); if(P.nb){ try{ localStorage.setItem(GH_KEY,JSON.stringify({t:P.fin,d:rec,sp:splits})); }catch(e){} }      // ベストなら ゴーストを入れかえ
   // ⑥ ごほうび（My HERO のゴールド）：完走 30G・はじめての完走 +300G・タイムの もくひょうは それぞれ はじめて きった 1回だけ（GOALS）
   var fl={}, gd=30, why=['完走 30G']; try{ fl=JSON.parse(localStorage.getItem(FLAG_KEY)||'{}')||{}; }catch(e){}
   var its=taItemsOf(fl); P.pick=null;   // ★試作22 My HERO（テスト版）の そうびの ごほうび（fl.items）。金メダル1回目＝どちらか1つ えらぶ・2回目＝のこりの1つ（ゲームは fl.items を見て 渡す）
-  if(!fl.first){ fl.first=1; gd+=300; why.push('はじめての完走 300G'); }
+  if(!fl.first){ fl.first=1; gd+=300; why.push('初めての完走 300G'); }
   var gn=GOALS.filter(function(g){ return P.fin<g[0] && !fl['g'+g[0]]; }), gb=0;   // ★試作35 いっきに いくつ きっても それぞれ もらえる（はしごの ✓ と 同じ）
-  if(gn.length){ gn.forEach(function(g){ fl['g'+g[0]]=1; gb+=g[1]; }); gd+=gb; why.push('はじめての '+gn.map(function(g){ return g[0]; }).join('・')+'秒切り '+gb+'G'); }
+  if(gn.length){ gn.forEach(function(g){ fl['g'+g[0]]=1; gb+=g[1]; }); gd+=gb; why.push('初めての'+gn.map(function(g){ return g[0]; }).join('・')+'秒切り '+gb+'G'); }
   // ★試作32 剣・盾は レースの 順位で（ユーザー「ベリーハードで 1位に なった上で 55秒切ったら とか」→ 2段にした：1つ目＝ハードか ベリーハードで 1位・2つ目＝ベリーハードで 1位＋55秒切り）。
   //   試作22〜31 は むずかしさに かんけい なく 金メダル（60秒切り）の 1回目・2回目。もう もっている 物は そのまま
   //   ★試作33 2つ目は「ハードいじょうで 55秒切り」（ユーザー「1位じゃなくても いい。表現として 2つ目は タイム重視」）
@@ -1367,29 +1367,29 @@ function rsDetHTML(){ var c=P.cnt||{}, t=[];   // ★試作33 ゲーム詳細（
   //   なおすと はやくなる 秒は ボットで はかった：穴 2.8・まもの 0.8・コースアウト 約1・スター 約2・息切れ 1回 0.25・ダッシュ 1% で 0.3・いらない ジャンプ 1回 0.1・ロケット 0.2。大きい じゅんに 3つまで
   //   ★試作35 ユーザー「ダッシュボタンの 使い方や スターに なるための アイテム回収率など 他にも あるんじゃない？」→ 息切れ・ダッシュの わりあい・コインと パン・ロケット・いらない ジャンプを 足した。2行目に「どうすれば いいか」
   var dr=P.rT>0?P.dT/P.rT:0, nb=breads.filter(function(q){ return !q.poi; }).length;
-  if(c.fall) t.push(['🕳','穴に '+c.fall+'回 おちた','ジャンプで とびこえよう',c.fall*2.8]);
-  if(c.hit) t.push(['💥','まものに '+c.hit+'回 ぶつかった','パンチで たおすか よけよう',c.hit*0.8]);
-  if(c.out) t.push(['🚧','コースから '+c.out+'回 でた','カーブは 内がわを 走ろう',c.out]);
-  if(c.puff) t.push(['💦','息切れ '+c.puff+'回','ゲージが 0 に なる 前に はなそう',c.puff*0.25]);
-  if(dr<0.25 && !c.puff) t.push(['💨','ダッシュが すくない','つかったのは '+Math.round(dr*100)+'%・めやすは 30%',(0.33-dr)*30]);
-  if((c.star||0)<2) t.push(['⭐','スター あと1回','コイン '+(c.coin||0)+'/'+coins.length+'・パン '+(c.bread||0)+'/'+nb+' とれた',1.9]);
-  if(c.jumpX) t.push(['🦘','いらない ジャンプ '+c.jumpX+'回','着地で すこし おそくなる',c.jumpX*0.1]);
-  if(!c.rocket) t.push(['🚀','ロケットスタート','「2」から ダッシュを おしつづけよう',0.2]);
-  if(c.poi) t.push(['🟣','毒パンを '+c.poi+'こ たべた','むらさきの パンは とらない',0.5,'★−'+(c.poi*9)]);
+  if(c.fall) t.push(['🕳','穴に'+c.fall+'回落ちた','ジャンプで飛び越えよう',c.fall*2.8]);
+  if(c.hit) t.push(['💥','魔物に'+c.hit+'回ぶつかった','パンチで倒すか避けよう',c.hit*0.8]);
+  if(c.out) t.push(['🚧','コースから'+c.out+'回出た','カーブは内側を走ろう',c.out]);
+  if(c.puff) t.push(['💦','息切れ'+c.puff+'回','ゲージが0になる前に離そう',c.puff*0.25]);
+  if(dr<0.25 && !c.puff) t.push(['💨','ダッシュが少ない','使ったのは'+Math.round(dr*100)+'%・目安は30%',(0.33-dr)*30]);
+  if((c.star||0)<2) t.push(['⭐','スターあと1回','コイン'+(c.coin||0)+'/'+coins.length+'・パン'+(c.bread||0)+'/'+nb+'取れた',1.9]);
+  if(c.jumpX) t.push(['🦘','いらないジャンプ'+c.jumpX+'回','着地で少し遅くなる',c.jumpX*0.1]);
+  if(!c.rocket) t.push(['🚀','ロケットスタート','「2」からダッシュを押し続けよう',0.2]);
+  if(c.poi) t.push(['🟣','毒パンを'+c.poi+'個食べた','紫のパンは取らない',0.5,'★−'+(c.poi*9)]);
   t.sort(function(a,b){ return b[3]-a[3]; }); t=t.slice(0,3);
-  var ft=Math.floor(P.fin*10+1e-6), nx=0, gl=GOALS.map(function(g){ var ok=ft<g[0]*10; if(!ok && !nx){ nx=1; return '<span class="nx">'+g[0]+'秒<small>あと '+((ft-g[0]*10+1)/10).toFixed(1)+'秒</small></span>'; } return '<span'+(ok?' class="ok" style="background:'+LV[GOALS.indexOf(g)][2]+'"':'')+'>'+(ok?'✓ ':'')+g[0]+'秒</span>'; }).join('');   // ★試作35 タイムの もくひょう（はしご）。あと◯秒は 画面の タイム（0.1秒 切りすて）で 数える
-  var d=P.wasBest?P.fin-P.wasBest:0, tsub=P.nb?(P.first?'はじめての 完走！':'NEW! じこベスト こうしん（−'+(-d).toFixed(1)+'秒）'):'じこベストまで あと '+d.toFixed(1)+'秒';
-  return '<div class="rsDh"><b>ゲーム詳細</b><i id="rsClose">とじる ▲</i></div>'
-    +'<div class="rsSec"><h4>⏱ タイムと もくひょう</h4><div class="rsTm"><span id="rtt">'+fmt(P.fin)+'</span><small>'+tsub+'</small></div><div class="rsGl">'+gl+'</div></div>'
-    +'<div class="rsSec"><h4>'+(t.length?'💡 つぎは ここを なおそう':'🎉 ノーミス！ すごい！')+'</h4>'+t.map(function(x){ return '<div class="rsTip"><span class="e">'+x[0]+'</span><span class="x">'+x[1]+'<small>'+x[2]+'</small></span><b>'+(x[4]||'−'+x[3].toFixed(1)+'秒')+'</b></div>'; }).join('')+'</div>'
-    +'<div class="rsSec"><h4>🎁 もらった もの</h4><div class="rsGot"><span>💰 +'+P.gold+'G</span>'+(P.pick?'<span id="resItem">'+itemChip(P.pick)+'</span>':'')+'<small>'+P.goldWhy.join('・')+'</small></div></div>'
-    +'<div class="rsSec"><h4>📊 きろく</h4><div class="rsGrid"><div>'+kills+'<small>👾 たおした</small></div><div>'+got+'<small>🪙 コイン</small></div><div>'+(c.star||0)+'<small>⭐ スター</small></div><div style="color:#ff5a6e">'+Math.max(0,life)+'<small>♥ ハート</small></div></div></div>'
+  var ft=Math.floor(P.fin*10+1e-6), nx=0, gl=GOALS.map(function(g){ var ok=ft<g[0]*10; if(!ok && !nx){ nx=1; return '<span class="nx">'+g[0]+'秒<small>あと'+((ft-g[0]*10+1)/10).toFixed(1)+'秒</small></span>'; } return '<span'+(ok?' class="ok" style="background:'+LV[GOALS.indexOf(g)][2]+'"':'')+'>'+(ok?'✓ ':'')+g[0]+'秒</span>'; }).join('');   // ★試作35 タイムの もくひょう（はしご）。あと◯秒は 画面の タイム（0.1秒 切りすて）で 数える
+  var d=P.wasBest?P.fin-P.wasBest:0, tsub=P.nb?(P.first?'初めての完走！':'NEW! 自己ベスト更新（−'+(-d).toFixed(1)+'秒）'):'自己ベストまであと'+d.toFixed(1)+'秒';
+  return '<div class="rsDh"><b>ゲーム詳細</b><i id="rsClose">閉じる ▲</i></div>'
+    +'<div class="rsSec"><h4>⏱ タイムと目標</h4><div class="rsTm"><span id="rtt">'+fmt(P.fin)+'</span><small>'+tsub+'</small></div><div class="rsGl">'+gl+'</div></div>'
+    +'<div class="rsSec"><h4>'+(t.length?'💡 次はここを直そう':'🎉 ノーミス！ すごい！')+'</h4>'+t.map(function(x){ return '<div class="rsTip"><span class="e">'+x[0]+'</span><span class="x">'+x[1]+'<small>'+x[2]+'</small></span><b>'+(x[4]||'−'+x[3].toFixed(1)+'秒')+'</b></div>'; }).join('')+'</div>'
+    +'<div class="rsSec"><h4>🎁 もらった物</h4><div class="rsGot"><span>💰 +'+P.gold+'G</span>'+(P.pick?'<span id="resItem">'+itemChip(P.pick)+'</span>':'')+'<small>'+P.goldWhy.join('・')+'</small></div></div>'
+    +'<div class="rsSec"><h4>📊 記録</h4><div class="rsGrid"><div>'+kills+'<small>👾 倒した</small></div><div>'+got+'<small>🪙 コイン</small></div><div>'+(c.star||0)+'<small>⭐ スター</small></div><div style="color:#ff5a6e">'+Math.max(0,life)+'<small>♥ ハート</small></div></div></div>'
     +'<div class="rsNote">ランキング '+P.rank+'位</div>'; }
 function showResult(){ ov.className='res'; document.body.classList.add('rsOn'); var rk=P.race||5;
   show('<div class="rsTop">'+(rk<=3?'<div class="rsRank k'+rk+'"><span class="d">'+rk+'</span><span class="i">位</span></div>':'<div class="rsRank"><span class="n">'+rk+'</span><span class="i">位</span></div>')
       +'<div class="rsSub"><span class="lv" style="background:'+LV[lv][2]+'">'+LV[lv][0]+'</span></div></div>'
-    +'<div class="rsMid"><div class="rcBox"><div class="rcHd"><span>🏁 '+LV[lv][0]+'の レース</span></div>'   /* ★試作34 順位の 表は いつも 見える */
-      +'<div class="rcRes">'+P.order.map(function(e,i){ return '<div class="rcRow'+(i<3?' rcK'+(i+1):'')+(e.me?' me':'')+'"><b>'+(i+1)+'</b>'+(CHICON[e.id]?'<img src="data:image/webp;base64,'+CHICON[e.id]+'" alt="">':'')+'<span>'+(e.me?'じぶん':e.nm)+'</span><i>'+fmt(e.t)+'</i></div>'; }).join('')+'</div></div>'
+    +'<div class="rsMid"><div class="rcBox"><div class="rcHd"><span>🏁 '+LV[lv][0]+'のレース</span></div>'   /* ★試作34 順位の 表は いつも 見える */
+      +'<div class="rcRes">'+P.order.map(function(e,i){ return '<div class="rcRow'+(i<3?' rcK'+(i+1):'')+(e.me?' me':'')+'"><b>'+(i+1)+'</b>'+(CHICON[e.id]?'<img src="data:image/webp;base64,'+CHICON[e.id]+'" alt="">':'')+'<span>'+(e.me?'自分':e.nm)+'</span><i>'+fmt(e.t)+'</i></div>'; }).join('')+'</div></div>'
       +'<div class="rsMore" id="rsMore">ゲーム詳細 ▼</div>'
       +'<div class="rsBtns"><div class="row"><div class="uiBtn gold half" id="shot">📸 記念の画像</div><div class="uiBtn info half" id="r2">🏆 ランキング</div></div>'
       +'<div class="row"><div class="uiBtn go half" id="again" style="font-size:16px">⏱ もう一回</div><div class="uiBtn info half" id="h2">🏠 ホーム</div></div></div></div>'
@@ -1410,10 +1410,10 @@ function shotMake(){ var c=document.createElement('canvas'), w=780, h=Math.round
   return c.toDataURL('image/jpeg',0.9); }
 function shotShow(){ var u; try{ u=shotMake(); }catch(e){ u=''; }
   show((u?'<img class="save" src="'+u+'" alt="記念の画像" style="max-width:300px;max-height:62%;border-radius:12px;border:3px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,0.5);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto">'
-    +'<p class="note">画像を 長押し →「写真に保存」</p>':'<p>画像を作れなかった…</p>')+'<div class="uiBtn info mid" id="sx">◀ もどる</div>'); ov.className='';
+    +'<p class="note">画像を長押し →「写真に保存」</p>':'<p>画像を作れなかった…</p>')+'<div class="uiBtn info mid" id="sx">◀ 戻る</div>'); ov.className='';
   onTap(document.getElementById('sx'),showResult); }
-function showLost(){ lastRes=Date.now(); rivChoose(); var rk=rkAdd({t:null,d:Math.max(0,Math.floor(P.s)),k:kills,c:got,at:lastRes}); show('<div class="uiTitle" style="color:#ffb0a0">'+lostWhy+'</div><p>'+Math.max(0,Math.floor(P.s))+'m まで 走った（のこり '+Math.max(0,Math.ceil(GOAL-P.s))+'m）<br>ハートが 5つ なくなると 失格だよ<br><span style="color:#8fa6bd">ランキング '+rk+'位</span></p><div class="uiBtn go lg" id="again">⏱ もう一回</div><div class="uiBtn info mid" id="lh">🏠 ホーム</div>'); ov.className=''; onTap(document.getElementById('again'),start); onTap(document.getElementById('lh'),title); }
-onTap(document.getElementById('hPause'),function(){ if(st==='run'||st==='count'||st==='fall'||st==='intro'||st==='prc'){ prevSt=st; st='pause'; mus(null); show('<div class="uiTitle">⏸ ポーズ</div><div class="uiBtn go lg" id="res">▶ つづける</div><div class="uiBtn info mid" id="rst">さいしょから</div><div class="uiBtn info mid" id="ph">🏠 ホーム</div>'); ov.className=''; onTap(document.getElementById('ph'),title);
+function showLost(){ lastRes=Date.now(); rivChoose(); var rk=rkAdd({t:null,d:Math.max(0,Math.floor(P.s)),k:kills,c:got,at:lastRes}); show('<div class="uiTitle" style="color:#ffb0a0">'+lostWhy+'</div><p>'+Math.max(0,Math.floor(P.s))+'mまで走った（残り'+Math.max(0,Math.ceil(GOAL-P.s))+'m）<br>ハートが5つなくなると失格だよ<br><span style="color:#8fa6bd">ランキング '+rk+'位</span></p><div class="uiBtn go lg" id="again">⏱ もう一回</div><div class="uiBtn info mid" id="lh">🏠 ホーム</div>'); ov.className=''; onTap(document.getElementById('again'),start); onTap(document.getElementById('lh'),title); }
+onTap(document.getElementById('hPause'),function(){ if(st==='run'||st==='count'||st==='fall'||st==='intro'||st==='prc'){ prevSt=st; st='pause'; mus(null); show('<div class="uiTitle">⏸ ポーズ</div><div class="uiBtn go lg" id="res">▶ 続ける</div><div class="uiBtn info mid" id="rst">最初から</div><div class="uiBtn info mid" id="ph">🏠 ホーム</div>'); ov.className=''; onTap(document.getElementById('ph'),title);
   onTap(document.getElementById('res'),function(){ ov.style.display='none'; st=prevSt; audioOn(); mus('U'); }); onTap(document.getElementById('rst'),start); } });
 document.addEventListener('visibilitychange',function(){ if(document.hidden && (st==='run'||st==='count'||st==='fall'||st==='intro')) document.getElementById('hPause')._tap(); });
 var acc=0, last=performance.now();
