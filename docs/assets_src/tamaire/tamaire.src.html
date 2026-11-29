@@ -87,7 +87,8 @@ html,body{margin:0;width:100%;height:100%;background:#0d0d1a;color:#fff;font-fam
 // ===== 大運動会「玉入れ」の試作（ゲーム本体とは別のページ）=====
 //   うしろから見る。画面を上へ はじくと 赤い玉を なげる。30秒で 赤組のかごに たくさん入れて、さいごに みんなで かぞえる（白組より多ければ かち）
 //   場所は「横 x・高さ y・奥 z（メートル）」。カメラは主人公のうしろ CAM_B・高さ CAM_Y で まっすぐ奥を見る
-var FROM_GAME=/[?&]from=game/.test(location.search);
+var FROM_GAME=/[?&]from=game/.test(location.search), TEST_Q=/[?&]test=1/.test(location.search);   // ★v388
+if(!TEST_Q){ var tagE=document.getElementById('tag'); if(tagE) tagE.style.display='none'; }   // ★v388 本番では「試作◯」の 札を 出さない
 var ART=/*ART*/null, CROWD=/*CROWD*/null, MON=/*MON*/null;   // MON＝じゃまをする まもの（ゲームの絵・飛ぶまもの）
 var W=390, H=600, F=600, HOR=280, SC=1;
 var CAM_Y=1.5, CAM_B=3.2;                       // カメラ（主人公の 3.2m うしろ・高さ 1.5m）
@@ -382,7 +383,7 @@ function title(){ st='title'; resetGame(); mus(null); TEAM.r.n=14; TEAM.w.n=11; 
       +(FROM_GAME?'<div class="uiBtn info mid" id="bk">◀ My HERO にもどる</div>':'')
     +'</div>','home');
   onTap(document.getElementById('go'),start); onTap(document.getElementById('hh'),howto);
-  if(FROM_GAME) onTap(document.getElementById('bk'),function(){ mus(null); location.href='../index.html?test=1&from=ta'; }); }
+  if(FROM_GAME) onTap(document.getElementById('bk'),function(){ mus(null); location.href='../index.html?'+(TEST_Q?'test=1&':'')+'from=ta'; }); }   /* ★v388 来た ほうへ もどる */
 function howto(){ show('<div class="uiTitle">📖 あそびかた</div>'
     +'<div class="htChips">'
       +'<div class="htChip"><big>👆</big><span>画面を <em>上へ シュッ！</em>と はじくと<br>玉を なげる</span></div>'
