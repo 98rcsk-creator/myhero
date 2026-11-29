@@ -2688,6 +2688,28 @@ function drawBoom(g,x,y,t){   // t: 0〜1（0.9秒）。同じ色の煙・かけ
   if(t>0.04 && t<0.75){ var k2=t<0.12?1.6-5*(t-0.04):1, al2=t>0.6?1-(t-0.6)/0.15:1; g.save(); g.globalAlpha=al2; g.translate(Math.max(80,Math.min(W-80,x)),Math.max(40,y-64));   /* 画面の端でも文字がはみ出さない */ g.scale(k2,k2); g.drawImage(_boomTxt(),-115,-46,230,76); g.restore(); }
   g.restore();
 }
+// ★v395 火の玉を「燃える彗星」に（ユーザー「ドラゴンの火の玉ももっとリアルで強そうな攻撃にしたい」）。
+//   進む向きに回して、炎の尾3枚（ゆらぐ）→ 白い芯 → うしろに火の粉。色はワールドの属性（BELEM）。火は見本の色のまま
+//   芯は属性ごとに1回だけ絵にして貼る。当たり判定（r・hr）は変えていない
+//   見本にあった熱の光（まわりのぼかし）は入れない：覚醒ボスの10発で1コマ +1.86ms（光なしは +0.82ms・前の丸い火の玉は +0.67ms）。
+//   いちばん外の赤い尾が光の代わりになっていて、光なしでも見た目の差は小さい（§1-23・§10）
+function _hexA(h,a){ return 'rgba('+parseInt(h.substr(1,2),16)+','+parseInt(h.substr(3,2),16)+','+parseInt(h.substr(5,2),16)+','+a+')'; }
+function _cometSet(el){ var k='cm'+el, c=_fxSpr[k]; if(c) return c; var E=BELEM[el]||BELEM.fire, F=(el==='fire'||!BELEM[el]);
+  c={tail:F?['rgba(200,30,10,0.75)','rgba(255,110,20,0.9)','rgba(255,220,90,0.95)']:[_hexA(E.g,0.75),_hexA(E.o,0.9),_hexA(E.c,0.95)], em:F?['#ffcf4a','#ff6a1a']:[E.c,E.o]};
+  var cv2=_fxCv(64,64), g=cv2.getContext('2d'), cg=g.createRadialGradient(44.8,32,0,32,32,32); cg.addColorStop(0,'#ffffff'); cg.addColorStop(0.5,F?'#fff3b0':E.c); cg.addColorStop(1,F?'rgba(255,200,60,0)':_hexA(E.o,0)); g.fillStyle=cg; g.fillRect(0,0,64,64); c.core=cv2;
+  _fxSpr[k]=c; return c; }
+function drawComet(g,x,y,r,vx,vy,t,el){
+  var S=_cometSet(el), ang=Math.atan2(vy,vx);
+  g.save(); g.translate(x,y); g.rotate(ang);
+  for(var k=0;k<3;k++){ var len=r*[4.2,3.2,2.0][k]*(0.9+0.15*Math.sin(t*25+k*2)), w=r*[1.25,1.0,0.7][k];
+    g.fillStyle=S.tail[k]; g.beginPath(); g.moveTo(w*0.9,0); g.bezierCurveTo(w*0.9,-w*1.1,-len*0.35,-w*0.9+Math.sin(t*30+k)*w*0.25,-len,Math.sin(t*22+k)*w*0.35);
+    g.bezierCurveTo(-len*0.35,w*0.9+Math.sin(t*27+k)*w*0.25,w*0.9,w*1.1,w*0.9,0); g.fill(); }
+  g.drawImage(S.core,-r*0.75,-r*0.75,r*1.5,r*1.5);
+  g.restore();
+  for(var c2=0;c2<2;c2++){ g.fillStyle=S.em[c2]; g.globalAlpha=c2?0.57:0.71; g.beginPath();   // 火の粉（色ごとに1回で描く）
+    for(var i=c2;i<6;i+=2){ var d=r*(1.5+i*0.7), a=ang+Math.PI+Math.sin(t*20+i)*0.35, er=1.8-i*0.15, ex=x+Math.cos(a)*d+Math.sin(i*5+t*9)*2, ey=y+Math.sin(a)*d-i*1.5; g.moveTo(ex+er,ey); g.arc(ex,ey,er,0,7); }
+    g.fill(); } g.globalAlpha=1;
+}
 function bombBoom(x,y){ booms.push({x:x,y:y,t:0}); shake=Math.max(shake,14); hitStop=Math.max(hitStop,6); flashW=1; if(SFX&&SFX.boom) SFX.boom();
   for(var i=0;i<enms.length;i++){ var e=enms[i]; if(e.dead||e.type==='ghost') continue; var dx=Math.max(e.x-x,0,x-(e.x+e.w)), dy=Math.max(e.y-y,0,y-(e.y+e.h));   /* 体のいちばん近い点まで（中心までだと、大きいボスの端に当てても届かない） */
     if(dx*dx+dy*dy<BOOM_R*BOOM_R) hurtEnemy(e, e.isBoss?(NEW_ON?BOMB_BOSS_PCT:3):99, '#ffcc44'); } }
@@ -10040,7 +10062,8 @@ function draw(){
     var b=bullets[bi];
     var bx=b.x-cam;
     ctx.save();
-    if(b.type==='fire'){
+    if(b.type==='fire' && NEW_ON){ drawComet(ctx,bx,b.y,b.r,b.vx,b.vy,fr/60+bi*0.37,b.elem||'fire'); }   // ★v395 燃える彗星
+    else if(b.type==='fire'){
       // ★v247 属性つきの玉＋グロー（図形は従来と同一・色だけ差し替え＝描画コール増減なし）
       var EL=BELEM[b.elem]||BELEM.fire;
       ctx.globalAlpha=0.9;
