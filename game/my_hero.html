@@ -1452,7 +1452,11 @@ var TEST_MODE=(function(){
 // ★v321 新しい体（BODY_SPR）を使うか。テスト版だけ。本番は「③ゲーム中」まで今の体のまま
 //   （キャラ選択とゲーム中で体が食い違わないように）。新しい体ではマントを出さない（ユーザー指定）。
 //   ⚠ MH_SLOTS など後ろの定義で使うので、ここ（TEST_MODE の直後）で定義する（§2-9）。
-var NEW_BODY_ON=TEST_MODE;
+// ★v388 NEW_ON：テスト版で 作ってきた 新しい 機能を 本番にも 出す（ユーザー 2026-11-29「現段階までの 全て 本番用に 反映させて」）。
+//   false に すると v387 までの 本番に もどる（1行で もどせる）。テスト用の べんり機能（ゴールド 99999・全ステージ・スキル最大・
+//   持ち物を 配る／空にする・TEST の札・別の セーブ）は TEST_MODE の まま（本番には 出さない）
+var NEW_ON=true;
+var NEW_BODY_ON=NEW_ON;
 
 // ═══ ★v346 新しいBGM（テスト版 ?test=1 のみ。本番は今のチップチューンのまま）═══
 //   ユーザー「今の音楽は簡易的すぎる。BGMにこだわりたい」→ 試聴ページ（test/bgm_home.html）で7回聴き比べて決めた5曲。
@@ -1460,7 +1464,7 @@ var NEW_BODY_ON=TEST_MODE;
 //   場面：ホーム・マップ＝J／キャラ選択＝K／ショップ＝S／ステージの道中＝W1〜W10（★v349）／ボスが出てきたら＝X／クリア画面＝C（1回だけ）
 //   ⚠ isBossStage(level) は使わない：今は1ワールド＝1ステージ（STAGES_PER_WORLD=1）で全ステージが true になり、道中までボス曲になる（実際に一度そう作って計測で気づいた）
 //   ★v349 MUS（エンジンと曲）の正本は test/bgm_home.html の MUS:BEGIN〜MUS:END。tools/sync_music.py で本体へ写す（本体側の同じ範囲を直接直さない）
-var NEW_BGM_ON=TEST_MODE;
+var NEW_BGM_ON=NEW_ON;
 // ==== MUS:BEGIN ★v349 ここから MUS:END までは test/bgm_home.html と game/my_hero.html で同じコード。曲づくりは試聴ページで行い、tools/sync_music.py で本体へ写す（本体側を直接直さない）====
 // My HERO の音楽エンジンと曲（2026-11。ユーザー「今の音楽は簡易的すぎる。BGMにこだわりたい」から、試聴ページで聴き比べて決めた）
 //  楽器23種類（倍音を持たせた波形＋フィルタ＋音量の山）＋リバーブ。曲は「和音の流れ＋メロディ」だけを書き、伴奏（和音・ハープ・ベース・太鼓）は和音から自動で作る。メロディは全部オリジナル
@@ -1997,7 +2001,7 @@ var totalGold=parseInt(store.get('yk_gold')||'0',10)||0;
 // ★v377 テスト版だけ：番外編（test/ta3d.html）でもらったゴールドを受けとる。番外編は「あずかり」（yk_ta3d_gold）に足すだけで、所持金には ここでしか足さない
 //   ⚠ 本番にするときは、番外編の側の名前（tk_ つき）も いっしょに直す
 var _taGoldGot=0;
-if(TEST_MODE){ _taGoldGot=Math.max(0,Math.min(99999,parseInt(store.get('yk_ta3d_gold')||'0',10)||0)); if(_taGoldGot>0){ totalGold+=_taGoldGot; store.set('yk_gold',''+totalGold); store.set('yk_ta3d_gold','0'); } }
+if(NEW_ON){ _taGoldGot=Math.max(0,Math.min(99999,parseInt(store.get('yk_ta3d_gold')||'0',10)||0)); if(_taGoldGot>0){ totalGold+=_taGoldGot; store.set('yk_gold',''+totalGold); store.set('yk_ta3d_gold','0'); } }
 if(TEST_MODE && totalGold<50000){ totalGold=99999; store.set('yk_gold',''+totalGold); } // ★v241 テストのみ
 var lastEarnedGold=0; // ★v199 ⑨: 直近ステージで獲得したゴールド（クリア/GO画面表示用）
 // スキルレベル（前回プレイ時の最終レベルを引き継ぐ）
@@ -2084,7 +2088,7 @@ function charPlayedCount(){ return playedChars.length; }
 //     種類をふやすときは k を足して recLine に1行足すだけ（古い記録はそのまま読める）
 //   ヒーローID：8人＝キャラID（men_0 など）／マイヒーロー＝作ったときの ID（mh_…）。いまのマイヒーローは yk_custom_id（無ければ顔の絵で探す）
 //   記録をはじめる前のこと（前から持っていた物・前にクリアした面・前からいたヒーローの誕生日）は のせない。日時がわからないので
-var REC_ON=TEST_MODE, REC_MAX=400;
+var REC_ON=NEW_ON, REC_MAX=400;
 var _rec=(function(){ var r=null; try{ r=JSON.parse(store.get('yk_rec')||'null'); }catch(e){} if(!r||typeof r!=='object'||!r.h||typeof r.h!=='object') r={v:1,since:Date.now(),h:{}}; return r; })();
 function recSave(){ if(!REC_ON) return; try{ store.set('yk_rec',JSON.stringify(_rec)); }catch(e){} }
 function recHeroId(){
@@ -2295,7 +2299,7 @@ if(TEST_MODE){
 //   前に完走・金メダルをとっていた人も、次に開いたときに もらえる。もらった物は taExtraHTML で知らせる
 var _taItemsGot=[];
 function taItemGrant(){
-  if(!TEST_MODE) return; var fl={}; try{ fl=JSON.parse(localStorage.getItem('ta3d_flags_500r')||'{}')||{}; }catch(e){}
+  if(!NEW_ON) return; var fl={}; try{ fl=JSON.parse(localStorage.getItem('ta3d_flags_500r')||'{}')||{}; }catch(e){}
   var its=fl.items; if(!its){ its=[]; if(fl.first) its.push('kohaku'); if(fl.m0) its.push('medalshield'); }   // ★v381 番外編の items（金メダル1回目＝えらんだ1つ・2回目＝のこり）。試作21 までの記録は 完走で剣・金メダルで盾を渡していた
   its.forEach(function(id){ if((id==='kohaku'||id==='medalshield') && ownedItems.indexOf(id)<0){ ownedItems.push(id); _taItemsGot.push(id); } });
   if(_taItemsGot.length) store.set('yk_owned',JSON.stringify(ownedItems));
@@ -2713,7 +2717,7 @@ function stageWorld(s){ return Math.min(NUM_WORLDS,Math.floor((s-1)/STAGES_PER_W
 var WORLD_DIFF=[0.08,0.12,0.18,0.25,0.35,0.50,0.65,0.80,0.95,1.20]; // ★v231 序盤(W1-2)を緩和
 // ★v354 テスト版だけ W10 を 1.20→W10_TEST_DIFF（ユーザー「ステージ10がやっぱまだ難しい」）。W9(0.95) からの上がり幅が +0.25 で、ほかのワールドの間（+0.15）より大きかった。
 //   敵の数・速さ・硬さ・穴・弾・爆弾・被ダメ（calcDamage）がまとめて下がる。本番は実機で確かめてから
-var W10_TEST_DIFF=1.05; if(TEST_MODE) WORLD_DIFF[9]=W10_TEST_DIFF;
+var W10_TEST_DIFF=1.05; if(NEW_ON) WORLD_DIFF[9]=W10_TEST_DIFF;
 // ★v356 テスト版だけ W10 の穴の数（ステージの長さ1つぶんあたり。×LEN_K で実際の数）。ユーザー「まだ難しい。足の踏み場がない・穴が多すぎる」
 //   前は 13（×3＝39個・約310pxごと）で、穴と穴のあいだの地面が 150〜190px しかなかった
 // ★v363 テスト版：W8〜W10 の差をはっきり（ユーザー「8〜10はだいたい同じぐらいに感じた。もう少し違いを。空中の敵が低空すぎて浮き台を使えば楽勝。
@@ -2755,13 +2759,13 @@ function lvCfg(lv){
   var terr = (w<=1)?'flat' : (w<=2)?'hills' : 'rough';
   return{
     stage:s, boss:boss, bossFight:bossFight, bossDensity:bossDensity, world:w, diff:d,
-    holes:    bossDensity?Math.max(1,Math.round(holeN*0.5)):((TEST_MODE && LATE_TEST[w])?LATE_TEST[w].holes:holeN), // ★v230 密度側（★v356・v363 テスト版の W8〜W10 は LATE_TEST）
+    holes:    bossDensity?Math.max(1,Math.round(holeN*0.5)):((NEW_ON && LATE_TEST[w])?LATE_TEST[w].holes:holeN), // ★v230 密度側（★v356・v363 テスト版の W8〜W10 は LATE_TEST）
     holeMinW: 55 + Math.min(60, sEff*1.0),   // ★v231 sEff
     holeMaxW: 90 + Math.min(110, sEff*1.8),  // ★v231 sEff
-    enemyN:   bossDensity?Math.round(enemyN*0.6):((TEST_MODE && LATE_TEST[w])?LATE_TEST[w].en:enemyN),  // ★v230 密度側（★v364 テスト版の W8〜W10 は LATE_TEST）
+    enemyN:   bossDensity?Math.round(enemyN*0.6):((NEW_ON && LATE_TEST[w])?LATE_TEST[w].en:enemyN),  // ★v230 密度側（★v364 テスト版の W8〜W10 は LATE_TEST）
     enemySpd: enemySpd,
     enemyHp:  enemyHp,
-    bossHp:   TEST_MODE?(6+Math.round(d*16)):(5 + Math.round(d*8)),   // W1≈6 / W6≈9 / W10≈15（★v365 テスト版は約1.8倍：W1 7・W5 12・W8 19・W10 23）
+    bossHp:   NEW_ON?(6+Math.round(d*16)):(5 + Math.round(d*8)),   // W1≈6 / W6≈9 / W10≈15（★v365 テスト版は約1.8倍：W1 7・W5 12・W8 19・W10 23）
     hasFast:  w>=3,   // ★v232 旧 d>=0.14(実質 W3) → ワールド番号ベースへ
     hasFlying:w>=5,   // ★v232 旧 d>=0.18(W3) → W5へ（W1-3を低学年向けに）
     hasBomber:w>=6,   // ★v232 旧 d>=0.45(W6) と同値。表記を揃えただけ
@@ -2769,7 +2773,7 @@ function lvCfg(lv){
     bomberInterval: bombInt,
     terrain:  terr,
     platN:    Math.round(8 + s*0.24),
-    late:     (TEST_MODE && LATE_TEST[w])||null,   // ★v363
+    late:     (NEW_ON && LATE_TEST[w])||null,   // ★v363
   };
 }
 
@@ -2807,7 +2811,7 @@ function buildWorld(lv){
     rndW=Math.max(cfg.holeMinW,rndW);
     var hx=Math.round(500+sp*(i+1));
     if(hx+rndW>holeLimit) continue;  // ゴール/ボス手前には穴を作らない
-    if(TEST_MODE && cfg.bossFight && hx+rndW>GOAL_X-BOSS_CLEAR) continue;   // ★v365 テスト版：ボスのまわり（小物を置かない所）には穴も作らない。前は W5 から上の全部の面で、ボスの手前に穴があり、剣で近づけなかった
+    if(NEW_ON && cfg.bossFight && hx+rndW>GOAL_X-BOSS_CLEAR) continue;   // ★v365 テスト版：ボスのまわり（小物を置かない所）には穴も作らない。前は W5 から上の全部の面で、ボスの手前に穴があり、剣で近づけなかった
     holes.push({x:hx, w:rndW});
   }
 
@@ -2914,7 +2918,7 @@ function buildWorld(lv){
     });
     // ★v354 テスト版：穴に重なった台は捨てずに、近い方の穴のはしの外へずらす（ユーザー「ステージ10の足場が少なすぎる」）。
     //   前は捨てていたので、穴の多い W10 は 40台のうち 15台しか置けず、台の無い所が最大 3,800px 続いていた。ずらしても穴の上には置かない
-    if(overHole && TEST_MODE){
+    if(overHole && NEW_ON){
       var hh=holes.filter(function(h){ return px2+pw2>h.x+10 && px2<h.x+h.w-10; })[0], cand=[hh.x+hh.w+16, hh.x-pw2-16], moved=false;
       if(Math.abs(cand[1]-px2)<Math.abs(cand[0]-px2)) cand.reverse();
       for(var ci=0;ci<2 && !moved;ci++){ var nx=cand[ci]; if(nx<200||nx+pw2>GOAL_X-120) continue;
@@ -2922,7 +2926,7 @@ function buildWorld(lv){
       overHole=!moved;
     }
     if(overHole) continue;
-    if(TEST_MODE && tiles.some(function(q){ return !q.g && q.h===10 && px2+pw2>q.x-8 && px2<q.x+q.w+8; })) continue;   // ★v354 ずらした台のとなりに来たら、重ねずに捨てる
+    if(NEW_ON && tiles.some(function(q){ return !q.g && q.h===10 && px2+pw2>q.x-8 && px2<q.x+q.w+8; })) continue;   // ★v354 ずらした台のとなりに来たら、重ねずに捨てる
     // ボス面はボス戦エリア(GOAL_X-780以降)にランダム浮台を置かない（専用足場2つのみ）
     if(cfg.bossDensity && px2+pw2>GOAL_X-780) continue; // ★v230 密度側
     // ★地面の高低差で浮台が埋まらないように：この位置の地面より
@@ -2981,7 +2985,7 @@ function buildWorld(lv){
 
   // 敵配置（ステージ全体に均等分散）
   // スタート350px・ゴール200px手前は敵なし
-  var ENE_START=350, ENE_END=(TEST_MODE && cfg.bossFight)?BOSS_CLEAR:200;   // ★v362 テスト版はボスの手前を空ける
+  var ENE_START=350, ENE_END=(NEW_ON && cfg.bossFight)?BOSS_CLEAR:200;   // ★v362 テスト版はボスの手前を空ける
   var eneRange=GOAL_X-ENE_START-ENE_END;
   var totalN=Math.round(cfg.enemyN*LEN_K);  // ★v231 数×LEN_K（1.5倍長に密度追従）
   var sectionW=eneRange/totalN;
@@ -3184,7 +3188,7 @@ function buildWorld(lv){
       dead:false, dy:0,
       type:'boss',
       elem:elemOf(lvW),                     // ★v247 ボスの火球も属性に合わせる
-      shootInterval:TEST_MODE?0:100, shootTimer:30,   // ★v365 テスト版は bossAI が撃つ（ふつうの撃ち方は使わない）
+      shootInterval:NEW_ON?0:100, shootTimer:30,   // ★v365 テスト版は bossAI が撃つ（ふつうの撃ち方は使わない）
       shootBurst:3, shootBurstTimer:0,
       isBoss:true, bp:'hover', bt:90, bseq:0,
     });
@@ -3290,7 +3294,7 @@ function onBossDefeated(e){
   p.bossFreeze=true;
   if(TA_ON && !taCondOK()){ bossClearMsg=0; bossClearPending=false; p.bossFreeze=false;   // ★v367 タイムアタックで条件が足りない：自動クリアせず、そのまま集めに行ける
     pops.push({x:e.x+e.w/2,y:e.y+e.h*0.35,txt:taRestTxt()+' 集めてゴールへ',life:110,ml:110,col:'#7dff8a',sz:15,glow:true}); }
-  if(TEST_MODE && !TA_ON){ bossClearPending=false; p.bossFreeze=false; }   // ★v380 テスト版：ボスを倒したら 自分で歩いてゴールへ（ユーザー「自ら歩めるように。コインを取り忘れたら戻れるように」）。自動ランと3秒の自動クリアをやめる。コイン・敵は通りすぎても消えないので 戻って取れる
+  if(NEW_ON && !TA_ON){ bossClearPending=false; p.bossFreeze=false; }   // ★v380 テスト版：ボスを倒したら 自分で歩いてゴールへ（ユーザー「自ら歩めるように。コインを取り忘れたら戻れるように」）。自動ランと3秒の自動クリアをやめる。コイン・敵は通りすぎても消えないので 戻って取れる
   e.breathTimer=0;              // ★残存ブレスを消す（撃破後の理不尽被弾防止）
   p.ifrm=Math.max(p.ifrm,150);  // ★勝利演出中は無敵
 }
@@ -4077,7 +4081,7 @@ function navHTML(active){
 }
 // ★v381 テスト版：ゲームを えらぶ（ユーザー 2026-11-18「ステージのタブを『ゲーム』に。メインの『MyHEROの冒険』と、サブにミニゲーム『MyHEROの大運動会』。
 //   タップしてスタートのあとは まずゲームの選択 → キャラの選択」）。本番は今までどおり（タブは「ステージ」・スタートでキャラ選択）
-var GAME_SEL_ON=TEST_MODE;
+var GAME_SEL_ON=NEW_ON;
 if(GAME_SEL_ON){ NAV_ITEMS[1].ico='\ud83c\udfae'; NAV_ITEMS[1].txt='\u30b2\u30fc\u30e0'; }   // 🎮 ゲーム
 function navGo(k){
   if(k==='home'){ gs='title'; showTitleScreen(); }
@@ -5799,7 +5803,7 @@ function _drawPlayerNB(cx,cy,dir,st,ifrm,atkT){
   //   左右の靴底の真ん中（絵の x101・x255）から脚の向きに下へ。外のうすい光→オレンジ→黄→白い芯の4層。長さだけ少しふるえる（ゆらゆら揺らさない）
   //   上昇中は長く・下降中は短く。脚より先に描く（ふん出し口は靴にかくれる）
   //   ★v361 実機で「小さすぎて分かりにくい」→ 長さ 12→22・太さ 約1.6倍。ふん出し口に明るい輪（靴底が光る）
-  if(p.flying && TEST_MODE){ var jL=22*(p.vy<-0.5?1.3:(p.vy>1?0.7:1)); jetFlame(R.piv.ll,lL*lk,101,jL,0); jetFlame(R.piv.lr,lR*lk,255,jL,1); }
+  if(p.flying && NEW_ON){ var jL=22*(p.vy<-0.5?1.3:(p.vy>1?0.7:1)); jetFlame(R.piv.ll,lL*lk,101,jL,0); jetFlame(R.piv.lr,lR*lk,255,jL,1); }
   function jetFlame(piv,ang,sx,L,sd){
     var px=ox+piv[0]*bk, py=oy+piv[1]*bk, n=L*(0.94+0.06*Math.sin(fr*1.9+sd*2.1)), J=[[12,1,'rgba(255,120,30,0.3)'],[8.4,0.9,'rgba(255,110,20,0.9)'],[5.8,0.68,'#ffd23a'],[3,0.4,'#f2fbff']];
     ctx.save(); ctx.translate(px,py); ctx.rotate(ang); ctx.translate(ox+sx*bk-px,oy+353*bk-py);
@@ -6403,7 +6407,7 @@ function nextLevel(){
   saveData();
   runNoDamage=true;  // 次ステージ用にノーダメ判定リセット
   // ★v366 テスト版：ステージ10（最後）をクリアしたら全クリアの画面（タイムアタック中はふつうのクリア画面）
-  if(TEST_MODE && level===MAX_STAGE && !TA_ON){
+  if(NEW_ON && level===MAX_STAGE && !TA_ON){
     var _first=(store.get('yk_ta')!=='1');
     lastEarnedGold=statGet('runGold'); totalGold+=lastEarnedGold+(_first?ENDING_GOLD:0); store.set('yk_gold',''+totalGold); statSet('runGold',0);
     store.set('yk_ta','1'); statAdd('allClears',1);
@@ -6833,7 +6837,7 @@ function update(){
   if(hasSk(4) || p.trait==='laser'){
     if(p.laserCD>0) p.laserCD--;
     var lasCan=(p.laserCD<=0 && !p.megaLaserActive && p.laserUses>0 && !p.laserWindup), lasGo=false;
-    if(TEST_MODE){   // ★v358 押した瞬間から数え、離したとき（3秒たったら自動で）その長さの強さで撃つ
+    if(NEW_ON){   // ★v358 押した瞬間から数え、離したとき（3秒たったら自動で）その長さの強さで撃つ
       if(lasEdge && lasCan) p.lasHold=1;
       else if(p.lasHold>0 && gLas() && p.lasHold<LAS_MAX) p.lasHold++;
       if(p.lasHold>0 && (!gLas() || p.lasHold>=LAS_MAX)){ p.lasMul=lasMulOf(p.lasHold); p.lasHold=0; lasGo=true; }
@@ -6989,7 +6993,7 @@ function update(){
       if(gUp()){ p.vy-=1.1; if(p.vy<-3.4)p.vy=-3.4; }
       else if(gDown()){ p.vy+=1.0; if(p.vy>4.5)p.vy=4.5; }
       else { p.vy*=0.72; }  // ホバリング（ふわっと滞空）
-      if(fr%3===0){ if(TEST_MODE){ var jsd=(Math.random()<0.5?-1:1); ptcl.push({x:p.x+pw()/2+jsd*6.6+(Math.random()-0.5)*4,y:p.y+ph()+22,vx:(Math.random()-0.5)*0.8,vy:2.5+Math.random()*1.5,life:12,ml:12,col:Math.random()<0.5?'#ffb13a':'#ff7a1a',r:1.5+Math.random()*1.2}); }   // ★v360 テスト版：ジェットの炎から火の粉（前の水色の粒と同じ数）
+      if(fr%3===0){ if(NEW_ON){ var jsd=(Math.random()<0.5?-1:1); ptcl.push({x:p.x+pw()/2+jsd*6.6+(Math.random()-0.5)*4,y:p.y+ph()+22,vx:(Math.random()-0.5)*0.8,vy:2.5+Math.random()*1.5,life:12,ml:12,col:Math.random()<0.5?'#ffb13a':'#ff7a1a',r:1.5+Math.random()*1.2}); }   // ★v360 テスト版：ジェットの炎から火の粉（前の水色の粒と同じ数）
         else ptcl.push({x:p.x+pw()/2+(Math.random()-0.5)*16,y:p.y+ph()*0.5,vx:(Math.random()-0.5)*1.6,vy:1+Math.random(),life:14,ml:14,col:'#bfe9ff',r:2+Math.random()*1.5}); }
     }
   } else if(p.flyAvail && gUp()){
@@ -7239,7 +7243,7 @@ function update(){
       e.vx=checkHole(e,e.vx);
       e.vy+=GRAV; e.x+=e.vx*(e.onG?slopeSpd(e.x+e.w/2,e.vx>0?1:-1):1); e.onG=false;  // ★v260 坂で加減速
       moveY(e,e.w,e.h);
-    } else if(e.type==='boss' && TEST_MODE){
+    } else if(e.type==='boss' && NEW_ON){
       bossAI(e);   // ★v365 テスト版：決まった順番で動く（予告→攻撃→ひと休み＝チャンス）
     } else if(e.type==='boss'){
       // ボスドラゴン：定位置付近でゆっくり上下＋プレイヤーへ寄る
@@ -7297,7 +7301,7 @@ function update(){
       else if(e.x<e.pl.x){ e.x=e.pl.x; e.moveDir=1; }
       else if(e.x+e.w>e.pl.x+e.pl.w){ e.x=e.pl.x+e.pl.w-e.w; e.moveDir=-1; }
     }
-    if(TEST_MODE && e.type!=='boss' && isBossStage(level) && !TA_ON){ var _bzx=GOAL_X-BOSS_CLEAR; if(e.x+e.w>_bzx){ e.x=_bzx-e.w; if(e.moveDir!==undefined) e.moveDir=-1; if(e.diving) e.diveVx=-Math.abs(e.diveVx||0); } }   // ★v362 ボスのまわりに入らせない（歩く敵は引き返す・急降下も押し戻す）
+    if(NEW_ON && e.type!=='boss' && isBossStage(level) && !TA_ON){ var _bzx=GOAL_X-BOSS_CLEAR; if(e.x+e.w>_bzx){ e.x=_bzx-e.w; if(e.moveDir!==undefined) e.moveDir=-1; if(e.diving) e.diveVx=-Math.abs(e.diveVx||0); } }   // ★v362 ボスのまわりに入らせない（歩く敵は引き返す・急降下も押し戻す）
     // ★飛行敵（コウモリ系）は地面に埋まらないよう、ローカル地面の少し上にclamp。
     //   下めに飛ぶのはOK・埋没のみ防止。穴の上(_surf>GROUND+10)はclampしない。
     if(e.type==='fly'||e.type==='bomber'||e.type==='diver'){
@@ -7324,7 +7328,7 @@ function update(){
             // ★通常：3way火球（扇状に3発）
             //   ★v357 テスト版：ボスの大きさに合わせて火の玉も大きく（ユーザー「ボスは大きくなってるのに攻撃は初期サイズのまま」）。
             //   W1 のボス（高さ88）＝半径6のまま → W5（224）＝11 → W8〜W10（313）＝16。当たり判定（hr）は見た目より小さめ（6＋ふえた分の6割）＝よけやすさを残す
-            var bSpdB=3.4, spread=[-0.34,0,0.34], bfr=TEST_MODE?6*Math.min(2.8,Math.max(1,e.h/88*0.75)):6;
+            var bSpdB=3.4, spread=[-0.34,0,0.34], bfr=NEW_ON?6*Math.min(2.8,Math.max(1,e.h/88*0.75)):6;
             for(var bk=0;bk<3;bk++){
               bullets.push({
                 x:e.x+(dirB>0?e.w:0), y:e.y+e.h*0.42,
@@ -9805,11 +9809,11 @@ function draw(){
       ctx.fillStyle='#c0392b';ctx.beginPath();ctx.arc(0,-e.h*0.5+bob,e.w*0.5,0,Math.PI*2);ctx.fill();
     }
     if(e.type==='boss'){
-      var isRageB=e.rage, breathingB=TEST_MODE?(e.bp==='breath'):((e.breathTimer>0)||((fr%150)<24));   // ★v365 テスト版は火炎放射の間だけ
-      if(TEST_MODE) bossTell(e,bob,flip);   // ★v365 予告とチャンスの印
+      var isRageB=e.rage, breathingB=NEW_ON?(e.bp==='breath'):((e.breathTimer>0)||((fr%150)<24));   // ★v365 テスト版は火炎放射の間だけ
+      if(NEW_ON) bossTell(e,bob,flip);   // ★v365 予告とチャンスの印
       if(breathingB){
         ctx.save();ctx.translate(0,bob);ctx.scale(flip,1);
-        var bfx=-e.w*0.46, bfy=-e.h*0.62, bAmp=TEST_MODE?(e.rage?1.25:1):(e.breathTimer>0?1.4:1);
+        var bfx=-e.w*0.46, bfy=-e.h*0.62, bAmp=NEW_ON?(e.rage?1.25:1):(e.breathTimer>0?1.4:1);
         ctx.shadowColor=isRageB?'#aa00ff':'#ff3300';ctx.shadowBlur=20;ctx.globalAlpha=0.9;
         for(var bk=0;bk<5;bk++){
           ctx.fillStyle=isRageB?(bk%2?'#ff99ff':'#cc44ff'):(bk%2?'#ffdd00':'#ff6a00');
@@ -9821,7 +9825,7 @@ function draw(){
       ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fillRect(-hbw/2-2,hbY,hbw+4,9);
       ctx.fillStyle=isRageB?'#cc44ff':'#ff3322';ctx.fillRect(-hbw/2,hbY+2,hbw*hpR,5);
       ctx.fillStyle='#ffd24a';ctx.font='bold 9px sans-serif';ctx.textAlign='center';ctx.textBaseline='alphabetic';
-      ctx.fillText((isRageB?'覚醒 ':'BOSS ')+(TEST_MODE?Math.ceil(e.hp):e.hp)+'/'+e.maxHp,0,hbY-3);   // ★v365 レーザーで小数になるので切り上げ
+      ctx.fillText((isRageB?'覚醒 ':'BOSS ')+(NEW_ON?Math.ceil(e.hp):e.hp)+'/'+e.maxHp,0,hbY-3);   // ★v365 レーザーで小数になるので切り上げ
     }
 
     // HP表示
@@ -10060,7 +10064,7 @@ function draw(){
     ctx.fillText('BOSS DEFEATED!', W/2, H*0.34);
     ctx.font='bold 14px Arial,sans-serif';
     ctx.fillStyle='#fff';
-    ctx.fillText((TEST_MODE&&!TA_ON)?'ゴールへ すすもう →':'ステージクリア！', W/2, H*0.44);   // ★v380 テスト版は 自分で歩く
+    ctx.fillText((NEW_ON&&!TA_ON)?'ゴールへ すすもう →':'ステージクリア！', W/2, H*0.44);   // ★v380 テスト版は 自分で歩く
     ctx.shadowBlur=0;
     ctx.restore();
   }
@@ -10408,7 +10412,7 @@ var TUT_STEPS=[
   {btn:'jump2', scene:'djump', title:'2段ジャンプ', text:'スキルを取ると空中でもう1回！\n青ボタンを2回押す。'},
   {btn:'sword', scene:'sword', title:'ソード',     text:'赤ボタンで剣をふる。\n目の前の敵を斬る！'},
   {btn:'jump',  scene:'stomp', title:'ふみつけ',   text:'ジャンプして敵の上に落ちると\n踏みつけ攻撃！スキル無しでもOK。'},
-  {btn:'laser', scene:'laser', title:'レーザー',   text:TEST_MODE?'黄ボタンで前方に大レーザー。\n長く押すほど太く強い（3秒で3倍）！':'黄ボタンで前方に大レーザー。\n回数げんてい・ボスに有効！'},
+  {btn:'laser', scene:'laser', title:'レーザー',   text:NEW_ON?'黄ボタンで前方に大レーザー。\n長く押すほど太く強い（3秒で3倍）！':'黄ボタンで前方に大レーザー。\n回数げんてい・ボスに有効！'},
   {btn:'guard', scene:'guard', title:'ぼうぎょ',   text:'緑ボタンでガード。\nダメージを大きくカット！'},
   {btn:'inv',   scene:'inv',   title:'無敵モード',  text:'スキルを全部集めると緑ボタンに✨。\n押すと10秒むてき！1ステージ1回。'},
   {btn:'coin',  scene:'coin',  title:'コイン',     text:'コインを集めると\nスキルが順番に解放される！'},
@@ -10753,7 +10757,7 @@ function homeGo(fn){
 // ランキング・実績ボタンのイベント設定
 function bindRankBtn(){
   setTimeout(function(){
-    if(TEST_MODE){   // ★v370 冒険の記録・攻略チャットの丸ボタン（静的HTMLのホームと showTitleScreen のホームの両方に、ここで入れる＝§2-2）
+    if(NEW_ON){   // ★v370 冒険の記録・攻略チャットの丸ボタン（静的HTMLのホームと showTitleScreen のホームの両方に、ここで入れる＝§2-2）
       var hb=document.querySelector('#overlay.home .home-btns');
       if(hb && !document.getElementById('recBtn')) hb.insertAdjacentHTML('beforeend','<div id="recBtn" class="homeRound hrRec" aria-label="冒険の記録"><span>📜</span><b>記録</b></div><div id="gdBtn" class="homeRound hrChat" aria-label="攻略チャット"><span>💬</span><b>チャット</b></div>');
       [['recBtn',function(){ showRecords(); }],['gdBtn',function(){ showGuide(); }]].forEach(function(a){ var el=document.getElementById(a[0]); if(!el || el._b) return; el._b=1;
@@ -10968,14 +10972,14 @@ function showSportsDay(){
         +'<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px"><div style="color:#dfeeff;font-size:11px;font-weight:bold">じこベスト<br><span style="color:#ffe44d;font-size:17px;font-weight:900">'+(best?bt(best):'--:--.-')+'</span></div>'
         +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ はしる</span></div></div>'
       +(_sportsNews()?'<div style="padding:0 12px 10px;text-align:left">'+_sportsNews()+'</div>':'')+'</div>'
-    +'<div id="sdTama" style="width:100%;border-radius:18px;overflow:hidden;box-sizing:border-box;border:3px solid #ff5a6e;cursor:pointer;'   /* ★v382 玉入れ（試作1・test/tamaire.html） */
+    +(!TEST_MODE?soon('🧺','玉入れ','あかぐみ たい しろぐみで 玉を なげよう'):'<div id="sdTama" style="width:100%;border-radius:18px;overflow:hidden;box-sizing:border-box;border:3px solid #ff5a6e;cursor:pointer;'   /* ★v382 玉入れ（試作1・test/tamaire.html）。★v388 本番は じゅんび中（テスト版だけ あそべる） */
       +'background:linear-gradient(180deg,rgba(255,90,110,0.28),rgba(10,24,52,0.9));box-shadow:0 6px 0 #5a1220,0 10px 20px rgba(0,0,0,0.45)">'
       +'<div style="display:flex;align-items:center;gap:8px;padding:9px 12px;background:linear-gradient(90deg,rgba(255,90,110,0.55),rgba(255,255,255,0))">'
         +'<span style="font-size:22px;line-height:1">🧺</span><span style="font-size:18px;font-weight:900;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,0.6)">玉入れ</span>'
         +'<span style="margin-left:auto;color:#ffd24a;font-size:11px;font-weight:900">しさく</span></div>'
       +'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px 12px">'
         +'<div style="color:#dfeeff;font-size:12px;font-weight:bold;text-align:left;line-height:1.5">あかぐみ たい しろぐみ<br>じこベスト <span style="color:#ffe44d;font-size:17px;font-weight:900">'+tb+'こ</span></div>'
-        +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ なげる</span></div></div>'
+        +'<span class="uiBtn go" style="font-size:15px;padding:6px 16px;min-height:0">▶ なげる</span></div></div>')
     +soon('📣','応援団','リズムに あわせて 応援しよう')
     +soon('🤸','組体操','みんなで ピラミッドを つくろう')
     +'<div id="sdBack" class="menuBtnSub" style="width:160px;margin-top:10px">◀ もどる</div>'
@@ -10983,8 +10987,8 @@ function showSportsDay(){
   _openScreen(h);
   setTimeout(function(){
     bindNav();
-    var a=document.getElementById('sd500'); if(a) _csTap(a,function(){ try{ MUS.stop(); }catch(e){} location.href=(location.pathname.indexOf('/game/')>=0?'../':'')+'test/ta3d.html?from=game'; });
-    var tm=document.getElementById('sdTama'); if(tm) _csTap(tm,function(){ try{ MUS.stop(); }catch(e){} location.href=(location.pathname.indexOf('/game/')>=0?'../':'')+'test/tamaire.html?from=game'; });   // ★v382
+    var a=document.getElementById('sd500'); if(a) _csTap(a,function(){ try{ MUS.stop(); }catch(e){} location.href=(location.pathname.indexOf('/game/')>=0?'../':'')+'test/ta3d.html?from=game'+(TEST_MODE?'&test=1':''); });
+    var tm=document.getElementById('sdTama'); if(tm) _csTap(tm,function(){ try{ MUS.stop(); }catch(e){} location.href=(location.pathname.indexOf('/game/')>=0?'../':'')+'test/tamaire.html?from=game'+(TEST_MODE?'&test=1':''); });   // ★v382
     var k=document.getElementById('sdBack'); if(k) _csTap(k,showGameSelect);
   },30);
 }
@@ -11051,7 +11055,7 @@ function showStageMap(){
   ov.style.display='flex';
   ov.scrollTop=0;
   setTimeout(function(){
-    var _tx=document.getElementById('taExtra'); if(_tx) _csTap(_tx,function(){ try{ MUS.stop(); }catch(e){} location.href=(location.pathname.indexOf('/game/')>=0?'../':'')+'test/ta3d.html?from=game'; });   // ★v376
+    var _tx=document.getElementById('taExtra'); if(_tx) _csTap(_tx,function(){ try{ MUS.stop(); }catch(e){} location.href=(location.pathname.indexOf('/game/')>=0?'../':'')+'test/ta3d.html?from=game'+(TEST_MODE?'&test=1':''); });   // ★v376
     ['mapModeN','mapModeT'].forEach(function(id){ var b=document.getElementById(id); if(b) _csTap(b,function(){ var on=(id==='mapModeT'); if(on===TA_ON) return; TA_ON=on; var sc=ov.scrollTop; showStageMap(); ov.scrollTop=sc; }); });   // ★v366
     var cells=ov.querySelectorAll('.stageCell');
     // ★v271 開始ボタンを廃止したので、セルのタップでそのまま開始する。
@@ -11460,7 +11464,7 @@ function gStage(w,x){
 }
 function gBoss(w,x){
   var c=lvCfg((w-1)*STAGES_PER_WORLD+1), t=['🐉 ワールド'+w+' のボス：体力 '+c.bossHp];
-  if(TEST_MODE){
+  if(NEW_ON){
     t.push('ボスは じゅんばんに 動くよ：');
     t.push('① 口が 光ったら → 火の玉');
     t.push('② 頭に「！」が 出たら → 火炎放射');
@@ -11492,7 +11496,7 @@ function gSkill(x){
   t.push('① 2段ジャンプ → ② ソード → ③ 盾ガード → ④ 巨大レーザー → ⑤ 無敵');
   t.push('ショップで スキルを 買うと、さいしょから 持って スタートできる（いま：'+(x.skLv?'「'+SKILL_SHOP[x.skLv-1].name+'」まで':'なし')+'）');
   t.push('');
-  t.push('⚡ レーザー：黄ボタン。1ステージ 2回（ユリアンは スキルを とると 4回）'+(TEST_MODE?'。長くおすほど 太く強い（3秒で3倍）':''));
+  t.push('⚡ レーザー：黄ボタン。1ステージ 2回（ユリアンは スキルを とると 4回）'+(NEW_ON?'。長くおすほど 太く強い（3秒で3倍）':''));
   t.push('🔥 コンボ：まものを つづけて 5体 たおすと、ごほうびの 強化（ロングソード・巨大化・3段ジャンプ など）が もらえるよ');
   return t.join('\n');
 }
@@ -11514,7 +11518,7 @@ var GUIDE_T=[   // 上から順に しらべる。kw がたくさん当たった
   {id:'chara', kw:['きゃら','とくぎ','特技','とくせい','特性','だれがつよ','だれをえら']},
   {id:'control', kw:['じゃんぷ','ふみつけ','そうさ','操作','ぼたん','うごかし','とびかた','飛び方','飛行','ひこう','そらをと']},
   {id:'star', kw:['★','☆','星','ほし','すたー']},
-  {id:'ta', kw:['たいむあたっく','めだる','2周目','にしゅうめ']},
+  {id:'ta', kw:['たいむあたっく','めだる','2周目','にしゅうめ','うんどうかい','500','ごひゃく']},
   {id:'gold', kw:['お金','おかね','ごーるど','かせ','稼']},
   {id:'stage', kw:['すてーじ','わーるど','面','くりあ','むずかし','かてない','勝てない','すすめない','進めない','あな','穴','いまの','このすてーじ']}   // 「攻略」「こつ」だけでは答えない（ほかのゲームの質問に このゲームの答えをしないため）
 ];
@@ -11543,10 +11547,11 @@ function guideLocal(raw,x){
     case 'perk': return {t:gPerk(x), c:['スキルのこと','お金のかせぎ方']};
     case 'skill': return {t:gSkill(x), c:['固有スキル','ボスのたおし方']};
     case 'chara': return {t:gChara(x), c:['スキルのこと','いまのステージのコツ']};
-    case 'control': return {t:'🎮 そうさ\n・十字キー：左右に 歩く'+(TEST_MODE?'（上ボタンで 飛ぶ・飛べるキャラやスキルのとき）':'')+'\n・青ボタン：ジャンプ（スキルで 2段ジャンプ）\n・赤ボタン：剣\n・緑ボタン：ガード（盾スキル）\n・黄ボタン：レーザー'+(TEST_MODE?'（長くおすほど 強い）':'')+'\n・まものの 上に 落ちると ふみつけ！（トゲトゲと おばけは ダメ）', c:ch};
+    case 'control': return {t:'🎮 そうさ\n・十字キー：左右に 歩く'+(NEW_ON?'（上ボタンで 飛ぶ・飛べるキャラやスキルのとき）':'')+'\n・青ボタン：ジャンプ（スキルで 2段ジャンプ）\n・赤ボタン：剣\n・緑ボタン：ガード（盾スキル）\n・黄ボタン：レーザー'+(NEW_ON?'（長くおすほど 強い）':'')+'\n・まものの 上に 落ちると ふみつけ！（トゲトゲと おばけは ダメ）', c:ch};
     case 'star': { var sNow=getStageStar((ww-1)*STAGES_PER_WORLD+1);
       return {t:'⭐ ★のとり方\n★1：クリア\n★2：まものを '+Math.round(STAR_KILL2*100)+'%以上 たおす か、コインを '+Math.round(STAR_COIN*100)+'%以上 とる\n★3：まものを '+Math.round(STAR_KILL3*100)+'%以上 たおして、コイン '+Math.round(STAR_COIN*100)+'%以上 か ノーダメージ\n（ワールド'+ww+'は いま '+(sNow?new Array(sNow+1).join('★'):'まだ なし')+'）', c:ch}; }
-    case 'ta': { var P=taPar();   // ★v371 運動会ステージ1つ
+    case 'ta': { if(GAME_SEL_ON) return {t:'🏅 MyHEROの大運動会\n・下の「🎮 ゲーム」→「大運動会」から 遊べるよ\n・いまは 500m走（ほかの 種目は じゅんび中）\n・500m走で もらった ゴールドは 冒険でも 使えるよ\n・剣と盾：ハードいじょうで 1分を きると 剣か盾を 1つ えらべる → ベリーハードで 1位に なると もう1つ', c:ch};   // ★v388 タイムアタック（運動会ステージ）は ゲームの選択が あると 行けないので 大運動会を 答える
+    var P=taPar();   // ★v371 運動会ステージ1つ
       return {t:'⏱ タイムアタック（🏃 運動会ステージ）'+(taUnlocked()?'\n・ステージ選択の「⏱ タイムアタック」から 遊べるよ':'… まだ ひらいてないよ（ワールド10を クリアすると 遊べる）')+'\n・まものを '+TA_NEED_K+'体、コインを '+TA_NEED_C+'枚 とってから ゴール\n・メダル：🥇'+taFmt(P[0]*60)+' 🥈'+taFmt(P[1]*60)+' 🥉'+taFmt(P[2]*60)+(_taBest[TA_KEY]?'\n・自己ベスト '+taFmt(_taBest[TA_KEY]):''), c:ch}; }
     case 'gold': return {t:'💰 お金（G）の ふやし方\n・コイン1枚で 2G'+(hasPerk('goldboost')?'（ゴールドブーストで +50%）':'（固有スキル「ゴールドブースト」で +50%）')+'\n・クリアで 10G＋★1つごとに5G＋ステージの番号ぶん\n・ボスを たおすと +20G\n・じっせきの ごほうび\nいま '+x.gold+'G 持ってるよ。', c:['おすすめの剣','固有スキル']};
     case 'stage': return {t:gStage(ww,x)+'\n\n'+gEqLine(x), c:['ワールド'+ww+'のボス','おすすめの盾','おすすめのよろい']};
@@ -11645,7 +11650,7 @@ function _coinCv(px,glow){
 //   以前は1枚ずつ毎フレーム光をぼかして（shadowBlur）楕円3つと「$」の文字を描いていた
 function _drawCoin(g,spin){
   var R=10.5, w=Math.max(0.12,spin), cs=_coinCv(56,true), cr=R*cs.width/56;
-  if(TEST_MODE){   // ★v359 テスト版：厚いコイン（ユーザー「デザインは今のままで良いけど厚みがほしい」）。ふちの厚み 半径の16%→42%
+  if(NEW_ON){   // ★v359 厚いコイン（ユーザー「デザインは今のままで良いけど厚みがほしい」）。ふちの厚み 半径の16%→42%
     //   奥（濃い金）と手前（明るい金）の2段。どちらも「うらの面の楕円＋表とのあいだの四角」＝円柱の横から見た形（1パスに2つ・moveTo を先に）
     var dx=R*0.42*Math.sqrt(1-w*w);
     if(dx>0.3){ var k, ds=[dx,dx*0.5], cl=['#94600a','#d99a1c'];

@@ -425,7 +425,8 @@ body.rsOn #hud{visibility:hidden}
 //   コースは「道のり s」と「横 x」で持つ。まん中の線（CX・CZ・向き TH）を1mごとに先に計算して、カーブは 画面に写すときだけ曲げる
 //   カメラは主人公のうしろ BACK・高さ CAMH。向きはコースの向き＝いつも背中が見える
 //   ★試作36 CAMH 2.3→2.8（ユーザー「下の スペースが もったいない」→ B案）：ランナーの 足もとが 約35px 下へ・ランナーより 前の 道が 159→194px（390×699）。大きさ・速さ・当たりは かわらない
-var SPRD=/*SPRD*/{}, FROM_GAME=/[?&]from=game/.test(location.search);
+var SPRD=/*SPRD*/{}, FROM_GAME=/[?&]from=game/.test(location.search), TEST_Q=/[?&]test=1/.test(location.search);   // ★v388 TEST_Q＝テスト版の My HERO か テスト用の リンクから 来た（本番から 来たら false）
+if(!TEST_Q){ var tagE=document.getElementById('tag'); if(tagE) tagE.style.display='none'; }   // ★v388 本番では「試作◯」の 札を 出さない
 var W=390, H=390, HOR=112, F0=320, F=F0, CAMH=2.8, BACK=4.6, NEAR=0.35, GOAL=500,   // ★試作11 1000m → 500m（ユーザー「思った以上に長かった」）
     FAR=112, HW=5, KERB=0.55, OFF=40;
 // ★試作13 走る速さを 現実の速さに（ユーザー「500mは変えない。タイマーは現実の時間と同じ。そこから速度を割り出す。全て現実的に」）
@@ -628,7 +629,7 @@ function mkE(tp,x,s){ return {tp:tp,x:x,s:s,hp:tp==='giant'?2:1,dead:0,hurt:0,ph
 
 // ---- 1コマ ----
 // ★試作14 タイムの もくひょう（試作34 までは タイムの メダル）・ゴースト・区間タイム・スタートダッシュ・ごほうび
-var GOALS=[[76,30],[66,60],[61,100],[56,150]],   /* ★試作35 タイムの もくひょう［秒, はじめて きった ときの G］。じゅんに イージー〜ベリーハードで 1位に なれる タイム（LV の 試算）。試作21〜34 の タイムの メダル（60金・70銀・75銅）は 表彰台の メダルと まちがえるので やめた（ユーザー「タイムの メダルって どういう意味？」） */ GH_KEY='ta3d_ghost_500r', GOLD_KEY='tk_yk_ta3d_gold', FLAG_KEY='ta3d_flags_500r';
+var GOALS=[[76,30],[66,60],[61,100],[56,150]],   /* ★試作35 タイムの もくひょう［秒, はじめて きった ときの G］。じゅんに イージー〜ベリーハードで 1位に なれる タイム（LV の 試算）。試作21〜34 の タイムの メダル（60金・70銀・75銅）は 表彰台の メダルと まちがえるので やめた（ユーザー「タイムの メダルって どういう意味？」） */ GH_KEY='ta3d_ghost_500r', GOLD_KEY=(TEST_Q?'tk_':'')+'yk_ta3d_gold', FLAG_KEY='ta3d_flags_500r';
 var ghost=null, rec=[], recF=0, splits=[], nextSp=100, sdG=0, sdOver=0, boostT=0, balls=[], breads=[], gap=null, toks=[], meterPop=0;
 function ghLoad(){ try{ var o=JSON.parse(localStorage.getItem(GH_KEY)||'null'); return (o&&o.d&&o.d.length)?o:null; }catch(e){ return null; } }
 function ghAt(tm){ if(!ghost) return null; var f=tm*10, i=Math.floor(f), n=ghost.d.length/2; if(i>=n-1) return null; var k=f-i; return {s:ghost.d[i*2]+(ghost.d[i*2+2]-ghost.d[i*2])*k, x:ghost.d[i*2+1]+(ghost.d[i*2+3]-ghost.d[i*2+1])*k}; }
@@ -1256,7 +1257,7 @@ function title(){ document.body.classList.remove('rsOn'); st='title'; practice=f
   LV.forEach(function(v,i){ onTap(document.getElementById('lvB'+i),function(){ audioOn(); sfx('coin'); lv=i; try{ localStorage.setItem(LV_KEY,String(i)); }catch(e){}   // ★試作29 えらびなおしても 画面は 作りなおさない（§2-14）
     for(var j=0;j<LV.length;j++) document.getElementById('lvB'+j).classList.toggle('on',j===i); }); });
   CHARS.forEach(function(c,i){ onTap(document.getElementById('chI'+i),function(){ audioOn(); if(i>0 && !CHVER[c[0]]){ var e=document.getElementById('chNm'); if(e) e.textContent=c[1]+' は 絵を じゅんび中'; return; } sfx('coin'); if(i===0) charUse('men_0'); else charLoad(c[0]); }); }); chUI();
-  if(FROM_GAME) onTap(document.getElementById('bk'),function(){ mus(null); location.href='../index.html?test=1&from=ta'; }); }   /* ★試作21 from=ta＝ゲームはオープニングを出さずにホームへ */
+  if(FROM_GAME) onTap(document.getElementById('bk'),function(){ mus(null); location.href='../index.html?'+(TEST_Q?'test=1&':'')+'from=ta'; }); }   /* ★v388 来た ほうへ もどる（前は 本番から 来ても テスト版へ もどっていた）。★試作21 from=ta＝ゲームはオープニングを出さずにホームへ */
 function howto(){ menuMode(1);
   // ★試作16 そうさは コントローラーの図で説明（並び・色・絵は本物と同じ。ボタンの絵は本物から写すので 二重に書かない）
   function ic(id){ return document.querySelector('#'+id+' svg').outerHTML; }
