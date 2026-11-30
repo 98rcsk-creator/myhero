@@ -3038,7 +3038,7 @@ function buildWorld(lv){
     if(overHole) continue;
     if(NEW_ON && tiles.some(function(q){ return !q.g && q.h===10 && px2+pw2>q.x-8 && px2<q.x+q.w+8; })) continue;   // ★v354 ずらした台のとなりに来たら、重ねずに捨てる
     // ボス面はボス戦エリア(GOAL_X-780以降)にランダム浮台を置かない（専用足場2つのみ）
-    if(cfg.bossDensity && px2+pw2>GOAL_X-780) continue; // ★v230 密度側
+    if((cfg.bossDensity || cfg.bossFight) && px2+pw2>GOAL_X-780) continue; // ★v230 密度側。★v400 v231 で bossDensity を止めたとき、この決まりも一緒に止まっていた（ユーザー「ボス勝利後の重なってる浮台、そもそもいる？」：ボス用の2枚と10ワールド中8つで重なっていた）。ボス戦のある面はいつも置かない
     // ★地面の高低差で浮台が埋まらないように：この位置の地面より
     //   最低90px上になるよう補正（低すぎる台をなくして飛行敵とのすり抜けを防ぐ）。
     var _localG=getGroundY(px2+pw2/2);
