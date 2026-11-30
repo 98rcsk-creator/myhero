@@ -2,6 +2,10 @@
 #   使い方: python3 docs/assets_src/ta3d_chars/prep_char.py <キャラID> [<キャラID> ...]   → test/ta3d_chars/<キャラID>.js
 #           python3 docs/assets_src/ta3d_chars/prep_char.py --check <出力フォルダ> <キャラID> ...   → 切り分けた絵の一覧（ルーベルトと並べた画像）
 #           python3 docs/assets_src/ta3d_chars/prep_char.py --lite <キャラID> ...   → できた <ID>.js から ライバル用の <ID>_r.js だけ作る（★試作26）
+#           python3 docs/assets_src/ta3d_chars/prep_char.py --fwin-art <出力.json>   → ルーベルトの絵（test/ta3d.html の ART）に表彰台の絵 f_win を足した json（build.py に渡す）（★試作40）
+#   ★試作40 表彰台の前向きガッツポーズ（f_win）：fwin_men_src.png（左から men_0〜men_3）・fwin_women_src.png（women_0〜women_3）。どちらも緑の背景に4人が横1列。
+#     ルーベルトは今の前向きの走る絵（f_run0）と頭の幅が同じに、ほかの7人はルーベルトの f_win と体の高さが同じになるように縮める（ほかのポーズと同じそろえ方）。
+#     首の高さ（足から154〜158）は走る絵（157〜160）とほぼ同じなので、メダルの位置（ゲームの MED_NY=155）はそのまま使える
 #   元の絵（このフォルダの <キャラID>/）：
 #     back2_src.png … 直立・剣を抜く（使わない）・パンチ・よーい（1段4体）
 #     all4_src.png  … 白い線で 田の字に4つ：左上＝走る・走る・ジャンプ・うでをふる（使わない）／右上＝スライディング2体（右を使う）／
@@ -137,6 +141,8 @@ def build(cid,RP,RF):
     for j in range(2):
         for i in range(4): figs[DIRS[j][i]]=rr[j][i]
     dn=DIRS[0]+DIRS[1]; groups.append((dn,dn))
+    if 'f_win' in RP:   # ★試作40 表彰台の絵（ルーベルトの f_win と体の高さをそろえる）
+        figs['f_win']=fwin_raw(cid); groups.append((['f_win'],['f_win']))
     fq=Q['BR'] if not os.path.exists(os.path.join(C,'all4_faces_src.png')) else quads(Image.open(os.path.join(C,'all4_faces_src.png')))['BR']
     fr=figures(keyimg(fq,G),[3,3],G); faces=fr[0]+fr[1]
     poses={}
@@ -161,6 +167,29 @@ def build(cid,RP,RF):
     return poses,fims
 def greenleft(im):   # 不透明なのに 背景の緑に近い 点の数（切りのこし）
     a=np.asarray(im).astype(int); op=a[...,3]>200; g=(a[...,1]>200)&(a[...,0]<90)&(a[...,2]<90); return int((op&g).sum())
+FWIN={'men_0':('fwin_men_src.png',0),'men_1':('fwin_men_src.png',1),'men_2':('fwin_men_src.png',2),'men_3':('fwin_men_src.png',3),
+      'women_0':('fwin_women_src.png',0),'women_1':('fwin_women_src.png',1),'women_2':('fwin_women_src.png',2),'women_3':('fwin_women_src.png',3)}
+def fwin_raw(cid):   # 表彰台の絵：4人が横1列の元絵から、そのキャラの列を切って抜く（列の境目は、隣とのすき間のまん中）
+    sheet,idx=FWIN[cid]; im=Image.open(os.path.join(D,sheet)); a=np.asarray(im.convert('RGB')).astype(int)
+    g=(a[...,1]>200)&(a[...,0]<80)&(a[...,2]<80); bs=merge_small(bands((~g).sum(0)>3,3)); assert len(bs)==4,('列の数',len(bs))
+    L=(bs[idx-1][1]+bs[idx][0])//2 if idx else 0; R=(bs[idx][1]+bs[idx+1][0])//2 if idx<3 else a.shape[1]
+    G=cid in GREEN_CHARS; A=figures(keyimg(im.crop((L,0,R,a.shape[0])),G),[1],G)[0][0]
+    if G:   # 緑のキャラ（ジルヴェスター）：上げた腕と顔のすき間（幅 約20px）に背景の緑が残る。
+        #   この絵の髪・服の緑は背景の緑から102以上離れている（残った緑は100未満）ので、75〜105で抜く。肌のふちに混ざった緑は肌の色に戻す。
+        #   穴うめ（tidy の green）をすると、抜いたすき間がまた埋まるので、ここはかけらを消すだけ
+        f=A.astype(np.float32); bg=np.array([2,250,3.],np.float32); d=np.sqrt(((f[...,:3]-bg)**2).sum(2))
+        al=f[...,3]/255*np.clip((d-75)/30,0,1); tr=al<0.5
+        rim=(np.asarray(Image.fromarray((tr*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)))>0)&~tr
+        fix=rim&(f[...,0]>110)&(f[...,1]>f[...,0]+15); f[...,1]=np.where(fix,np.minimum(f[...,1],f[...,0]*0.85),f[...,1]); f[...,3]=al*255
+        A=tidy(f.astype(np.uint8),False)
+    return A
+def headw(c): m=c[:int(c.shape[0]*0.28),:,3]>128; return max(int(r.sum()) for r in m)   # prep.py と同じ（頭の幅）
+def fwin_art(out):   # ルーベルト：ゲームの ART（手直し済み。prep.py で作り直すと6つのポーズが変わる）に f_win だけ足す
+    t=open(os.path.join(ROOT,'test','ta3d.html'),encoding='utf-8').read(); i=t.index('var ART=')+len('var ART='); art,_=json.JSONDecoder().raw_decode(t[i:])
+    fr=np.asarray(Image.open(io.BytesIO(base64.b64decode(art['poses']['f_run0']['d']))).convert('RGBA')); f=fwin_raw('men_0'); K=headw(fr)/float(headw(f))
+    im=Image.fromarray(f,'RGBA').resize((round(f.shape[1]*K),round(f.shape[0]*K)),Image.LANCZOS)
+    art['poses']['f_win']={'d':b64(im,88),'w':im.width,'h':im.height,'ax':round(headx(f)*K,1)}
+    json.dump(art,open(out,'w')); return out,im.size
 LITE=['b_stand','b_ready','b_run0','b_run1','b_jump','b_slide','f_run0']   # ★試作26 ライバル用（うしろ姿だけ）。★試作27 表彰台の 正面の絵（f_run0）も
 def write_lite(cid):   # できた <ID>.js から ライバル用の 小さい <ID>_r.js を作る（絵は 同じ ものを そのまま）
     fn=os.path.join(ROOT,'test','ta3d_chars',cid+'.js'); t=open(fn,encoding='utf-8').read(); i=t.index(',',t.index('TA3D_CHAR('))+1
@@ -187,6 +216,8 @@ def check(out,cid,poses,fims,RP,RF):   # ルーベルト（上の段）と こ�
     p=os.path.join(out,cid+'_check.png'); sheet.convert('RGB').save(p); return p
 if __name__=='__main__':
     args=sys.argv[1:]; out=None
+    if args and args[0]=='--fwin-art':
+        print(*fwin_art(args[1])); sys.exit(0)
     if args and args[0]=='--lite':
         for cid in args[1:]: print(*write_lite(cid))
         sys.exit(0)
