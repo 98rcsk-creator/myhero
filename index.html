@@ -1344,7 +1344,9 @@ var GRAV=0.52, GROUND=H-55, GOAL_X=4200, BW=13, BH=34;
 //   ★2 = てきを STAR_KILL2 以上たおす、または コインを STAR_COIN 以上とる
 //   ★3 = てきを STAR_KILL3 以上たおし、かつ（コイン STAR_COIN 以上 または ノーダメージ）
 //   この値は「旧の合算式より厳しくなるケースが0件」になるよう選んである。
-var STAR_KILL2=0.50, STAR_KILL3=0.70, STAR_COIN=0.70;
+// ★v402 ★3 に「体力が STAR_HP3 以上残っている」を足した（ユーザー「残り体力2%やのに星3の評価は妥当か？」→「3割」）。
+//   v258 で条件を独立させたとき体力の条件が抜けていた（前の合算式なら、体力2%のこの場面は★2）
+var STAR_KILL2=0.50, STAR_KILL3=0.70, STAR_COIN=0.70, STAR_HP3=0.30;
 
 // ★v260 坂での歩行速度。上りは遅く、下りは速く。
 //   ⚠ 掛けるのは「横移動」だけ。攻撃間隔(p.atkCD)・ジャンプ(p.vy)・弾速には一切掛けない。
@@ -6543,9 +6545,9 @@ function nextLevel(){
   var coinRate=stageCoinTotal>0?(stageCoinGot/stageCoinTotal):1;
   var hpRate=p.maxHP>0?(p.hp/p.maxHP):0;
   var starKill2=(killRate>=STAR_KILL2), starCoin2=(coinRate>=STAR_COIN);
-  var starKill3=(killRate>=STAR_KILL3), starNoDmg=(hpRate>=1);
+  var starKill3=(killRate>=STAR_KILL3), starNoDmg=(hpRate>=1), starHp3=(hpRate>=STAR_HP3-1e-9);
   var earnedStar=1; // クリアで最低★1
-  if(starKill3 && (starCoin2 || starNoDmg)) earnedStar=3;
+  if(starKill3 && starHp3 && (starCoin2 || starNoDmg)) earnedStar=3;   // ★v402 体力3割以上
   else if(starKill2 || starCoin2) earnedStar=2;
   // 表示用に残す指標（クリア画面のバー表示が参照する）
   var stageScore=Math.min(1, killRate*0.5 + coinRate*0.25 + hpRate*0.25);
@@ -11355,7 +11357,8 @@ function showStageClear(star, scoreRate){
     var _restC=Math.max(0,stageCoinTotal-stageCoinGot);
     var _needE=Math.max(0,Math.ceil(((_tgt===2)?STAR_KILL2:STAR_KILL3)*stageEnemyTotal)-stageEnemyKilled);
     var _needC=Math.max(0,Math.ceil(STAR_COIN*stageCoinTotal)-stageCoinGot);
-    if(_hasE && _needE>0 && _needE<=_restE) _tip='敵をあと'+_needE+'体倒すと ★'+_tgt+'！';
+    if(_tgt===3 && (p.maxHP>0?p.hp/p.maxHP:0)<STAR_HP3-1e-9) _tip='体力を'+Math.round(STAR_HP3*10)+'割以上残してクリアすると★3！';   // ★v402 体力が足りないときは、これだけを言う（敵やコインを足しても★3にならないため）
+    else if(_hasE && _needE>0 && _needE<=_restE) _tip='敵をあと'+_needE+'体倒すと ★'+_tgt+'！';
     else if(_hasC && _needC>0 && _needC<=_restC) _tip='コインをあと'+_needC+'枚取ると ★'+_tgt+'！';
     else if(_tgt===3) _tip='ダメージを受けずにクリアすると★3！';
   }
@@ -11728,7 +11731,7 @@ function guideLocal(raw,x){
     case 'chara': return {t:gChara(x), c:['スキルのこと','今のステージのコツ']};
     case 'control': return {t:'🎮 操作\n・十字キー：左右に歩く'+(NEW_ON?'（上ボタンで飛ぶ・飛べるキャラやスキルのとき）':'')+'\n・青ボタン：ジャンプ（スキルで 2段ジャンプ）\n・赤ボタン：剣\n・緑ボタン：ガード（盾スキル）\n・黄ボタン：レーザー'+(NEW_ON?'（長く押すほど強い）':'')+'\n・魔物の上に落ちると踏みつけ！（トゲトゲとおばけはダメ）', c:ch};
     case 'star': { var sNow=getStageStar((ww-1)*STAGES_PER_WORLD+1);
-      return {t:'⭐ ★の取り方\n★1：クリア\n★2：魔物を'+Math.round(STAR_KILL2*100)+'%以上倒すか、コインを'+Math.round(STAR_COIN*100)+'%以上取る\n★3：魔物を'+Math.round(STAR_KILL3*100)+'%以上倒して、コイン'+Math.round(STAR_COIN*100)+'%以上かノーダメージ\n（ワールド'+ww+'は今'+(sNow?new Array(sNow+1).join('★'):'まだなし')+'）', c:ch}; }
+      return {t:'⭐ ★の取り方\n★1：クリア\n★2：魔物を'+Math.round(STAR_KILL2*100)+'%以上倒すか、コインを'+Math.round(STAR_COIN*100)+'%以上取る\n★3：魔物を'+Math.round(STAR_KILL3*100)+'%以上倒して、体力を'+Math.round(STAR_HP3*100)+'%以上残して、コイン'+Math.round(STAR_COIN*100)+'%以上かノーダメージ\n（ワールド'+ww+'は今'+(sNow?new Array(sNow+1).join('★'):'まだなし')+'）', c:ch}; }
     case 'ta': { if(GAME_SEL_ON) return {t:'🏅 MyHEROの大運動会\n・下の「🎮 ゲーム」→「大運動会」から遊べるよ\n・今は500m走（ほかの種目は準備中）\n・500m走でもらったゴールドは冒険でも使えるよ\n・剣と盾：ハード以上で1分を切ると剣か盾を1つ選べる → ベリーハードで1位になるともう1つ', c:ch};   // ★v388 タイムアタック（運動会ステージ）は ゲームの選択が あると 行けないので 大運動会を 答える
     var P=taPar();   // ★v371 運動会ステージ1つ
       return {t:'⏱ タイムアタック（🏃 運動会ステージ）'+(taUnlocked()?'\n・ステージ選択の「⏱ タイムアタック」から遊べるよ':'… まだ開いてないよ（ワールド10をクリアすると遊べる）')+'\n・魔物を'+TA_NEED_K+'体、コインを '+TA_NEED_C+'枚取ってからゴール\n・メダル：🥇'+taFmt(P[0]*60)+' 🥈'+taFmt(P[1]*60)+' 🥉'+taFmt(P[2]*60)+(_taBest[TA_KEY]?'\n・自己ベスト '+taFmt(_taBest[TA_KEY]):''), c:ch}; }
