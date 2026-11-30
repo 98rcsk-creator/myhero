@@ -1964,7 +1964,7 @@ if(NEW_BGM_ON && typeof document!=='undefined'){
   // ★v349 iPhone は戻ったとき音が止まったまま（'interrupted'）のことがあるので、もう一度「次のタップで鳴らす」状態にする
   document.addEventListener('visibilitychange',function(){
     if(document.hidden){ _musHold(); if(_musWant==='C') _musWant=null; return; }
-    if(SND.ctx && SND.ctx.state!=='running'){ try{ SND.ctx.resume(); }catch(e){} _musArm(true); }
+    if(SND.ctx && SND.ctx.state!=='running'){ try{ var _rp=SND.ctx.resume(); if(_rp && _rp['catch']) _rp['catch'](function(){}); }catch(e){} _musArm(true); }   // ★v396 iPhone がことわったとき（別のアプリから戻った直後など）に赤い帯を出さない。次のタップで鳴らし直す（_musArm）
     musScene(_musWant); });
 }
 var store=(function(){
