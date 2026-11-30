@@ -1339,6 +1339,10 @@ cv.style.width=W+'px'; cv.style.height=H+'px';
 ctx.setTransform(CV_K,0,0,CV_K,0,0);
 var ov=document.getElementById('overlay');
 var GRAV=0.52, GROUND=H-55, GOAL_X=4200, BW=13, BH=34;
+// ★v404 主人公を1.5倍に（ユーザー「敵の大きさええ感じやからこそ主人公やっぱりちょっと小さい」→ 案を比べて「1.5倍」）。
+//   見た目（58px→87px）・当たり判定（13×34→19.5×51）・剣の届く距離（aw）を同じ倍率で。ジャンプの高さは変えない（敵も浮台も今までどおり越えられる）。
+//   いちばん低い浮台（地面から90px）の下も、頭（87px）が当たらずに通れる。HEAD_UP＝頭の上に出す文字を、大きくなった頭のぶん上げる（24×0.5）
+var HERO_K=1.5, HEAD_UP=Math.round(24*(HERO_K-1));
 
 // ★v258 星の条件（SPEC §9-5 案C）。ここだけ触れば難易度が動く。
 //   ★2 = てきを STAR_KILL2 以上たおす、または コインを STAR_COIN 以上とる
@@ -2478,7 +2482,7 @@ function resetP(keepLives){
   var sv_skillLv = keepLives ? p.skillLv : savedSkillLv;  // ★前回プレイ時のスキルを引き継ぐ
   var sv_coins   = keepLives ? p.totalCoins : 0;
   var sv_hp      = keepLives ? p.hp : 100;
-  p.x=60; p.y=GROUND-BH; p.vx=0; p.vy=0;
+  p.x=60; p.y=GROUND-ph(); p.vx=0; p.vy=0;   // ★v404 BH→ph()
   p.onG=false; p.dir=1; p.bossFreeze=false;
   p.lives=sv_lives; p.skillLv=sv_skillLv; p.totalCoins=sv_coins;
   // キャラ固有特性
@@ -2504,7 +2508,7 @@ function resetP(keepLives){
   p.fallGrace=0;                     // 穴落ち復活直後の連続落下ダメージ防止
   p.fallFreeze=0;                    // ★穴落ち後：手前地面で2秒間その場フリーズ（点滅・操作不可）
   if(p.trait==='heal') p.hp=Math.min(p.maxHP,p.hp+15); // 女神の祝福：ステージ開始時にHP小回復
-  p.lastSafeX=60; p.lastSafeY=GROUND-BH;  // 穴落下時の復活地点
+  p.lastSafeX=60; p.lastSafeY=GROUND-ph();  // 穴落下時の復活地点
   p.atkT=0; p.atkCD=0; p.ifrm=0; p.graceInv=0; p.swingId=0;
   p.coyote=0; p.jumpBuf=0; p.squash=0; p.vyPrev=0; p.runFrame=0;
   p.plunge=false;
@@ -2543,8 +2547,8 @@ function resetP(keepLives){
   p.giantT=p.boostOwn.giant?720:0;    // 巨大化 12秒（v199: 8秒→12秒）
   pJprev=false; pAprev=false;
 }
-function pw(){return BW*1;}
-function ph(){return BH*1;}
+function pw(){return BW*HERO_K;}   // ★v404
+function ph(){return BH*HERO_K;}
 
 // ゲームオーバー表示
 function showGameOver(){
@@ -2808,13 +2812,13 @@ function takeDamage(dmg, opt){
     var chip=Math.max(3,Math.round(dmg*0.3));  // 削りダメージ
     p.hp-=chip;
     if(p.hp<0)p.hp=0;
-    pops.push({x:p.x+pw()/2,y:p.y-6,txt:'スキル-1 / -'+chip+_suffix,life:44,ml:44,col:'#aab0ff'});
+    pops.push({x:p.x+pw()/2,y:p.y-6-HEAD_UP,txt:'スキル-1 / -'+chip+_suffix,life:44,ml:44,col:'#aab0ff'});
     burst(p.x+pw()/2,p.y+ph()/2,'#aaaaff',8);
   } else {
     // スキルが無い時は体力ゲージに満額ダメージ
     p.hp-=dmg;
     if(p.hp<0)p.hp=0;
-    pops.push({x:p.x+pw()/2,y:p.y-6,txt:'-'+dmg+_suffix,life:40,ml:40,col:'#ff5544'});
+    pops.push({x:p.x+pw()/2,y:p.y-6-HEAD_UP,txt:'-'+dmg+_suffix,life:40,ml:40,col:'#ff5544'});
     burst(p.x+pw()/2,p.y+ph()/2,'#ff3333',10);
   }
   if(!opt.noIfrm) p.ifrm=90;
@@ -4392,7 +4396,7 @@ var _ccPendingSilhouette=false; // ★v304 その顔で白背景を除去でき�
 var _ccPendingName=null, _ccPendingCol=null; // ★v310 新規作成中に色えらびから顔の確認へ戻ったとき、入力済みの名前と色を覚えておく
 // ★v304 プレビューをゲーム中と同じ大きさで出すための倍率。
 // drawStick は HR=11 / drawCharPreview は HR=10。頭の描画高はどちらも HR*3.4 なので 11/10。
-var _CC_GAME_SCALE=1.1;
+var _CC_GAME_SCALE=1.1*HERO_K;   // ★v404 主人公1.5倍
 var _ccDragging=false, _ccStartPX=0, _ccStartPY=0, _ccStartImgX=0, _ccStartImgY=0;
 var _ccW=260, _ccH=260, _ccCx=130, _ccCy=130, _ccR=110;
 var _ccMaskCanvas=null;
@@ -6513,10 +6517,10 @@ function findSafeRespawn(){
   for(var tx=sx; tx>=40; tx-=10){
     var cx=tx+pw()/2;
     if(getGroundY(cx)<GROUND+10 && getGroundY(cx+34)<GROUND+10 && getGroundY(cx-34)<GROUND+10){
-      return {x:tx, y:getGroundY(cx)-BH};
+      return {x:tx, y:getGroundY(cx)-ph()};
     }
   }
-  return {x:60, y:GROUND-BH};
+  return {x:60, y:GROUND-ph()};
 }
 function restartStage(){
   // 穴落下 → ステージ最初から（lives/skillは維持）
@@ -6932,7 +6936,7 @@ function update(){
     if(p.cbInvExt>0){
       p.cbInvExt=0;
       p.invTimer=1200;         // 20秒(1200f)無敵！
-      pops.push({x:p.x+pw()/2,y:p.y-16,txt:'✨無敵20秒!',life:56,ml:56,col:'#ff9df5',sz:14,glow:true});
+      pops.push({x:p.x+pw()/2,y:p.y-16-HEAD_UP,txt:'✨無敵20秒!',life:56,ml:56,col:'#ff9df5',sz:14,glow:true});
     } else {
       p.invTimer=600;          // 10秒(600f)無敵
     }
@@ -7078,7 +7082,7 @@ function update(){
 
   // 移動（なめらかな加速・減速 / 地上と空中で特性を分離）
   // 盾ガード：ボタンを押した瞬間から一定時間ガードを保持（タップでも確実に発動）
-  if(gG() && !hasSk(3) && !shHintDone){ shHintDone=true; pops.push({x:cam+W/2,y:p.y-26,txt:'🔒 盾はコインあと'+shieldCoinsLeft()+'枚で使えるよ',life:100,ml:100,col:'#ffe44d',sz:13}); }   // ★v391
+  if(gG() && !hasSk(3) && !shHintDone){ shHintDone=true; pops.push({x:cam+W/2,y:p.y-26-HEAD_UP,txt:'🔒 盾はコインあと'+shieldCoinsLeft()+'枚で使えるよ',life:100,ml:100,col:'#ffe44d',sz:13}); }   // ★v391
   if(gG() && hasSk(3)){ p.guardHold=Math.round(14*(eqShield().guardMul||1)); }  // 押すたびにガード延長(スター盾で+50%)
   else if(p.guardHold>0){ p.guardHold--; }
   var guarding=(hasSk(3))&&(gG()||p.guardHold>0);
@@ -7129,7 +7133,7 @@ function update(){
       p.vy=-11*jumpBoost; p.jumpBuf=0;
       p.squash=1;
       SFX.djump();
-      pops.push({x:p.x+pw()/2,y:p.y-10,txt:'🦅3段ジャンプ!',life:46,ml:46,col:'#ff9df5',sz:13,glow:true});
+      pops.push({x:p.x+pw()/2,y:p.y-10-HEAD_UP,txt:'🦅3段ジャンプ!',life:46,ml:46,col:'#ff9df5',sz:13,glow:true});
       // 金色の円形エフェクト（特典感）
       for(var tj=0;tj<10;tj++){
         var ta=(Math.PI*2/10)*tj;
@@ -7161,7 +7165,7 @@ function update(){
       p.flyTimer=flyDur; p.flyUses--;         // 特性/固有スキル分を優先消費
     } else {
       p.flyTimer=360; p.cbFly=0;              // ★コンボ強化の飛行(6秒・1ステージ1回)
-      pops.push({x:p.x+pw()/2,y:p.y-14,txt:'🪽飛行モード!',life:46,ml:46,col:'#ff9df5',sz:13,glow:true});
+      pops.push({x:p.x+pw()/2,y:p.y-14-HEAD_UP,txt:'🪽飛行モード!',life:46,ml:46,col:'#ff9df5',sz:13,glow:true});
     }
     p.flying=true; p.djUsed=false;
     if(p.vy>-2) p.vy=-2;
@@ -7299,14 +7303,15 @@ function update(){
 
   // 攻撃ボックス（剣の長さに合わせて調整）
   var aw=hasSk(2)?52:38; // 大剣42px+余裕 / 通常28px+余裕
-  if(NEW_BODY_ON) aw=Math.round(aw*1.27);  // ★v344 新しい体（テスト版）は剣の刃を1.45倍にした。振りぬいた剣先が体の中心から 57.8〜59.0px→71.3〜73.0px（実測）に伸びたので、当たる範囲もそろえる（52→66／38→48。端は 72.5px）
+  if(NEW_BODY_ON) aw=Math.round(aw*1.27);
+  aw=Math.round(aw*HERO_K);   // ★v404 剣も体と同じ倍率で届く  // ★v344 新しい体（テスト版）は剣の刃を1.45倍にした。振りぬいた剣先が体の中心から 57.8〜59.0px→71.3〜73.0px（実測）に伸びたので、当たる範囲もそろえる（52→66／38→48。端は 72.5px）
   if(p.longT>0) aw=Math.round(aw*1.9);   // ★超ロングソード：リーチ約2倍
   if(p.giantT>0) aw=Math.round(aw*1.5);  // ★巨大化：攻撃範囲拡大
   var ab=p.atkT>0?{x:p.dir>0?p.x+pw():p.x-aw,y:p.y-ph()*0.12,w:aw,h:ph()*0.95}:null; // 上方向に拡張＝空中の飛行敵にも届く
   if(p.plunge){ ab={x:p.x-8,y:p.y+ph()*0.4,w:pw()+16,h:ph()*0.9}; } // 急降下中は真下に判定
 
   // ★v367 タイムアタック：条件が足りないとゴールを通れない（1秒ごとに「あと〇〇！」）
-  if(TA_ON && p.x+pw()>GOAL_X-10 && !taCondOK()){ p.x=GOAL_X-10-pw(); if(p.vx>0) p.vx=0; p.bossFreeze=false; if(fr%60===0) pops.push({x:p.x+pw()/2,y:p.y-22,txt:taRestTxt(),life:55,ml:55,col:'#ffe44d',sz:14,glow:true}); }
+  if(TA_ON && p.x+pw()>GOAL_X-10 && !taCondOK()){ p.x=GOAL_X-10-pw(); if(p.vx>0) p.vx=0; p.bossFreeze=false; if(fr%60===0) pops.push({x:p.x+pw()/2,y:p.y-22-HEAD_UP,txt:taRestTxt(),life:55,ml:55,col:'#ffe44d',sz:14,glow:true}); }
   // ゴール（LV5はボス撃破後のみ有効）
   if(p.x+pw()>GOAL_X-10 && !(isBossStage(level) && !TA_ON && !bossDefeated) && !(TA_ON && !taCondOK())){
     score+=500+(6-level)*150;
@@ -7314,8 +7319,8 @@ function update(){
     // ★v199(shop③): HP満タン(ノーダメージ)クリア時は回復の代わりに最大HPを+20して恒久強化
     if(hasPerk('regen') && p.hp>0){
       var _heal=Math.min(20,p.maxHP-p.hp);
-      if(_heal>0){ p.hp+=_heal; pops.push({x:p.x+pw()/2,y:p.y-20,txt:'+'+_heal+' リジェネ',life:50,ml:50,col:'#66ff99'}); }
-      else { p.maxHP+=20; p.hp=p.maxHP; pops.push({x:p.x+pw()/2,y:p.y-20,txt:'最大HP+20! リジェネ',life:60,ml:60,col:'#66ffcc'}); }
+      if(_heal>0){ p.hp+=_heal; pops.push({x:p.x+pw()/2,y:p.y-20-HEAD_UP,txt:'+'+_heal+' リジェネ',life:50,ml:50,col:'#66ff99'}); }
+      else { p.maxHP+=20; p.hp=p.maxHP; pops.push({x:p.x+pw()/2,y:p.y-20-HEAD_UP,txt:'最大HP+20! リジェネ',life:60,ml:60,col:'#66ffcc'}); }
     }
     gs='levelup';
     shake=Math.max(shake,10); // ゴール時の歓喜シェイク
@@ -7642,7 +7647,7 @@ function update(){
           // ★v342 炎の盾：ぶつかってきた敵に炎のダメージ
           var _burn=eqShield().burn;
           if(_burn && !e.dead){ hurtEnemy(e, e.isBoss?(NEW_ON?BOSS_U:1):_burn, '#ff7a2a'); burst(e.x+e.w/2,e.y+e.h/2,'#ff7a2a',10); burst(e.x+e.w/2,e.y+e.h/2,'#ffd34d',6);
-            pops.push({x:p.x+pw()/2,y:p.y-12,txt:'🔥',life:36,ml:36,col:'#ffb04d',sz:13}); }
+            pops.push({x:p.x+pw()/2,y:p.y-12-HEAD_UP,txt:'🔥',life:36,ml:36,col:'#ffb04d',sz:13}); }
         }
       } else {
         takeDamage(calcDamage(e.type));
@@ -7742,7 +7747,7 @@ function update(){
   ptcl=ptcl.filter(function(q){return q.life>0;});
 
   // ★v394 持っている爆弾は5秒で消える・爆発の演出を進める
-  if(NEW_ON && p.hasBomb){ p.bombT--; if(p.bombT<=0){ p.hasBomb=false; burst(p.x+pw()/2,p.y-50,'#9a9a9a',12); pops.push({x:p.x+pw()/2,y:p.y-56,txt:'プシュー…',life:50,ml:50,col:'#cfd6e0',sz:13}); } }
+  if(NEW_ON && p.hasBomb){ p.bombT--; if(p.bombT<=0){ p.hasBomb=false; burst(p.x+pw()/2,p.y+ph()-84*HERO_K,'#9a9a9a',12); pops.push({x:p.x+pw()/2,y:p.y+ph()-90*HERO_K,txt:'プシュー…',life:50,ml:50,col:'#cfd6e0',sz:13}); } }
   for(var bmi=booms.length-1;bmi>=0;bmi--){ booms[bmi].t+=1/54; if(booms[bmi].t>=1) booms.splice(bmi,1); }
   if(flashW>0) flashW=Math.max(0,flashW-0.12);
   // ★プレイヤーの投げ爆弾 更新＆敵への当たり判定（威力3）
@@ -7848,13 +7853,13 @@ function update(){
         p.ifrm=15; // 点滅しない程度の短い無敵（4フレーム単位で点滅するので15フレーム未満）
         // ★ハート盾：ブロック成功でHP回復
         var _bHeal=eqShield().blockHeal;
-        if(_bHeal){ p.hp=Math.min(p.maxHP,p.hp+_bHeal); pops.push({x:p.x+pw()/2,y:p.y-4,txt:'+'+_bHeal,life:36,ml:36,col:'#7fe89a'}); }
+        if(_bHeal){ p.hp=Math.min(p.maxHP,p.hp+_bHeal); pops.push({x:p.x+pw()/2,y:p.y-4-HEAD_UP,txt:'+'+_bHeal,life:36,ml:36,col:'#7fe89a'}); }
         // ★カウンター反射：コンボ特典(1回きり) または ヒーローシールド(常時)
         var _hsCounter=!!eqShield().counter;
         if(p.cbCounter>0 || _hsCounter){
           if(p.cbCounter>0) p.cbCounter=0;  // 特典分のみ消費(装備の常時分は減らない)
           bullets.push({x:b.x, y:b.y, vx:-(b.vx)*1.5, vy:-1.2, r:b.r+1, life:100, type:b.type, elem:b.elem, ref:true});
-          pops.push({x:p.x+pw()/2,y:p.y-12,txt:'🛡️カウンター!',life:46,ml:46,col:'#ff9df5',sz:13,glow:true});
+          pops.push({x:p.x+pw()/2,y:p.y-12-HEAD_UP,txt:'🛡️カウンター!',life:46,ml:46,col:'#ff9df5',sz:13,glow:true});
           burst(p.x+pw()/2,p.y+ph()*0.3,'#ffd966',8);
         }
       } else {
@@ -10159,7 +10164,7 @@ function draw(){
   var sq=p.squash||0;
   var scaleX=1-sq*0.25, scaleY=1+sq*0.3;
   // ★巨大化強化：描画を1.6倍（足元基準）
-  var _giSc=(p.giantT>0)?1.6:1;
+  var _giSc=((p.giantT>0)?1.6:1)*HERO_K;   // ★v404 主人公1.5倍（足元基準）
   if(_giSc!==1){
     ctx.save();
     var _gfx=(p.x+pw()/2)-cam, _gfy=p.y+ph();
