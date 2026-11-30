@@ -5449,15 +5449,17 @@ function _showCustomConfirm(isNew, editHero){
   var _showName=isNew||editHero;                       // 新規 or 既存編集時に名前欄を出す
   var _nameVal=isNew?(_ccPendingName||defaultName):(editHero?editHero.name:'');
   // ★v287 v285の帯（夜空＋草地）を使い回す＝画像は増えない
+  var _ccTall=(window.innerHeight||699)>=640;   // ★v406
   var html='<div class="mhbgTop"></div><div class="mhbgBot"></div>'
     +'<div class="title-logo" style="font-size:24px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">マイヒーローを作る</div>'
-    +'<div style="height:12px"></div>'
+    +'<div style="height:'+(_ccTall?6:12)+'px"></div>'
     // ★v304 大きいプレビューだけだと「ちゃんと顔が見えてる」と思って進んでしまう。
     //   実機のゲーム中では頭の描画枠は 37.4px しかないので、等倍を並べて決める前に気づけるようにする。
-    +'<div style="display:flex;align-items:flex-end;justify-content:center;gap:18px;margin-bottom:8px">'
-    +'<div style="text-align:center"><canvas id="ccConfirmPreview" width="110" height="96" style="display:block"></canvas>'
-    +'</div>'
-    +'<div style="text-align:center"><canvas id="ccSizePreview" width="70" height="64" style="display:block"></canvas>'
+    // ★v406 左の絵を大きく、「ゲーム中の大きさ」は空と地面のステージの帯に、敵・コインと同じ大きさで並べる（ユーザー「左の絵はもっと大きめにわかりやすく。実際のサイズはその下にステージにはめたイメージで」）。
+    //   高さ640px以上（Safari 699・Instagram 674 など）は縦に、それより低い画面（SE 548）は横に並べて、ボタンまで画面に収める
+    +'<div style="display:flex;flex-direction:'+(_ccTall?'column':'row')+';align-items:center;justify-content:center;gap:'+(_ccTall?'2':'10')+'px;margin-bottom:8px">'
+    +'<canvas id="ccConfirmPreview" width="'+(_ccTall?170:110)+'" height="'+(_ccTall?140:108)+'" style="display:block"></canvas>'
+    +'<div style="text-align:center"><canvas id="ccSizePreview" width="'+(_ccTall?300:200)+'" height="108" style="display:block;border-radius:10px"></canvas>'
     +'<div style="color:#ffcc88;font-size:10px;margin-top:2px">ゲーム中の大きさ</div></div>'
     +'</div>'
     // ★v314 既存ヒーローは「色を選ぶ」をプレビューのすぐ下・緑の大ボタンにする（CLAUDE.md §10-5）。
@@ -5492,10 +5494,10 @@ function _showCustomConfirm(isNew, editHero){
   if(isNew) applyCustomColors(_ccPendingCol);
   setTimeout(function(){
     var cv2=document.getElementById('ccConfirmPreview');
-    if(cv2) drawCharPreview(_hiDpiCanvas(cv2),55,88,'custom',false,1.75);   // ★v320
-    // ★v304 ゲーム中と同じ大きさ（drawStick の HR=11 / preview の HR=10 → 1.1倍）
+    if(cv2){ var _bw=cv2._cw||cv2.width, _bh=cv2._ch||cv2.height; drawCharPreview(_hiDpiCanvas(cv2),_bw/2,_bh-8,'custom',false,1.75*_bh/96); }   // ★v320（★v406 大きくした枠に合わせる。_hiDpiCanvas は幅を書き換えるので先に読む）
+    // ★v304 ゲーム中と同じ大きさ（drawStick の HR=11 / preview の HR=10 → 1.1倍。★v404 主人公1.5倍）。★v406 ステージの帯に、敵・コインと並べる
     var cv3=document.getElementById('ccSizePreview');
-    if(cv3) drawCharPreview(_hiDpiCanvas(cv3),35,56,'custom',false,_CC_GAME_SCALE,false,true);
+    if(cv3) _ccDrawStage(cv3);
     // ★v285 §2-12: touchstart で preventDefault するとiOSでスクロールが死ぬ。
     //   共通の _csTap（指の移動8px未満のときだけ touchend で発火）に統一する。
     //   ⚠ _showCustomCrop は cropmode で意図的にスクロール禁止なので置き換えない。
@@ -5685,6 +5687,17 @@ function _itemShadow(im){
 //   cv._cw/_ch = CSSの大きさ、cv._r = 倍率。何度呼んでも大きさは1回だけ変える（作り直すと中身が消えるため）。
 //   ⚠ shadowBlur は変換（scale）の影響を受けないので、ぼかしを使う描画は _blurK で倍率を掛ける（drawStick）。
 var _blurK=1;
+// ★v406 確定画面の「ゲーム中の大きさ」：空・丘・地面の帯に、主人公・W1の敵・コインをゲームと同じ大きさで描く（ゲームの canvas は1px＝画面の1px）
+function _ccDrawStage(cv){
+  var W2=cv._cw||cv.width, H2=cv._ch||cv.height, g=_hiDpiCanvas(cv), gy=H2-16;   // _hiDpiCanvas は幅を書き換えるので先に読む
+  var sk=g.createLinearGradient(0,0,0,gy); sk.addColorStop(0,'#5ab4ef'); sk.addColorStop(1,'#cdeefe'); g.fillStyle=sk; g.fillRect(0,0,W2,H2);
+  g.fillStyle='#8fd16a'; g.beginPath(); g.moveTo(0,gy); g.quadraticCurveTo(W2*0.23,gy-50,W2*0.5,gy); g.quadraticCurveTo(W2*0.73,gy-34,W2,gy); g.fill();
+  g.fillStyle='#3aa35a'; g.fillRect(0,gy,W2,5); g.fillStyle='#2e7a52'; g.fillRect(0,gy+5,W2,H2-gy-5);
+  g.fillStyle='#ffd23a'; g.strokeStyle='#c9930f'; g.lineWidth=1.5; g.beginPath(); g.arc(W2*0.56,gy-12,7,0,Math.PI*2); g.fill(); g.stroke();
+  var en=ENEMY_SPR.normal, eh=Math.round(35*1.34);   // ふつうの敵（当たり 30×35）の見た目の高さ＝ゲームと同じ
+  if(en && en.complete && en.naturalWidth){ var ew=eh*en.naturalWidth/en.naturalHeight; g.drawImage(en,W2*0.8-ew/2,gy-eh,ew,eh); }
+  drawCharPreview(g,W2*0.3,gy,'custom',false,_CC_GAME_SCALE,false,true);
+}
 function _hiDpiCanvas(cv){
   var r=Math.min(3, Math.max(1, window.devicePixelRatio||1));
   // content-box：縁取り付きのcanvas（ショップ）で、大きさを指定すると縁の分だけ中身が縮むのを防ぐ（以前と同じ見た目の大きさに）
