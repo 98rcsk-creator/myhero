@@ -5450,33 +5450,34 @@ function _showCustomConfirm(isNew, editHero){
   var _nameVal=isNew?(_ccPendingName||defaultName):(editHero?editHero.name:'');
   // ★v287 v285の帯（夜空＋草地）を使い回す＝画像は増えない
   var _ccTall=(window.innerHeight||699)>=640;   // ★v406
+  // ★v408 大きい絵をゲーム中の約2.4倍（SE は約2.2倍）に（ユーザー「ゲームの実物サイズとあまり違わなくて意味ない」）。v406 は約1.5倍（SE は約1.2倍）だった。
+  //   「背景を消したよ」の行と、タイトルの下・名前の上下のすき間を外して場所を作った。はみ出すときは今までどおりスクロールで見られる
+  var _ccPW=_ccTall?240:140, _ccPH=_ccTall?240:220;
   var html='<div class="mhbgTop"></div><div class="mhbgBot"></div>'
     +'<div class="title-logo" style="font-size:24px;color:#ffe44d;text-shadow:0 2px 8px rgba(255,170,0,0.6)">マイヒーローを作る</div>'
-    +'<div style="height:'+(_ccTall?6:12)+'px"></div>'
     // ★v304 大きいプレビューだけだと「ちゃんと顔が見えてる」と思って進んでしまう。
     //   実機のゲーム中では頭の描画枠は 37.4px しかないので、等倍を並べて決める前に気づけるようにする。
     // ★v406 左の絵を大きく、「ゲーム中の大きさ」は空と地面のステージの帯に、敵・コインと同じ大きさで並べる（ユーザー「左の絵はもっと大きめにわかりやすく。実際のサイズはその下にステージにはめたイメージで」）。
     //   高さ640px以上（Safari 699・Instagram 674 など）は縦に、それより低い画面（SE 548）は横に並べて、ボタンまで画面に収める
     +'<div style="display:flex;flex-direction:'+(_ccTall?'column':'row')+';align-items:center;justify-content:center;gap:'+(_ccTall?'2':'10')+'px;margin-bottom:8px">'
-    +'<canvas id="ccConfirmPreview" width="'+(_ccTall?170:110)+'" height="'+(_ccTall?140:108)+'" style="display:block"></canvas>'
+    +'<canvas id="ccConfirmPreview" width="'+_ccPW+'" height="'+_ccPH+'" style="display:block"></canvas>'
     +'<div style="text-align:center"><canvas id="ccSizePreview" width="'+(_ccTall?300:200)+'" height="108" style="display:block;border-radius:10px"></canvas>'
-    +'<div style="color:#ffcc88;font-size:10px;margin-top:2px">ゲーム中の大きさ</div></div>'
+    +'<div style="color:#ffcc88;font-size:11px;margin-top:2px">プレイサイズ</div></div>'
     +'</div>'
     // ★v314 既存ヒーローは「色を選ぶ」をプレビューのすぐ下・緑の大ボタンにする（CLAUDE.md §10-5）。
     //   v310 はスタート（緑・大）の下に置いていて、実機で「ついスタートを押して色の選択を忘れる」と指摘された。
     //   スタートは押さないと遊べない＝自分で探すので、下の青ボタンで足りる。
     // ★v332 テスト版は色も剣も盾も「そうびを えらぼう」で選ぶので、色だけのボタンは出さない
     +((isNew||NEW_BODY_ON)?'':'<div class="menuBtnMain" id="ccColorBtn" style="margin:4px 0 16px;font-size:17px">🎨 服の色を選ぶ</div>')
-    +(isNew
-      ? (_ccPendingSilhouette
-          ? '<div style="color:#9fe4ff;font-size:11px;line-height:1.5;margin-bottom:12px;max-width:290px;text-align:center">✅ 背景を消したよ</div>'
-          : '<div style="color:#ffcc88;font-size:11px;line-height:1.5;margin-bottom:12px;max-width:290px;text-align:center">背景が消せなかったので、頭の形で切り抜いたよ<br><span style="color:#8fa8c0">写真アプリの切り抜きがいちばんきれい</span></div>')
+    // ★v408 「✅ 背景を消したよ」は出さない（ユーザー「いらん」）。消せなかったときの案内だけ残す
+    +((isNew && !_ccPendingSilhouette)
+      ? '<div style="color:#ffcc88;font-size:11px;line-height:1.5;max-width:290px;text-align:center">背景が消せなかったので、頭の形で切り抜いたよ<br><span style="color:#8fa8c0">写真アプリの切り抜きがいちばんきれい</span></div>'
       : '');
-  if(_showName){
-    html+='<div style="color:#9fe4ff;font-size:12px;margin-bottom:6px">名前</div>'
-      +'<input type="text" id="ccNameInput" maxlength="10" value="'+_escHtml(_nameVal)+'" style="width:220px;font-size:16px;text-align:center;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(127,216,255,0.5);background:rgba(0,0,0,0.3);color:#fff;margin-bottom:14px">';
+  if(_showName){   // ★v408 「名前」は入力欄の左に並べる（1行ぶん詰める）
+    html+='<div style="display:flex;align-items:center;gap:8px"><span style="color:#9fe4ff;font-size:12px">名前</span>'
+      +'<input type="text" id="ccNameInput" maxlength="10" value="'+_escHtml(_nameVal)+'" style="width:200px;font-size:16px;text-align:center;padding:8px 10px;border-radius:10px;border:1.5px solid rgba(127,216,255,0.5);background:rgba(0,0,0,0.3);color:#fff"></div>';
   }
-  html+='<div style="height:6px"></div>'   // ★v337 とくぎの説明文（3行）は外した（ユーザー「無駄な文章は不要」）
+  html+=(_showName?'':'<div style="height:6px"></div>')   // ★v337 とくぎの説明文（3行）は外した（ユーザー「無駄な文章は不要」）
     // ★v310 新規は「スタート」の代わりに色えらびへ進む（最後の色の画面からスタートする）。
     // ★v314 既存ヒーローのスタートは青の普通ボタン（色えらびは上へ移した）。もどるは最下段のまま。
     +(isNew
@@ -5494,7 +5495,7 @@ function _showCustomConfirm(isNew, editHero){
   if(isNew) applyCustomColors(_ccPendingCol);
   setTimeout(function(){
     var cv2=document.getElementById('ccConfirmPreview');
-    if(cv2){ var _bw=cv2._cw||cv2.width, _bh=cv2._ch||cv2.height; drawCharPreview(_hiDpiCanvas(cv2),_bw/2,_bh-8,'custom',false,1.75*_bh/96); }   // ★v320（★v406 大きくした枠に合わせる。_hiDpiCanvas は幅を書き換えるので先に読む）
+    if(cv2){ var _bw=cv2._cw||cv2.width, _bh=cv2._ch||cv2.height; drawCharPreview(_hiDpiCanvas(cv2),_bw/2,_bh-8,'custom',false,1.6*_bh/96); }   // ★v320（★v406 大きくした枠に合わせる。_hiDpiCanvas は幅を書き換えるので先に読む。★v408 帽子の高い顔でも頭が欠けないよう 1.75→1.6）
     // ★v304 ゲーム中と同じ大きさ（drawStick の HR=11 / preview の HR=10 → 1.1倍。★v404 主人公1.5倍）。★v406 ステージの帯に、敵・コインと並べる
     var cv3=document.getElementById('ccSizePreview');
     if(cv3) _ccDrawStage(cv3);
