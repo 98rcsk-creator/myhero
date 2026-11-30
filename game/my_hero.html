@@ -8715,6 +8715,10 @@ var ENEMY_SPR_W={};
 for(var w in WD){ENEMY_SPR_W[w]={};for(var t in WD[w]){var L=[];
 for(var i=0;i<WD[w][t].length;i++){var im2=new Image();im2.src="data:image/png;base64,"+WD[w][t][i];L.push(im2);}
 ENEMY_SPR_W[w][t]=L;}}})();
+// ★v401 W4 の崩れた4体（雪だるま normal0・アザラシ normal1・白クマ giant1・吹雪のうず fire0）は、描き直し（ChatGPT に注文中）が届くまで W1 の同じ種類の絵で出す
+//   （ユーザー「敵キャラのデザインが崩れてる」：白い背景を消す処理で、白い体まで削られていた）。元の絵は WD に残してある（描き直しが来たら、ここを消して入れ替える）
+(function(){ var W4=ENEMY_SPR_W[4], bad={normal:[0,1],giant:[1],fire:[0]}; if(!W4) return;
+  for(var t in bad){ if(!W4[t] || !ENEMY_SPR[t]) continue; for(var i=0;i<bad[t].length;i++) if(W4[t][bad[t][i]]) W4[t][bad[t][i]]=ENEMY_SPR[t]; } })();
 function bgGrass(){   // ★v234 旧bgPat1 昼の草原（本文は機械的に切り出し・一字不変）
     // LV1：昼の草原・多層パララックスで立体的な奥行き
     // ① 空（柔らかな上→下グラデ＋上空のほのかな光）
