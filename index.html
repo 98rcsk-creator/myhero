@@ -1343,6 +1343,13 @@ var GRAV=0.52, GROUND=H-55, GOAL_X=4200, BW=13, BH=34;
 //   見た目（58px→87px）・当たり判定（13×34→19.5×51）・剣の届く距離（aw）を同じ倍率で。ジャンプの高さは変えない（敵も浮台も今までどおり越えられる）。
 //   いちばん低い浮台（地面から90px）の下も、頭（87px）が当たらずに通れる。HEAD_UP＝頭の上に出す文字を、大きくなった頭のぶん上げる（24×0.5）
 var HERO_K=1.5, HEAD_UP=Math.round(24*(HERO_K-1));
+// ★v409 剣の大きさ（ユーザー「剣がデカすぎる。剣と主人公のバランス。倍率は任せる」）。v404 で主人公ごと1.5倍にして、剣は画面で約110px（主人公87pxの1.26倍）あった。
+//   0.65倍で約72px（主人公の0.82倍）。攻撃の当たる範囲は剣先が届く所まで（ユーザー「剣より先に当たるのはなし」）＝ swordTip()
+var SWORD_K=0.65;
+function swordSk(){ return 1.3*SWORD_K*(hasSk(2)?1:0.68); }   // 新しい体で剣を描く倍率（剣スキルの前は短め）
+// 振りぬいた剣先が体の中心から届く距離（主人公1倍の単位）。銀の剣で SWORD_K 0.6〜1・剣スキルあり/なし・ロングソードあり/なしを実測した式
+//   （手の位置 約12.6 ＋ 剣の倍率×47.05。ロングソードは刃が伸びて約1.89倍）。0.2px ほど短めにして、剣先より先には当たらない
+function swordTip(){ return 12.4+47.05*swordSk()*(p.longT>0?1.89:1); }
 // ★v405 巨大化を「v403 までの主人公の5倍（約290px）」に（ユーザー「スキル獲得する時のサイズアップのやつは今のサイズの5倍とかがいいかも」→ 案を見て「OK」）。
 //   見た目だけ大きいと敵が足の間をすり抜けるので、巨大化の間は：ふつうの敵は大きな体に触れたら倒れる・ふつうの敵と弾からはダメージを受けない・剣の届く距離も体と同じ倍率。
 //   ボス（体当たり・火の玉・火炎放射）と穴はいつもどおり。長さは12秒のまま。giantBox()＝見た目の大きさの体（足元が基準）
@@ -6002,7 +6009,8 @@ function _drawPlayerNB(cx,cy,dir,st,ifrm,atkT){
   }
   // 剣：剣スキルの前は短め（今の 30/44 と同じ比）。ロングソード中は刃だけ伸ばす（★v352。前は剣ごと1.9倍）。ふりかぶっている間は頭のうしろ
   //   ★v338 全体を1.3倍（ユーザー「剣小さすぎ」）。振りぬいた剣先が攻撃の当たり判定の端とそろう（体の中心から 49.6px→60.7px、当たり判定は58.5px）
-  var swd=eqSword(), sk=1.3*(hasSk(2)?1:0.68), lg=(p.longT>0), hR=hand(true,aR);
+  //   ★v409 主人公1.5倍で大きすぎたので SWORD_K（0.65倍）を掛ける（swordSk）。当たる範囲は swordTip で剣先にそろえる
+  var swd=eqSword(), sk=swordSk(), lg=(p.longT>0), hR=hand(true,aR);
   function sword(){ ctx.save(); ctx.translate(hR[0],hR[1]); ctx.rotate(sw); if(sk!==1) ctx.scale(sk,sk); _frontSword(ctx,swd,128,lg); ctx.restore(); }
   if(back) sword();
   var hd=HEAD[cid], hm=HEAD_META[cid], hc=HEADCFG[cid]||{s:1,oy:0}, k=10*3.4*(hc.s||1)/hm.h;
@@ -7322,10 +7330,9 @@ function update(){
 
   // 攻撃ボックス（剣の長さに合わせて調整）
   var aw=hasSk(2)?52:38; // 大剣42px+余裕 / 通常28px+余裕
-  if(NEW_BODY_ON) aw=Math.round(aw*1.27);
-  aw=Math.round(aw*HERO_K);   // ★v404 剣も体と同じ倍率で届く  // ★v344 新しい体（テスト版）は剣の刃を1.45倍にした。振りぬいた剣先が体の中心から 57.8〜59.0px→71.3〜73.0px（実測）に伸びたので、当たる範囲もそろえる（52→66／38→48。端は 72.5px）
-  if(p.longT>0) aw=Math.round(aw*1.9);   // ★超ロングソード：リーチ約2倍
-  if(p.giantT>0) aw=Math.round(aw*GIANT_DRAW/HERO_K);  // ★巨大化：攻撃範囲拡大（★v405 体と同じ倍率）
+  if(NEW_BODY_ON) aw=Math.round(swordTip()*HERO_K-pw()/2);   // ★v409 新しい体は剣先が届く所まで（ロングソードも含む。剣の大きさ SWORD_K）
+  else { aw=Math.round(aw*HERO_K); if(p.longT>0) aw=Math.round(aw*1.9); }   // 前の体（今は使っていない）：★v404 体と同じ倍率・★超ロングソードはリーチ約2倍
+  if(p.giantT>0) aw=Math.round((aw+pw()/2)*GIANT_DRAW/HERO_K-pw()/2);  // ★巨大化：攻撃範囲拡大（★v405 体と同じ倍率。★v409 体の中心から測って同じ倍率＝剣先とそろう）
   var ab=p.atkT>0?{x:p.dir>0?p.x+pw():p.x-aw,y:p.y-ph()*0.12,w:aw,h:ph()*0.95}:null; // 上方向に拡張＝空中の飛行敵にも届く
   if(p.plunge){ ab={x:p.x-8,y:p.y+ph()*0.4,w:pw()+16,h:ph()*0.9}; } // 急降下中は真下に判定
 
