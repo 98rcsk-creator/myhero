@@ -1343,6 +1343,11 @@ var GRAV=0.52, GROUND=H-55, GOAL_X=4200, BW=13, BH=34;
 //   見た目（58px→87px）・当たり判定（13×34→19.5×51）・剣の届く距離（aw）を同じ倍率で。ジャンプの高さは変えない（敵も浮台も今までどおり越えられる）。
 //   いちばん低い浮台（地面から90px）の下も、頭（87px）が当たらずに通れる。HEAD_UP＝頭の上に出す文字を、大きくなった頭のぶん上げる（24×0.5）
 var HERO_K=1.5, HEAD_UP=Math.round(24*(HERO_K-1));
+// ★v405 巨大化を「v403 までの主人公の5倍（約290px）」に（ユーザー「スキル獲得する時のサイズアップのやつは今のサイズの5倍とかがいいかも」→ 案を見て「OK」）。
+//   見た目だけ大きいと敵が足の間をすり抜けるので、巨大化の間は：ふつうの敵は大きな体に触れたら倒れる・ふつうの敵と弾からはダメージを受けない・剣の届く距離も体と同じ倍率。
+//   ボス（体当たり・火の玉・火炎放射）と穴はいつもどおり。長さは12秒のまま。giantBox()＝見た目の大きさの体（足元が基準）
+var GIANT_DRAW=5;
+function giantBox(){ var w=26*GIANT_DRAW, h=58*GIANT_DRAW; return {x:p.x+pw()/2-w/2, y:p.y+ph()-h, w:w, h:h}; }   // 見た目の体（1倍のとき 幅約26・高さ58）の5倍＝130×290
 
 // ★v258 星の条件（SPEC §9-5 案C）。ここだけ触れば難易度が動く。
 //   ★2 = てきを STAR_KILL2 以上たおす、または コインを STAR_COIN 以上とる
@@ -6878,7 +6883,7 @@ function bossAI(e){
 }
 function bossVolley(e){   // 火の玉：ふつう3方向・覚醒5方向（大きさは v357 と同じ）
   var dirB=(p.x+pw()/2>e.x+e.w/2)?1:-1, bSpdB=3.4, spread=e.rage?[-0.5,-0.25,0,0.25,0.5]:[-0.34,0,0.34], bfr=6*Math.min(2.8,Math.max(1,e.h/88*0.75));
-  for(var bk=0;bk<spread.length;bk++) bullets.push({x:e.x+(dirB>0?e.w:0), y:e.y+e.h*0.42, vx:dirB*bSpdB*Math.cos(spread[bk]), vy:bSpdB*Math.sin(spread[bk])-0.6, type:'fire', elem:e.elem||'fire', life:150, r:bfr, hr:6+(bfr-6)*0.6});
+  for(var bk=0;bk<spread.length;bk++) bullets.push({x:e.x+(dirB>0?e.w:0), y:e.y+e.h*0.42, vx:dirB*bSpdB*Math.cos(spread[bk]), vy:bSpdB*Math.sin(spread[bk])-0.6, type:'fire', elem:e.elem||'fire', life:150, r:bfr, hr:6+(bfr-6)*0.6, boss:1});
   SFX.hit();
 }
 function bossTell(e,bob,flip){   // ★v365 予告とチャンスの印（ctx はボスの足元が原点）
@@ -7306,7 +7311,7 @@ function update(){
   if(NEW_BODY_ON) aw=Math.round(aw*1.27);
   aw=Math.round(aw*HERO_K);   // ★v404 剣も体と同じ倍率で届く  // ★v344 新しい体（テスト版）は剣の刃を1.45倍にした。振りぬいた剣先が体の中心から 57.8〜59.0px→71.3〜73.0px（実測）に伸びたので、当たる範囲もそろえる（52→66／38→48。端は 72.5px）
   if(p.longT>0) aw=Math.round(aw*1.9);   // ★超ロングソード：リーチ約2倍
-  if(p.giantT>0) aw=Math.round(aw*1.5);  // ★巨大化：攻撃範囲拡大
+  if(p.giantT>0) aw=Math.round(aw*GIANT_DRAW/HERO_K);  // ★巨大化：攻撃範囲拡大（★v405 体と同じ倍率）
   var ab=p.atkT>0?{x:p.dir>0?p.x+pw():p.x-aw,y:p.y-ph()*0.12,w:aw,h:ph()*0.95}:null; // 上方向に拡張＝空中の飛行敵にも届く
   if(p.plunge){ ab={x:p.x-8,y:p.y+ph()*0.4,w:pw()+16,h:ph()*0.9}; } // 急降下中は真下に判定
 
@@ -7498,7 +7503,7 @@ function update(){
                 x:e.x+(dirB>0?e.w:0), y:e.y+e.h*0.42,
                 vx:dirB*bSpdB*Math.cos(spread[bk]),
                 vy:bSpdB*Math.sin(spread[bk])-0.6,
-                type:'fire', elem:e.elem||'fire', life:150, r:bfr, hr:6+(bfr-6)*0.6,
+                type:'fire', elem:e.elem||'fire', life:150, r:bfr, hr:6+(bfr-6)*0.6, boss:1,
               });
             }
             SFX.hit();
@@ -7593,7 +7598,9 @@ function update(){
         updHUD();
       }
     }
-    if(!e.dead&&aabb({x:p.x,y:p.y,w:pw(),h:ph()},e)){
+    // ★v405 巨大化中：ふつうの敵は大きな体に触れたら倒れる（おばけは今までどおり効かない）。ふつうの敵とはぶつかってもダメージを受けない
+    if(p.giantT>0 && !e.dead && !e.isBoss && e.type!=='ghost' && aabb(giantBox(),e)){ hurtEnemy(e,99,'#ffe44d'); shake=Math.max(shake,5); }
+    if(!e.dead && !(p.giantT>0 && !e.isBoss) && aabb({x:p.x,y:p.y,w:pw(),h:ph()},e)){
       // ★踏みつけ：前フレームの足が敵の上端付近より上にあり、落下中(vy>0)に重なったら攻撃扱い＋反動。
       //   横からの接触は被ダメのまま。ゴーストは踏めない／飛行中は踏み無効。
       //   ★覚醒(rage)ボスは踏みつけ無効＝剣/レーザーで戦わせる（踏み連打ハメ防止）。
@@ -7787,7 +7794,7 @@ function update(){
       // 爆発範囲内のプレイヤーにダメージ（防御不可）
       if(bo.exTimer===1){
         var edx=p.x+pw()/2-bo.x, edy=p.y+ph()/2-bo.y;
-        if(Math.sqrt(edx*edx+edy*edy)<50){
+        if(Math.sqrt(edx*edx+edy*edy)<50 && !(p.giantT>0)){   // ★v405 巨大化中は受けない
           takeDamage(calcDamage('bomber')); updHUD();
           if(p.hp<=0){ showGameOver(); }
         }
@@ -7834,6 +7841,8 @@ function update(){
       if(refHit){ bullets.splice(bi,1); }
       continue;
     }
+    // ★v405 巨大化中：ふつうの敵の弾は大きな体で消える（ダメージなし）。ボスの弾（boss）はいつもどおり
+    if(p.giantT>0 && !b.boss && aabb(giantBox(),{x:b.x-b.r,y:b.y-b.r,w:b.r*2,h:b.r*2})){ burst(b.x,b.y,'#ffffff',4); bullets.splice(bi,1); continue; }
     // プレイヤーに当たる
     var bhr=b.hr||b.r, bBox={x:b.x-bhr,y:b.y-bhr,w:bhr*2,h:bhr*2};   // ★v357 hr＝当たり判定の半径（ボスの大きい火の玉だけ。ほかは r と同じ）
     if(p.ifrm<=0 && aabb({x:p.x,y:p.y,w:pw(),h:ph()},bBox)){
@@ -10154,7 +10163,8 @@ function draw(){
       ctx.save();
       ctx.globalAlpha=0.25*shScale;
       ctx.fillStyle='#000';
-      ctxEllipse(ctx,shX,groundBelow-2,pw()*0.55*shScale,4*shScale,0,0,Math.PI*2);
+      var _gs=(p.giantT>0)?GIANT_DRAW/HERO_K:1;   // ★v405 巨大化の影も大きく
+      ctxEllipse(ctx,shX,groundBelow-2,pw()*0.55*shScale*_gs,4*shScale*_gs,0,0,Math.PI*2);
       ctx.fill();
       ctx.restore();
     }
@@ -10164,7 +10174,7 @@ function draw(){
   var sq=p.squash||0;
   var scaleX=1-sq*0.25, scaleY=1+sq*0.3;
   // ★巨大化強化：描画を1.6倍（足元基準）
-  var _giSc=((p.giantT>0)?1.6:1)*HERO_K;   // ★v404 主人公1.5倍（足元基準）
+  var _giSc=(p.giantT>0)?GIANT_DRAW:HERO_K;   // ★v404 主人公1.5倍（足元基準）。★v405 巨大化は5倍
   if(_giSc!==1){
     ctx.save();
     var _gfx=(p.x+pw()/2)-cam, _gfy=p.y+ph();
