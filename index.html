@@ -4364,6 +4364,24 @@ function _showFaceStep(){
 // ===== じぶんをつくる：写真クロップUI（円マスク・ドラッグ移動・ズーム） =====
 var _ccPendingFile=null;   // ★v288 メニューで選んだ写真を切り抜き画面へ渡す
 var _ccImg=null, _ccBaseScale=1, _ccZoom=1, _ccImgX=0, _ccImgY=0;
+// ★v397 選んだ画像を小さく描いて調べる。alpha＝透明がある（切り抜き済み）／white＝四隅が白（AIで作った顔）／bb＝白でない所の範囲（元の画像のpx）
+//   AIの顔は首から下を描かないので、bb の上＝髪のてっぺん、下＝あご とみなして、最初からガイドに合わせる（_ccFit）
+var _ccInfo={alpha:false,white:false,bb:null};
+function _ccAnalyze(img){
+  var iw=img.naturalWidth||img.width, ih=img.naturalHeight||img.height, k=Math.min(1,200/Math.max(iw,ih)), w=Math.max(1,Math.round(iw*k)), h=Math.max(1,Math.round(ih*k)), r={alpha:false,white:false,bb:null};
+  try{
+    var c=document.createElement('canvas'); c.width=w; c.height=h; var g=c.getContext('2d'); g.drawImage(img,0,0,w,h); var d=g.getImageData(0,0,w,h).data, i, x, y;
+    for(i=3;i<d.length;i+=8){ if(d[i]<250){ r.alpha=true; break; } }
+    if(!r.alpha){
+      var wc=0, n=0; [[0,0],[w-4,0],[0,h-4],[w-4,h-4]].forEach(function(q){ for(y=q[1];y<q[1]+4;y++) for(x=q[0];x<q[0]+4;x++){ i=(y*w+x)*4; n++; if(Math.min(d[i],d[i+1],d[i+2])>235) wc++; } });
+      r.white=(wc>=n*0.9);
+      if(r.white){ var x0=w, y0=h, x1=-1, y1=-1;
+        for(y=0;y<h;y++) for(x=0;x<w;x++){ i=(y*w+x)*4; if(Math.min(d[i],d[i+1],d[i+2])<225){ if(x<x0)x0=x; if(x>x1)x1=x; if(y<y0)y0=y; if(y>y1)y1=y; } }
+        if(x1>x0 && y1>y0) r.bb=[x0/k,y0/k,(x1+1)/k,(y1+1)/k]; }
+    }
+  }catch(e){}
+  return r;
+}
 var _ccPendingFace=null; // ★クロップ確定直後の顔dataURL（名前入力→リスト追加までの一時置き場）
 var _ccPendingSilhouette=false; // ★v304 その顔で白背景を除去できたか（確定画面でユーザーに伝える）
 var _ccPendingName=null, _ccPendingCol=null; // ★v310 新規作成中に色えらびから顔の確認へ戻ったとき、入力済みの名前と色を覚えておく
@@ -4614,11 +4632,14 @@ function _ccRemoveWhiteBg(cv){
 // ★v235 プロンプト改訂。[似せ方ブロック]＋[背景ブロック]の2部構成。
 //   背景ブロックは白背景の自動除去(_ccRemoveWhiteBg)を通すための必須条件なので削らないこと。
 //   似せ方ブロックだけ差し替えれば、アニメ調・ブロック調などのスタイル追加に展開できる。
-var AI_PROMPT='この写真の人物を、リアル寄りの3Dフィギュア風キャラクターにしてください。本人とわかることが最優先です。顔の輪郭・骨格・目や口の形・眉・ヒゲ・肌の質感・髪型と髪色は、写真に忠実に、実写に近いリアルさで描いてください。表情も写真と同じにしてください。デフォルメは頭を少し大きめにする程度に留め、顔そのものは崩さないでください。正面向き、やわらかく均一な光。／描くのは顔と髪だけにして、首から下（肩や体）は描かないでください。背景は純白（#FFFFFF）の単色のみで、影・グラデーション・床・枠線は一切入れないでください。人物のまわりに白い余白を広めに取り、端まで寄せないでください。肌や髪は真っ白にせず、背景の白とはっきり区別できる色にしてください。';
+// ★v397 アニメ風のちびキャラに（ユーザー「リアルなキャラすぎる！ 既存キャラに合わせてもっとアニメっぽく」）。
+//   「頭は画像の高さの半分くらい・まん中」を足した（顔が枠いっぱいの画像だと、取り込み画面であごの線からはみ出していた）
+var AI_PROMPT='この写真の人物を、ゲームのキャラクター用の顔にしてください。アニメ風の3Dデフォルメ（ちびキャラのフィギュア）で、目は少し大きめ、肌はなめらかで、やわらかい陰影にしてください。リアルな肌の質感・しわ・毛穴は描かないでください。本人とわかるように、髪型・髪色・眉・目の形・メガネ・ヒゲなどの特徴は写真のとおりに残してください。表情も写真と同じにしてください。正面向き、やわらかく均一な光。／描くのは顔と髪だけにして、首から下（肩や体）は描かないでください。頭（髪のてっぺんからあごまで）は画像の高さの半分くらいの大きさにして、画像のまん中に置いてください。背景は純白（#FFFFFF）の単色のみで、影・グラデーション・床・枠線は一切入れないでください。肌や髪は真っ白にせず、背景の白とはっきり区別できる色にしてください。';
 // うまくいかない時の追加注文（1つずつコピーできる）
 var AI_FIXES=[
-  {icon:'😕', label:'似てない',       text:'もっと本人に似せて。特に髪型と顔の輪郭を写真の通りにして'},
-  {icon:'🍬', label:'可愛くなりすぎ', text:'デフォルメを控えめにして、もっとリアル寄りにして'},
+  {icon:'😕', label:'似てない',       text:'もっと本人に似せて。特に髪型・髪色・顔の輪郭を写真の通りにして'},
+  {icon:'🧑', label:'リアルすぎ',     text:'もっとアニメっぽいちびキャラにして。肌の質感やしわは描かないで'},   // ★v397
+  {icon:'🔍', label:'顔が大きい',     text:'顔をもっと小さく描いて。頭の高さは画像の半分くらいにして、まわりの白い余白を広げて'},   // ★v397
   {icon:'😐', label:'表情がちがう',   text:'表情は写真と同じにして'},
   {icon:'🖼️', label:'背景がじゃま',   text:'背景は純白の単色だけにして。影・グラデーション・床は消して、首から下も描かないで'}   // ★v235
 ];
@@ -4757,7 +4778,7 @@ function _showCustomCrop(){
     +'<div style="color:#9fe4ff;font-size:12px;margin-bottom:6px;line-height:1.5">あごを黄色い線に合わせてね<br><span style="color:#8fa8c0;font-size:11px">ドラッグで移動・スライダーで大きさ</span></div>'
     +'<div style="display:flex;align-items:center;gap:10px;width:230px;margin-bottom:14px">'
     +'<span style="color:#9fe4ff;font-size:17px">－</span>'
-    +'<input type="range" id="ccZoomSlider" min="100" max="300" value="100" style="flex:1;height:6px">'
+    +'<input type="range" id="ccZoomSlider" min="50" max="300" value="100" style="flex:1;height:6px">'
     +'<span style="color:#9fe4ff;font-size:17px">＋</span>'
     +'</div>'
     +'<div style="display:flex;gap:12px">'
@@ -4795,6 +4816,14 @@ function _showCustomCrop(){
       _ccZoom=1; zoomSlider.value=100;
       var dw=iw*_ccBaseScale, dh=ih*_ccBaseScale;
       _ccImgX=_ccCx-dw/2; _ccImgY=_ccCy-dh/2;
+      _ccInfo=_ccAnalyze(_ccImg);
+      // ★v397 AIで作った顔（白い背景）は、髪のてっぺん〜あごを、最初からガイド（頭の高さ176・あごの線）に合わせる
+      var bb=_ccInfo.bb;
+      if(_ccInfo.white && bb && (bb[3]-bb[1])>20){
+        var chinY=_ccGuideY(108/128), sc=176/(bb[3]-bb[1]);
+        _ccZoom=Math.max(0.5,Math.min(3,sc/_ccBaseScale)); sc=_ccBaseScale*_ccZoom; zoomSlider.value=Math.round(_ccZoom*100);
+        _ccImgX=_ccCx-(bb[0]+bb[2])/2*sc; _ccImgY=chinY-bb[3]*sc; clampPan();
+      }
     }
     function curScale(){ return _ccBaseScale*_ccZoom; }
     function clampPan(){
@@ -4802,12 +4831,16 @@ function _showCustomCrop(){
       var dw=_ccImg.naturalWidth*scale, dh=_ccImg.naturalHeight*scale;
       var minX=_ccCx+_ccR-dw, maxX=_ccCx-_ccR;
       var minY=_ccCy+_ccR-dh, maxY=_ccCy-_ccR;
+      // ★v397 縮めて正方形より小さいときは、画像のまん中が正方形の中にある範囲で動かせる（すき間は白で埋めて保存する）
+      if(dw<_ccR*2){ minX=_ccCx-_ccR-dw/2; maxX=_ccCx+_ccR-dw/2; }
+      if(dh<_ccR*2){ minY=_ccCy-_ccR-dh/2; maxY=_ccCy+_ccR-dh/2; }
       if(_ccImgX<minX)_ccImgX=minX; if(_ccImgX>maxX)_ccImgX=maxX;
       if(_ccImgY<minY)_ccImgY=minY; if(_ccImgY>maxY)_ccImgY=maxY;
     }
     function render(){
       cctx.clearRect(0,0,_ccW,_ccH);
       if(!_ccImg) return;
+      if(!_ccInfo.alpha){ cctx.fillStyle='#ffffff'; cctx.fillRect(_ccCx-_ccR,_ccCy-_ccR,_ccR*2,_ccR*2); }   // ★v397 縮めたときのすき間は白（保存と同じ見た目）
       var scale=curScale();
       var dw=_ccImg.naturalWidth*scale, dh=_ccImg.naturalHeight*scale;
       cctx.drawImage(_ccImg,_ccImgX,_ccImgY,dw,dh);
@@ -4819,7 +4852,7 @@ function _showCustomCrop(){
     }
     function setZoom(nz){
       if(!_ccImg) return;
-      nz=Math.max(1,Math.min(3,nz));
+      nz=Math.max(0.5,Math.min(3,nz));   // ★v397 50%まで縮められる
       var oldScale=curScale();
       var ix=(_ccCx-_ccImgX)/oldScale, iy=(_ccCy-_ccImgY)/oldScale;
       _ccZoom=nz;
@@ -4915,14 +4948,16 @@ function _showCustomCrop(){
     tap(confirmBtn,function(){
       if(!_ccImg) return;
       var scale=curScale();
-      var sx=(_ccCx-_ccR-_ccImgX)/scale, sy=(_ccCy-_ccR-_ccImgY)/scale;
-      var sSize=(_ccR*2)/scale;
       // ★v188: 顔の馴染ませ処理。AI製キャラ画像(白背景)は背景を自動除去して
       //   「頭の形そのままのシルエット」に（プリセットのフィギュア頭と同じ構造）。
       //   白背景でない実写などは従来の円形クロップ＋縁をソフトフェードして馴染ませる。
       var sq=document.createElement('canvas');
       sq.width=256; sq.height=256;
-      sq.getContext('2d').drawImage(_ccImg,sx,sy,sSize,sSize,0,0,256,256);
+      // ★v397 縮めると写真が正方形より小さくなるので、写真の外を指定しない書き方にする（前の sx,sy,sSize と同じ位置・同じ大きさ）。
+      //   すき間は白で埋める（透明のままだと「切り抜き済みの写真」と見なされて、白い背景を消す処理が走らない）。透明がある写真は透明のまま
+      var sqg=sq.getContext('2d'), kq=256/(_ccR*2);
+      if(!_ccInfo.alpha){ sqg.fillStyle='#ffffff'; sqg.fillRect(0,0,256,256); }
+      sqg.drawImage(_ccImg,(_ccImgX-(_ccCx-_ccR))*kq,(_ccImgY-(_ccCy-_ccR))*kq,_ccImg.naturalWidth*scale*kq,_ccImg.naturalHeight*scale*kq);
       var silhouetteOK=false;
       try{ silhouetteOK=_ccRemoveWhiteBg(sq); }catch(err){ silhouetteOK=false; }
       _ccPendingSilhouette=silhouetteOK;   // ★v304 確定画面で結果を伝えるため持ち越す
