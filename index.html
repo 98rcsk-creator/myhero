@@ -3659,7 +3659,7 @@ function mhRamp(hex){
   for(var i=0;i<MH_RAMP.length;i++) out.push(_hsl2hex(c.h, c.s, c.l*MH_RAMP[i]));
   return out;
 }
-// 選べる13色。どのスロットでも同じ並びにして迷わないようにする。
+// 選べる13色（★v414 14色）。どのスロットでも同じ並びにして迷わないようにする。
 // 背景に埋もれないことを全10ワールドで実測してから確定した色（§12参照）。
 // ★v330 しろ を追加（ユーザー指定「白も重要」）。白い服のプリセット（ルーベルト・クララ・エルザ）が既にいるので、見え方は既存と同じ範囲（CLAUDE.md §1-15）
 var MH_PALETTE=[
@@ -3675,7 +3675,8 @@ var MH_PALETTE=[
   {id:'pink',   name:'ピンク',   hex:'#e06a9a'},
   {id:'purple', name:'紫', hex:'#8a56c0'},
   {id:'brown',  name:'茶色', hex:'#8a6244'},
-  {id:'dark',   name:'黒',     hex:'#454a56'}
+  {id:'dark',   name:'グレー', hex:'#454a56'},   // ★v414 前は「黒」という名前だったが、ダークグレーに見える（ユーザー「黒を押したらダークグレーになる」）
+  {id:'black',  name:'黒',     hex:'#25272c'}    // ★v414 本当の黒。#1c1d21 まで暗くすると影がつぶれて平べったく見えた
 ];
 // 編集できるスロット。髪は顔写真が覆うので出さない（drawHairStyle は写真が無いときしか呼ばれない）。
 var MH_SLOTS=[
@@ -5267,7 +5268,7 @@ function showLoadout(o){
     return h+'</div>';
   }
   function nowTrim(){ return isMH?_trimFor(cur.trim):getTrim(o.cid); }
-  function pal(k,sel){   // 13色。k＝body/leg/boot/trim
+  function pal(k,sel){   // 14色（★v414 黒を足した。7色×2段）。k＝body/leg/boot/trim
     var h='<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">';
     MH_PALETTE.forEach(function(c){ h+='<div class="loSw'+(sel===c.hex?' on':'')+'" data-k="'+k+'" data-hex="'+c.hex+'" title="'+c.name+'" style="background:'+c.hex+'"></div>'; });
     return h+'</div>';
@@ -5385,7 +5386,7 @@ function _showColorStep(st){
     +'</div>'
     +'<div style="color:#9fe4ff;font-size:15px;font-weight:bold;margin:2px 0 6px">'
       +sl.name+'の色'+(sl.note?'<span style="color:#6f8ba0;font-weight:normal;font-size:11px">（'+sl.note+'）</span>':'')+'</div>'
-    +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:100%;max-width:300px;margin-bottom:6px">';   // ★v330 13色を2段に
+    +'<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:7px;width:100%;max-width:300px;margin-bottom:6px">';   // ★v330 13色を2段に（★v414 14色）
   MH_PALETTE.forEach(function(c){
     html+='<div class="mhSw" data-hex="'+c.hex+'" title="'+c.name+'" '
       +'style="height:33px;border-radius:9px;background:'+c.hex+';cursor:pointer;box-sizing:border-box;'
