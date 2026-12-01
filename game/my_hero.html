@@ -3584,6 +3584,9 @@ var HEADCFG={
   women_0:{s:0.979,oy:0}, women_1:{s:1.207,oy:0}, women_2:{s:1.366,oy:0}, women_3:{s:1.186,oy:0},
   custom:{s:1.0,oy:0}
 };
+// ★v410 ゲーム中だけ、既存の8人の頭を0.75倍にする（ユーザー「既存キャラとマイヒーローでサイズ感が違う。既存キャラはちょっとデカい」）。
+//   体は同じで頭だけ違った：ゲーム中の頭の幅 マイヒーロー約41px・8人は56〜76px（平均66px）。0.75倍で平均49px。キャラ選択と装備画面の絵は変えない
+var PRESET_HEAD_K=0.75;
 
 // ===== カスタム顔（じぶんをつくる）: localStorage('yk_custom_face')から動的ロード =====
 // 8体は上のIIFEでHEAD_DATA(base64埋め込み)から読むが、customはユーザー写真なので
@@ -6013,7 +6016,7 @@ function _drawPlayerNB(cx,cy,dir,st,ifrm,atkT){
   var swd=eqSword(), sk=swordSk(), lg=(p.longT>0), hR=hand(true,aR);
   function sword(){ ctx.save(); ctx.translate(hR[0],hR[1]); ctx.rotate(sw); if(sk!==1) ctx.scale(sk,sk); _frontSword(ctx,swd,128,lg); ctx.restore(); }
   if(back) sword();
-  var hd=HEAD[cid], hm=HEAD_META[cid], hc=HEADCFG[cid]||{s:1,oy:0}, k=10*3.4*(hc.s||1)/hm.h;
+  var hd=HEAD[cid], hm=HEAD_META[cid], hc=HEADCFG[cid]||{s:1,oy:0}, k=10*3.4*(hc.s||1)*(cid==='custom'?1:PRESET_HEAD_K)/hm.h;   // ★v410 既存の8人は0.75倍
   ctx.drawImage(hd,-hm.cx*k,(shouldY+2+up)-hm.chinY*k+(hc.oy||0),hm.w*k,hm.h*k);
   // 斬撃の軌跡（今と同じ白い扇。剣先のうしろに伸びる）
   if(slash){
