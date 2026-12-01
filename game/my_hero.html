@@ -5761,6 +5761,8 @@ function _frontSword(g,sw,sm,long){
 // ★v379 紅白の剣 Lv3＝雷・Lv4＝炎・Lv5＝両方。絵の画素で計算して k 倍（原点＝握る所。刃の真ん中 x＝cx・片側の幅 約25・剣先 y≈2〜刃の下のはし bot）
 //   画面では剣の長さ 約69px（絵の1px＝約0.18px）。雷は太さ 外14・芯5（画面で 約2.6px・0.9px）、炎は外へ約4px・剣先の方へ約10px。3フレームごとに形を変える
 //   線2本と面2枚だけ（重い shadowBlur は使わない）
+//   ★v411 ユーザー「雷やオーラはメラメラ揺れてほしい。止まっていると剣と一体化して変」。前の雷は刃のふちから画面で1〜3pxしか離れず、ふち取りに見えた。
+//   雷は刃から画面で約5〜15px とびだす（体の側は0.45倍で顔にかからない）。2フレームごとに形・長さ・出る場所を変え、22%の確率で片がわを消す。炎は揺れを大きく・速さの違う揺れを重ねる
 function _khr(n){ var x=Math.sin(n*127.1+311.7)*43758.5453; return x-Math.floor(x); }
 function _kohakuFx(g,lv,k,cx,gy,bot){
   var t=fr, top=10, L=bot-top;
@@ -5769,27 +5771,29 @@ function _kohakuFx(g,lv,k,cx,gy,bot){
   if(lv>=4){   // 炎：刃の両がわに6枚の舌。剣先の方へ のびて ゆれる
     var F=[['rgba(255,96,16,0.85)',1],['#ffd23a',0.55]];
     for(var c=0;c<2;c++){ var q=F[c][1]; g.fillStyle=F[c][0]; g.beginPath();
-      for(var i=0;i<6;i++){ var sd=i%2?1:-1, sy=top+L*(0.2+0.13*i), bx=cx+sd*22, h=(46+18*Math.sin(t*0.35+i*1.7))*q, w=13*q;
+      for(var i=0;i<6;i++){ var sd=i%2?1:-1, sy=top+L*(0.2+0.13*i), bx=cx+sd*22, h=(46+26*Math.sin(t*0.45+i*1.7)+10*Math.sin(t*1.3+i*2.9))*q, w=13*q;
         g.moveTo(X(bx),Y(sy+w)); g.quadraticCurveTo(X(bx+sd*h*0.55),Y(sy),X(bx+sd*h*0.35),Y(sy-h)); g.quadraticCurveTo(X(bx+sd*h*0.15),Y(sy-w*0.2),X(bx),Y(sy-w)); g.closePath(); }
       g.fill(); }
   }
-  if(lv===3||lv>=5){   // 雷：刃の両がわを ギザギザの線2本
-    var sd0=Math.floor(t/3); g.beginPath();
-    for(var b=0;b<2;b++){ var side=b?1:-1;
-      for(var j=0;j<=8;j++){ var sy=top+L*j/8, sx=cx+side*(24+(_khr(sd0*17+j*5+b*31)-0.3)*22); if(j) g.lineTo(X(sx),Y(sy)); else g.moveTo(X(sx),Y(sy)); } }
-    g.strokeStyle='rgba(120,200,255,0.6)'; g.lineWidth=14*k; g.stroke();
-    g.strokeStyle='#ffffff'; g.lineWidth=5*k; g.stroke();
+  if(lv===3||lv>=5){   // 雷：刃から はなれて とびだす ギザギザ（2フレームごとに形・長さ・出る場所が変わる。ときどき片がわが消える）
+    var sd0=Math.floor(t/2); g.beginPath();
+    for(var b=0;b<2;b++){ var side=b?1:-1; if(_khr(sd0*7+b*13)<0.22) continue;
+      var j0=Math.floor(_khr(sd0*3+b*11)*3), j1=8-Math.floor(_khr(sd0*5+b*17)*3);
+      for(var j=j0;j<=j1;j++){ var sy=top+L*j/8+(_khr(sd0*9+j)-0.5)*20, o=((j===j0||j===j1)?4:(28+_khr(sd0*17+j*5+b*31)*58)*(j%2?1:0.5))*(b?1:0.45), sx=cx+side*(22+o); if(j>j0) g.lineTo(X(sx),Y(sy)); else g.moveTo(X(sx),Y(sy)); } }
+    g.strokeStyle='rgba(120,200,255,0.55)'; g.lineWidth=13*k; g.stroke();
+    g.strokeStyle='#ffffff'; g.lineWidth=4.5*k; g.stroke();
   }
   g.restore();
 }
+// ★v411 トゲの伸び縮みを大きくし（頭の上のトゲの先が 約±20px。前は 約±8px）、下から上へ波が上がる（メラメラ）。描く回数は前と同じ
 // ★v379 紅白の剣 Lv5：体ごと包む金色のオーラ（_drawPlayerNB の体の座標＝足の裏が原点・上がマイナス・頭のてっぺん 約-60）。上ほど とがって ゆれる。面2枚＋ふち1本
 //   横はば 25（体の半分 約13＋腕・盾・剣より外へ出す。19 だと体にかくれて 頭の上のトゲしか見えなかった）。明るい背景（W10）でも見えるよう、外がわに オレンジのふち
 function _kohakuAura(g,t){
   g.save(); g.shadowBlur=0;
   var A=[['rgba(255,196,30,0.38)',1],['rgba(255,244,170,0.45)',0.72]];
   for(var c=0;c<2;c++){ var q=A[c][1]; g.fillStyle=A[c][0]; g.beginPath();
-    for(var i=0;i<=24;i++){ var a=-Math.PI/2+Math.PI*2*i/24, upk=Math.max(0,-Math.sin(a)), fl=0.85+0.15*Math.sin(t*0.6+i*2.3),
-      r=(i%2?0.9:1+(0.2+0.4*upk)*fl), x=Math.cos(a)*25*q*r, y=Math.min(2,-31+Math.sin(a)*36*q*r-(i%2?0:upk*9*fl*q));
+    for(var i=0;i<=24;i++){ var a=-Math.PI/2+Math.PI*2*i/24, upk=Math.max(0,-Math.sin(a)), fl=0.45+0.55*(0.5+0.5*Math.sin(t*0.22-i*0.95+c))*(0.75+0.25*Math.sin(t*0.83+i*1.9)),
+      r=(i%2?0.88:1+(0.2+0.65*upk)*fl), x=Math.cos(a)*25*q*r, y=Math.min(2,-31+Math.sin(a)*36*q*r-(i%2?0:upk*16*fl*q));
       if(i) g.lineTo(x,y); else g.moveTo(x,y); }
     g.closePath(); g.fill();
     if(!c){ g.strokeStyle='rgba(255,140,10,0.75)'; g.lineWidth=1.4; g.lineJoin='round'; g.stroke(); } }
