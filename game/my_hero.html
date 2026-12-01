@@ -307,6 +307,14 @@ html,body{width:100%;height:100%;background:#0d0d1a;display:flex;flex-direction:
 .loSec{color:#9fe4ff;font-size:12px;font-weight:bold;margin:0 0 4px;text-align:center;}
 .loNote{color:#8fa8c0;font-size:10.5px;line-height:1.5;text-align:center;margin-top:4px;}
 .loReset{color:#9fe4ff;font-size:11px;text-align:center;margin-top:6px;text-decoration:underline;cursor:pointer;}
+/* ★v413 紅白の剣のレベル欄（装備しているときだけ。枠で囲んで見落とさないように。Lvボタンはテスト版だけ） */
+.loKbox{margin:8px auto 0;max-width:300px;padding:7px 10px 8px;border:2px solid #ffcf5a;border-radius:12px;background:rgba(255,207,90,0.12);text-align:center;}
+.loKt{color:#ffe9a0;font-size:14px;font-weight:bold;}
+.loKn{color:#d8e4f0;font-size:11px;margin-top:2px;}
+.loKrow{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:6px;}
+.loKs{color:#8fa8c0;font-size:9px;white-space:nowrap;}
+.loKl{width:40px;flex-shrink:0;padding:7px 0;border-radius:10px;font-size:14px;font-weight:bold;color:#fff;background:rgba(255,255,255,0.15);cursor:pointer;}
+.loKl.on{background:#e0352f;box-shadow:0 0 0 2px #ffe44d;}
 .csSpark{position:absolute;pointer-events:none;font-size:13px;animation:csFloat 3.6s linear infinite;
   filter:drop-shadow(0 1px 2px rgba(0,0,0,0.55));}
 /* ★v209(①): ホーム画面のリッチ化（デザインは維持し演出のみ追加） */
@@ -5268,10 +5276,12 @@ function showLoadout(o){
     var h='';
     if(tab==='sword'||tab==='shield'){
       h+='<div class="loSec">'+(tab==='sword'?'剣':'盾')+'</div>'+tiles(tab);
-      if(tab==='sword' && ownedItems.indexOf('kohaku')>=0){   // ★v379 紅白の剣のレベル。テスト版なので 見た目の確認用に Lv を きりかえるボタンも
-        var nx=kohakuNext(); h+='<div class="loNote">🎀 紅白の剣 Lv'+kohakuLv()+'（倒した数 '+kohakuN()+'体・'+(nx||'最高レベル！')+'）</div>'
-          +'<div style="display:flex;gap:4px;justify-content:center;align-items:center;margin-top:3px"><span style="color:#8fa8c0;font-size:9px">テスト用</span>'
-          +KOHAKU_LV.map(function(L,i){ return '<span class="loKl" data-n="'+L.n+'" style="padding:3px 7px;border-radius:6px;font-size:10px;font-weight:bold;color:#fff;background:'+(kohakuLv()===i+1?'#e0352f':'rgba(255,255,255,0.15)')+'">Lv'+(i+1)+'</span>'; }).join('')+'</div>';
+      // ★v379 紅白の剣のレベル。★v413 紅白の剣を装備しているときだけ、枠で囲んで出す（ユーザー「ほかの剣でも出る」「下に地味にあって見落とす」）。
+      //   Lv を切りかえるボタン（倒した数を書きかえる）はテスト版だけ。前は本番でも出ていて、Lv5 で攻撃力がすぐ最大・Lv1 で倒した数が0に戻った
+      if(tab==='sword' && nowItem('sword').id==='kohaku'){
+        var nx=kohakuNext(), kl=kohakuLv(); h+='<div class="loKbox"><div class="loKt">🎀 紅白の剣 Lv'+kl+'</div><div class="loKn">倒した数 '+kohakuN()+'体・'+(nx||'最高レベル！')+'</div>'
+          +(TEST_MODE?'<div class="loKrow"><span class="loKs">テスト用</span>'+KOHAKU_LV.map(function(L,i){ return '<span class="loKl'+(kl===i+1?' on':'')+'" data-n="'+L.n+'">Lv'+(i+1)+'</span>'; }).join('')+'</div>':'')
+          +'</div>';
       }
     } else {
       var t=null; LO_TABS.forEach(function(x){ if(x.k===tab) t=x; });
