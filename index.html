@@ -1353,8 +1353,9 @@ function swordTip(){ return 12.4+47.05*swordSk()*(p.longT>0?1.89:1); }
 // ★v405 巨大化を「v403 までの主人公の5倍（約290px）」に（ユーザー「スキル獲得する時のサイズアップのやつは今のサイズの5倍とかがいいかも」→ 案を見て「OK」）。
 //   見た目だけ大きいと敵が足の間をすり抜けるので、巨大化の間は：ふつうの敵は大きな体に触れたら倒れる・ふつうの敵と弾からはダメージを受けない・剣の届く距離も体と同じ倍率。
 //   ボス（体当たり・火の玉・火炎放射）と穴はいつもどおり。長さは12秒のまま。giantBox()＝見た目の大きさの体（足元が基準）
-var GIANT_DRAW=5;
-function giantBox(){ var w=26*GIANT_DRAW, h=58*GIANT_DRAW; return {x:p.x+pw()/2-w/2, y:p.y+ph()-h, w:w, h:h}; }   // 見た目の体（1倍のとき 幅約26・高さ58）の5倍＝130×290
+// ★v412 5倍→4倍（約232px＝今の主人公の約2.7倍）。ユーザー「巨大化デカすぎひん？」→ 5・4・3.5・3倍の見本を見て「4倍で」
+var GIANT_DRAW=4;
+function giantBox(){ var w=26*GIANT_DRAW, h=58*GIANT_DRAW; return {x:p.x+pw()/2-w/2, y:p.y+ph()-h, w:w, h:h}; }   // 見た目の体（1倍のとき 幅約26・高さ58）の4倍＝104×232
 
 // ★v258 星の条件（SPEC §9-5 案C）。ここだけ触れば難易度が動く。
 //   ★2 = てきを STAR_KILL2 以上たおす、または コインを STAR_COIN 以上とる
@@ -10199,7 +10200,7 @@ function draw(){
   var sq=p.squash||0;
   var scaleX=1-sq*0.25, scaleY=1+sq*0.3;
   // ★巨大化強化：描画を1.6倍（足元基準）
-  var _giSc=(p.giantT>0)?GIANT_DRAW:HERO_K;   // ★v404 主人公1.5倍（足元基準）。★v405 巨大化は5倍
+  var _giSc=(p.giantT>0)?GIANT_DRAW:HERO_K;   // ★v404 主人公1.5倍（足元基準）。★v405 巨大化は5倍（★v412 4倍に）
   if(_giSc!==1){
     ctx.save();
     var _gfx=(p.x+pw()/2)-cam, _gfy=p.y+ph();
