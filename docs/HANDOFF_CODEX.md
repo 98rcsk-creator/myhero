@@ -35,10 +35,52 @@
 確認のあと、ユーザーの OK をもらって、この引継書と `AGENTS.md` を同じ作業ブランチから PR で main に入れた（ゲームのファイルは v414 のまま変えていない）。
 作業ブランチ `claude/my-hero-project-setup-hjvwof` は「念のため残す」（ユーザー指定）。
 
-### バージョンのタグ
-- `v378`〜`v414` のタグ37個は、もともと Claude Code の作業環境の中にだけあった（CLAUDE.md の運用で「タグは手元だけ」にしていた）
-- 2026-12-02、ユーザーの OK をもらって GitHub に push した。それより前の版（v377 以前）のタグは GitHub にない
-- 版の番号はコミットメッセージの先頭（`v414: …`）にも必ず書いてあるので、タグがない版も履歴から追える
+### バージョンのタグ（GitHub にはまだない）
+- `v378`〜`v414` のタグ37個は、Claude Code の作業環境の中にだけある（CLAUDE.md の運用で「タグは手元だけ」にしていた）。作業環境が終わると消える
+- 2026-12-02、ユーザーの OK をもらって push しようとしたが、**この作業環境の GitHub 接続は作業ブランチへの push しか通さず、断られた（HTTP 403）**。別の方法で回り込むことはしていない
+- 代わりに、タグとコミットの対応を下に残す。コミットはすべて main に入っている。Codex の環境か GitHub の画面で、このとおりに作り直せる
+- 版の番号はコミットメッセージの先頭（`v414: …`）にも必ず書いてあるので、タグがなくても履歴から追える
+
+```sh
+# リポジトリのいちばん上で実行してから git push origin --tags（ユーザーの確認をとってから）
+git tag v378 bef09fa07d7d
+git tag v379 a4cff9b075f5
+git tag v380 b470535a5da4
+git tag v381 2a1aedbd70b5
+git tag v382 6436aa8d3711
+git tag v383 7aeeb52fe87f
+git tag v384 a40d5ed023d5
+git tag v385 a5a92749bcab
+git tag v386 930e9285dd28
+git tag v387 39abc8882fce
+git tag v388 e14ea88bb41e
+git tag v389 d16c7140dfc1
+git tag v390 9d002d7e50c6
+git tag v391 b526416c3316
+git tag v392 6f16e06cdb00
+git tag v393 8f0ad7460605
+git tag v394 befb4761a6c8
+git tag v395 7a4159609a4c
+git tag v396 7ceab64bc501
+git tag v397 b1a07d3600ff
+git tag v398 ef96945a9f6c
+git tag v399 a6a516683f23
+git tag v400 16f5fd80abdc
+git tag v401 00fd4c6850fc
+git tag v402 7e364fce8b7b
+git tag v403 7797938b3aeb
+git tag v404 5392ad9dceea
+git tag v405 a3181ba2d637
+git tag v406 924d8e991869
+git tag v407 d6314617613b
+git tag v408 2cd75f3991d8
+git tag v409 29048cfc545e
+git tag v410 0708a0190221
+git tag v411 3d57c0b6712f
+git tag v412 4d7600cc9096
+git tag v413 d5cb4269ca34
+git tag v414 c9fd65edc17c
+```
 
 ### 公開のしくみ
 - **GitHub Pages**。`main` ブランチのルート直下の `index.html` が公開ページになる
@@ -244,7 +286,7 @@ Claude Code は Playwright の使い捨てスクリプトで確認していた�
 ### 決まったもの（2026-12-02 ユーザー）
 - **この引継書を GitHub に入れる**（main にマージ済み）
 - **`AGENTS.md`**：A 案。`AGENTS.md` には「読む順番」だけを書き、ルールの正本は `CLAUDE.md` のまま（中身を二重に持たない。CLAUDE.md §0-5）。B 案（`CLAUDE.md` を `AGENTS.md` に名前を変える）は採らなかった
-- **タグ**：`v378`〜`v414` を GitHub に push した
+- **タグ**：`v378`〜`v414` を GitHub に送る → この作業環境からは断られた（§1）。**まだ GitHub にない**。§1 の対応表で作り直す
 - **作業ブランチ** `claude/my-hero-project-setup-hjvwof`：念のため残す
 
 ### まだ決まっていないもの
