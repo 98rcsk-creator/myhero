@@ -2006,6 +2006,185 @@ var store=(function(){
     set:function(k,v){ k=PFX+k; if(ok){ try{ localStorage.setItem(k,v); return; }catch(e){} } mem[k]=v; }
   };
 })();
+// SAVE_BACKUP:BEGIN v415. Only explicit game keys in the current namespace are touched.
+var SAVE_BACKUP=(function(){
+  var keys=('yk_ach yk_best yk_bg yk_char yk_custom_col yk_custom_face yk_custom_id yk_custom_list yk_gold yk_kohaku_n yk_mig10 yk_mig39 yk_mig_dk yk_nogrant yk_outfit yk_owned yk_pcol yk_played yk_ranks yk_rec yk_seen_story yk_seen_tut yk_shield yk_skillLv yk_stars yk_stars_v1 yk_stats yk_sword yk_ta yk_ta3d_gold yk_ta_best yk_trim yk_unlocked ta3d_char ta3d_flags_500r ta3d_ghost_500r ta3d_tut2 ta3d_lv ta3d_rank_500r ta3d_sdtut ta3d_reset33 ta3d_rank_500r_bk33 ta3d_ghost_500r_bk33 tama_rec').split(' ');
+  var arrays=['yk_ach','yk_owned','yk_played','yk_ranks','yk_custom_list','ta3d_rank_500r','ta3d_rank_500r_bk33'];
+  var objects=['yk_custom_col','yk_pcol','yk_rec','yk_stars','yk_stars_v1','yk_stats','yk_ta_best','yk_trim','ta3d_flags_500r','ta3d_ghost_500r','ta3d_ghost_500r_bk33','tama_rec'];
+  var numbers=['yk_best','yk_gold','yk_kohaku_n','yk_skillLv','yk_ta3d_gold','yk_unlocked','ta3d_lv'];
+  var flags=['yk_mig10','yk_mig39','yk_mig_dk','yk_nogrant','yk_seen_story','yk_seen_tut','yk_ta','ta3d_tut2','ta3d_sdtut','ta3d_reset33'];
+  var limit=8*1024*1024, prefix=TEST_MODE?'tk_':'', mode=TEST_MODE?'test':'production';
+  var pending=null, busy=false, restored=false, revision=0, shareFailed=false;
+  function fail(msg){ throw new Error(msg||'バックアップの内容を確認できません。元のセーブは変更していません。'); }
+  function obj(v){ return !!v && typeof v==='object' && !Array.isArray(v); }
+  function id(v){ return typeof v==='string' && /^[A-Za-z0-9_-]{1,80}$/.test(v) && !/^(?:__proto__|constructor|prototype)$/.test(v); }
+  function face(v){ return typeof v==='string' && v.length<1500000 && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v); }
+  function colors(v){
+    if(v===null) return;
+    if(!obj(v)) fail();
+    Object.keys(v).forEach(function(k){ if(['body','leg','boot','acc','trim'].indexOf(k)<0) fail(); var x=v[k]; if(x==null || x==='') return; if(typeof x!=='string' || !(k==='trim'?/^#(?:[0-9a-f]{3}|[0-9a-f]{6})(?:\|[A-Za-z0-9_-]{1,80})?$/i:/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i).test(x)) fail(); });
+  }
+  function tree(v,depth,budget){
+    if(depth>16 || --budget.n<0) fail();
+    if(v===null || typeof v==='boolean') return;
+    if(typeof v==='number'){ if(!isFinite(v) || Math.abs(v)>Number.MAX_SAFE_INTEGER) fail(); return; }
+    if(typeof v==='string'){ if(v.length>1500000 || /[<>]/.test(v)) fail(); return; }
+    if(typeof v!=='object') fail();
+    Object.keys(v).forEach(function(k){ if(!id(k)) fail(); tree(v[k],depth+1,budget); });
+  }
+  function checkValue(k,s){
+    if(typeof s!=='string' || s.length>limit) fail();
+    if(numbers.indexOf(k)>=0){ if(!/^\d{1,16}$/.test(s) || +s>Number.MAX_SAFE_INTEGER) fail(); if(k==='ta3d_lv' && +s>3) fail(); return; }
+    if(flags.indexOf(k)>=0){ if(s!=='' && s!=='0' && s!=='1') fail(); return; }
+    if(k==='yk_custom_face'){ if(s && !face(s)) fail(); return; }
+    if(arrays.indexOf(k)<0 && objects.indexOf(k)<0){ if(s && !id(s)) fail(); return; }
+    if(k==='yk_custom_col' && !s) return;
+    var v; try{ v=JSON.parse(s); }catch(e){ fail(); }
+    tree(v,0,{n:200000});
+    if(arrays.indexOf(k)>=0){ if(!Array.isArray(v)) fail(); }
+    else if(!obj(v) && !(k==='yk_custom_col' && v===null)) fail();
+    if(k==='yk_custom_list'){
+      if(v.length>5) fail();
+      var ids={}; v.forEach(function(h){ if(!obj(h) || !id(h.id) || ids[h.id] || typeof h.name!=='string' || h.name.length>120 || !face(h.face)) fail(); ids[h.id]=1; if(h.col!=null) colors(h.col); });
+    }
+    if(k==='yk_owned' || k==='yk_ach' || k==='yk_played'){ v.forEach(function(x){ if(!id(x)) fail(); }); }
+    if(k==='yk_ranks'){ v.forEach(function(r){ if(!obj(r) || typeof r.score!=='number' || typeof r.level!=='number' || !id(r.char)) fail(); }); }
+    if(k==='yk_rec'){
+      if(v.v!==1 || typeof v.since!=='number' || !obj(v.h)) fail();
+      Object.keys(v.h).forEach(function(h){ var r=v.h[h]; if(!obj(r) || typeof r.n!=='string' || !Array.isArray(r.ev) || r.ev.length>400) fail(); r.ev.forEach(function(e){ if(!obj(e) || !id(e.k) || typeof e.t!=='number') fail(); }); });
+    }
+    if(k==='yk_custom_col') colors(v);
+    if(k==='yk_pcol'){ Object.keys(v).forEach(function(c){ colors(v[c]); }); }
+    if(k==='yk_trim'){ Object.keys(v).forEach(function(c){ colors({trim:v[c]}); }); }
+    if(k==='yk_stats' || k==='yk_stars' || k==='yk_stars_v1' || k==='yk_ta_best'){ Object.keys(v).forEach(function(n){ if(typeof v[n]!=='number' || v[n]<0) fail(); }); }
+    if(k==='ta3d_flags_500r' && v.items!=null){ if(!Array.isArray(v.items) || v.items.some(function(x){return x!=='kohaku' && x!=='medalshield';})) fail(); }
+    if(k==='ta3d_ghost_500r' || k==='ta3d_ghost_500r_bk33'){ if(!Array.isArray(v.d) || v.d.length%2 || v.d.some(function(x){return typeof x!=='number';}) || typeof v.t!=='number') fail(); }
+    if(k==='tama_rec' && (v.v!==2 || typeof v.best!=='number' || typeof v.play!=='number' || typeof v.win!=='number')) fail();
+  }
+  function checksum(b){
+    var s=JSON.stringify([b.format,b.version,b.gameVersion,b.mode,b.createdAt,Object.keys(b.data).sort().map(function(k){return [k,b.data[k]];})]), h=2166136261;
+    for(var i=0;i<s.length;i++){ h=Math.imul(h^s.charCodeAt(i),16777619)>>>0; }
+    return ('00000000'+h.toString(16)).slice(-8);
+  }
+  function parse(text){
+    if(typeof text!=='string' || text.length>limit) fail('ファイルが大きすぎます。8MB以下のバックアップを選んでください。');
+    var b; try{ b=JSON.parse(text); }catch(e){ fail('My HEROのバックアップファイルを選んでください。'); }
+    if(!obj(b) || b.format!=='MyHERO.save' || b.version!==1 || !Number.isInteger(b.gameVersion) || b.gameVersion<415 || !obj(b.data)) fail();
+    if(b.gameVersion>415) fail('新しい版で保存されたファイルです。ゲームを最新版にしてから復元してください。');
+    if(b.mode!==mode) fail('本番とテスト版のバックアップは混ぜられません。同じ版で保存したファイルを選んでください。');
+    if(typeof b.createdAt!=='string' || !/^\d{4}-\d\d-\d\dT/.test(b.createdAt) || !isFinite(Date.parse(b.createdAt))) fail();
+    var names=Object.keys(b.data); if(!names.length || names.length>keys.length) fail();
+    names.forEach(function(k){ if(keys.indexOf(k)<0) fail(); checkValue(k,b.data[k]); });
+    if(typeof b.checksum!=='string' || b.checksum!==checksum(b)) fail('ファイルが壊れているか、内容が変更されています。保存し直したファイルを選んでください。');
+    return b;
+  }
+  function capture(){
+    var data={};
+    try{ keys.forEach(function(k){ var v=localStorage.getItem(prefix+k); if(v!==null) data[k]=v; }); }catch(e){ fail('このブラウザではセーブを読み出せません。Safariなどで同じゲームを開いてください。'); }
+    var b={format:'MyHERO.save',version:1,gameVersion:415,mode:mode,createdAt:new Date().toISOString(),data:data};
+    b.checksum=checksum(b); var text=JSON.stringify(b);
+    if(new Blob([text]).size>limit) fail('セーブが8MBを超えています。今のセーブは変更していません。');
+    return parse(text);
+  }
+  function restore(b){
+    b=parse(JSON.stringify(b));
+    var before={}, migration, probe=prefix+'yk_backup_probe_v415', probeOld;
+    try{ keys.forEach(function(k){ before[k]=localStorage.getItem(prefix+k); }); migration=localStorage.getItem('ta3d_mig39'); probeOld=localStorage.getItem(probe); }
+    catch(e){ fail('保存先を読み出せないため復元できません。元のセーブは変更していません。'); }
+    try{
+      localStorage.setItem(probe,'1'); if(localStorage.getItem(probe)!=='1') throw new Error('storage unavailable');
+      if(probeOld===null) localStorage.removeItem(probe); else localStorage.setItem(probe,probeOld);
+    }catch(e){
+      try{ if(probeOld===null) localStorage.removeItem(probe); else localStorage.setItem(probe,probeOld); }catch(ignore){}
+      fail('保存容量やブラウザの制限により復元できません。元のセーブは変更していません。');
+    }
+    try{
+      keys.forEach(function(k){ localStorage.removeItem(prefix+k); });
+      Object.keys(b.data).forEach(function(k){ localStorage.setItem(prefix+k,b.data[k]); });
+      // Keep restored sports records out of the old production-to-test migration.
+      localStorage.setItem('ta3d_mig39','1');
+      keys.forEach(function(k){ var want=Object.prototype.hasOwnProperty.call(b.data,k)?b.data[k]:null; if(localStorage.getItem(prefix+k)!==want) throw new Error('write check'); });
+      if(localStorage.getItem('ta3d_mig39')!=='1') throw new Error('migration check');
+    }catch(e){
+      try{
+        keys.forEach(function(k){ localStorage.removeItem(prefix+k); });
+        keys.forEach(function(k){ if(before[k]!==null) localStorage.setItem(prefix+k,before[k]); });
+        if(migration===null) localStorage.removeItem('ta3d_mig39'); else localStorage.setItem('ta3d_mig39',migration);
+        keys.forEach(function(k){ if(localStorage.getItem(prefix+k)!==before[k]) throw new Error('rollback check'); });
+        if(localStorage.getItem('ta3d_mig39')!==migration) throw new Error('migration rollback check');
+      }catch(rollbackError){ var fatal=new Error('復元と元のセーブへの復旧に失敗しました。ほかの操作はせず、保存しておいたバックアップを使ってください。'); fatal.backupFatal=true; throw fatal; }
+      fail('保存容量不足などで復元できませんでした。元のセーブに戻しました。空き容量を確認してください。');
+    }
+  }
+  function status(text){ var el=document.getElementById('mhBackupStatus'); if(el) el.textContent=text; }
+  function download(){
+    if(busy || restored) return;
+    try{
+      var b=capture(), text=JSON.stringify(b), date=b.createdAt.replace(/[-:]/g,'').slice(0,15), name='myhero-save-'+date+'-'+mode+'.json', blob=new Blob([text],{type:'application/json'});
+      if(!shareFailed && typeof File==='function' && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
+        var file=new File([blob],name,{type:'application/json'});
+        if(navigator.canShare({files:[file]})){
+          busy=true; status('共有メニューの「ファイルに保存」から、保存先を選んでください。');
+          navigator.share({files:[file],title:'My HERO セーブバックアップ'}).then(function(){ busy=false; status('保存先にファイルがあることを確認してください。'); },function(e){ busy=false; if(e && e.name==='AbortError') status('保存をキャンセルしました。セーブは変更していません。'); else{ shareFailed=true; status('共有できませんでした。もう一度「バックアップを保存」を押すと、ダウンロードで試します。'); } });
+          return;
+        }
+      }
+      var url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(url);},60000);
+      status('保存を開始しました。ダウンロード先にファイルがあることを確認してください。');
+    }catch(e){ status(e.message); }
+  }
+  function choose(file,token){
+    if(!file || busy || restored) return;
+    pending=null;
+    if(!file.size || file.size>limit){ open(); status('8MB以下のMy HEROバックアップを選んでください。'); return; }
+    busy=true; status('ファイルを確認しています。');
+    var reader=new FileReader();
+    reader.onload=function(){ busy=false; if(token!==revision || gs!=='backup') return; try{ pending=parse(reader.result); open(true); }catch(e){ open(); status(e.message); } };
+    reader.onerror=function(){ busy=false; if(token===revision){ open(); status('ファイルを読み込めませんでした。元のセーブは変更していません。'); } };
+    reader.readAsText(file);
+  }
+  function open(keep){
+    if(!keep) pending=null;
+    revision++; gs='backup';
+    var s='<div style="width:320px;max-width:92%;display:flex;flex-direction:column;gap:12px;padding:12px 0 20px;text-align:left">'
+      +'<div class="uiTitle" style="font-size:20px;margin:0;text-align:center">セーブの保存・引き継ぎ</div>'
+      +'<div style="color:#ffe44d;font-size:13px;text-align:center">'+(TEST_MODE?'テスト版のセーブ':'本番のセーブ')+'</div>'
+      +'<div style="color:#dfeeff;font-size:13px;line-height:1.7">ヒーロー・装備・進行状況・大運動会の記録を1ファイルで保存します。冒険の途中位置は保存されません。</div>'
+      +'<button id="mhBackupSave" type="button" class="uiBtn go" style="width:100%;min-height:44px;font-size:15px">バックアップを保存</button>'
+      +'<button id="mhBackupPick" type="button" class="uiBtn info" style="width:100%;min-height:44px;font-size:15px">バックアップから復元</button>'
+      +'<input id="mhBackupFile" type="file" accept=".json,application/json" style="display:none">'
+      +'<div style="color:#b4c6dc;font-size:12px;line-height:1.7">顔画像やヒーロー名も含まれます。他人には渡さず、「ファイル」や自分のクラウドに保管してください。自動同期ではありません。</div>';
+    if(pending){
+      var count=0; try{ count=JSON.parse(pending.data.yk_custom_list||'[]').length; }catch(e){}
+      s+='<div style="border-top:1px solid #66829b;padding-top:10px;color:#fff;font-size:13px;line-height:1.8">保存日時：'+_escHtml(new Date(pending.createdAt).toLocaleString())+'<br>マイヒーロー：'+count+'人<br>所持金：'+_escHtml(pending.data.yk_gold||'0')+'G<br><b style="color:#ffd47c">今のセーブを置き換えます。先に今のバックアップを保存し、ほかのゲームのタブは閉じてください。</b></div>'
+        +'<label style="color:#fff;font-size:13px;line-height:1.7"><input id="mhBackupAgree" type="checkbox"> 今のセーブを保存し、置き換えを確認しました</label>'
+        +'<button id="mhBackupApply" type="button" class="uiBtn go" style="width:100%;min-height:44px;font-size:15px" disabled>このデータで復元する</button>'
+        +'<button id="mhBackupCancel" type="button" class="uiBtn info" style="width:100%;min-height:44px;font-size:14px">復元をやめる</button>';
+    }
+    s+='<div id="mhBackupStatus" role="status" aria-live="polite" style="color:#ffe29b;font-size:13px;line-height:1.7;overflow-wrap:anywhere"></div>'
+      +'<button id="mhBackupBack" type="button" class="uiBtn info" style="width:100%;min-height:44px;font-size:14px">記録に戻る</button></div>';
+    ov.className='scrollable opaque'; ov.innerHTML=s; ov.style.display='flex'; ov.scrollTop=0;
+    var input=document.getElementById('mhBackupFile'), token=revision;
+    _csTap(document.getElementById('mhBackupSave'),download);
+    _csTap(document.getElementById('mhBackupPick'),function(){ if(!busy && !restored) input.click(); });
+    input.addEventListener('change',function(){ choose(input.files && input.files[0],token); input.value=''; });
+    _csTap(document.getElementById('mhBackupBack'),function(){ if(!busy && !restored){ pending=null; revision++; showRecords(); } });
+    _csTap(document.getElementById('mhBackupCancel'),function(){ if(!busy && !restored) open(); });
+    var agree=document.getElementById('mhBackupAgree'), apply=document.getElementById('mhBackupApply');
+    if(agree) agree.addEventListener('change',function(){ apply.disabled=!agree.checked; });
+    _csTap(apply,function(){
+      if(busy || restored || !pending || !agree.checked) return;
+      busy=true;
+      try{
+        restore(pending); restored=true; pending=null;
+        ov.innerHTML='<div style="max-width:92%;width:320px;color:#fff;text-align:center;line-height:1.8">復元しました。新しいセーブで再開するため、読み込み直してください。<button id="mhBackupReload" type="button" class="uiBtn go" style="width:100%;min-height:44px;margin-top:16px">読み込み直して続ける</button></div>';
+        _csTap(document.getElementById('mhBackupReload'),function(){location.reload();});
+      }catch(e){ busy=false; if(e.backupFatal){ restored=true; ov.textContent=e.message; }else status(e.message); }
+    });
+  }
+  return {open:open,capture:capture,parse:parse,restore:restore};
+})();
+// SAVE_BACKUP:END
 var bestScore=parseInt(store.get('yk_best')||'0',10)||0; // ハイスコア
 // ランキング（上位5件）: [{score, char, level, date}]
 var rankings=(function(){
@@ -10552,7 +10731,7 @@ ov.addEventListener('touchstart',function(e){
   else if(gs==='skillpick'){ /* スキル選択ボタンで管理 */ }
   else if(gs==='stageclear'){ /* クリア画面はボタンで管理＝ボタン外タップは無効（誤タップでホームに飛ばない） */ }
   else if(gs==='taready'){ /* ★v367 タイムアタックのスタート前の画面はボタンで管理（ここで doStart すると画面が作り直されてボタンが効かない） */ }
-  else if(gs==='records'||gs==='guide'){ /* ★v368・v369 冒険の記録・攻略チャットはボタンで管理（文字を入力する所もある） */ }
+  else if(gs==='records'||gs==='guide'||gs==='backup'){ /* 記録・攻略チャット・セーブ管理はボタンで管理 */ }
   else if(gs!=='play'){doStart();}
 },{passive:false});
 // ★チュートリアル：タップ＝次へ / 右スワイプ＝前へ / 左スワイプ＝次へ
@@ -10582,7 +10761,7 @@ ov.addEventListener('click',function(e){
   else if(gs==='skillpick'){ /* スキル選択ボタンで管理 */ }
   else if(gs==='stageclear'){ /* クリア画面はボタンで管理＝ボタン外タップは無効（誤タップでホームに飛ばない） */ }
   else if(gs==='taready'){ /* ★v367 タイムアタックのスタート前の画面はボタンで管理（ここで doStart すると画面が作り直されてボタンが効かない） */ }
-  else if(gs==='records'||gs==='guide'){ /* ★v368・v369 冒険の記録・攻略チャットはボタンで管理（文字を入力する所もある） */ }
+  else if(gs==='records'||gs==='guide'||gs==='backup'){ /* 記録・攻略チャット・セーブ管理はボタンで管理 */ }
   else if(gs!=='play'){doStart();}
 });
 
@@ -11592,6 +11771,7 @@ function showRecords(sel){
     if(!shown) s+='<div style="color:#dfeeff;font-size:13px;padding:12px 2px">まだないよ。冒険に出かけよう！</div>';
   }
   s+='<div style="color:#8fa6bd;font-size:11px;line-height:1.7;margin-top:16px;padding:0 2px">記録は '+recFmt(_rec.since)+'から。<br>それより前は日時がわからないので載せていないよ。</div>';
+  s+='<button id="mhBackupOpen" type="button" class="uiBtn info" style="width:100%;min-height:44px;margin:18px auto 0;font-size:14px">セーブの保存・引き継ぎ</button>';
   s+='<div id="recBack" class="uiBtn info" style="width:200px;margin:22px auto 0">◀ ホームに戻る</div>';
   if(TEST_MODE){ var ng=(store.get('yk_nogrant')==='1');   // テスト版：持ち物を全部もらった状態だと、ショップで買えない＝アイテムの記録を確かめられないので
     //   ★v373 ふつうのボタンと同じ見た目だった（しかも文字が はみ出していた）→ いちばん下に、点線の小さい文字で（テストの道具だと分かるように）
@@ -11602,6 +11782,7 @@ function showRecords(sel){
   setTimeout(function(){
     ov.querySelectorAll('.recHero').forEach(function(el){ _csTap(el,function(){ showRecords(el.dataset.id); }); });
     _csTap(document.getElementById('recBack'),function(){ gs='title'; showTitleScreen(); });
+    _csTap(document.getElementById('mhBackupOpen'),function(){ SAVE_BACKUP.open(); });
     var rt=document.getElementById('recTest');
     if(rt){ var armed=false; _csTap(rt,function(){
       if(!armed){ armed=true; rt.textContent='⚠ もう一度押すと実行（テスト版のセーブだけ）'; rt.style.color='#ffd24a'; rt.style.borderColor='#ffd24a'; return; }
