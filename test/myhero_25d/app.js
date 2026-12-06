@@ -1,15 +1,16 @@
 import * as THREE from '../myhero_3d/vendor/three.module.js';
 import { GLTFLoader } from '../myhero_3d/vendor/GLTFLoader.js';
 import { RULES, TERRAIN, COINS, createRun, advance, surfaceBelow, hitWithSword } from './physics.js?v=1';
+import { sampleMotion } from './motion.js?v=1';
 
 let snapshot = { ready: false };
 export function readState() { return JSON.parse(JSON.stringify(snapshot)); }
 
 export async function start() {
   const canvas = document.getElementById('world');
-  const context = canvas.getContext('webgl2', { alpha: true, antialias: false, powerPreference: 'low-power' });
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'low-power' });
   if (!context) throw new Error('WebGL2 is unavailable');
-  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
@@ -22,6 +23,7 @@ export async function start() {
   scene.add(sunlight);
   let stopped = false, lowQuality = false, run = createRun();
   let last = 0, accumulator = 0, phase = 0, sampleTime = 0, sampleFrames = 0, fps = 0;
+  let heading = Math.PI / 2, landingAge = 1;
   const keys = new Set(), pointers = new Map();
   const pending = { jump: false, attack: false };
   const cover = document.getElementById('cover');
@@ -127,18 +129,18 @@ export async function start() {
   });
 
   let watchdog;
-  const gltf = await Promise.race([
-    new GLTFLoader().loadAsync('myhero_25d/cast_rubert_normal_v1.glb'),
+  const [oldCast, gltf] = await Promise.race([
+    Promise.all([new GLTFLoader().loadAsync('myhero_25d/cast_rubert_normal_v1.glb'), new GLTFLoader().loadAsync('myhero_25d/rubert_quality_v2.glb')]),
     new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error('Model load timed out')), 25000); }),
   ]).finally(() => clearTimeout(watchdog));
   if (stopped) return;
-  const enemyModel = gltf.scene.getObjectByName('EnemyRoot');
+  const enemyModel = oldCast.scene.getObjectByName('EnemyRoot');
   if (!enemyModel) throw new Error('Missing normal enemy model');
   enemy.add(enemyModel);
   const avatar = new THREE.Group(), visual = gltf.scene;
   avatar.add(visual); scene.add(avatar);
   const pivots = {};
-  for (const name of ['Arm_L', 'Arm_R', 'Leg_L', 'Leg_R']) {
+  for (const name of ['Arm_L', 'Arm_R', 'Leg_L', 'Leg_R', 'Knee_L', 'Knee_R', 'Foot_L', 'Foot_R', 'UpperBody']) {
     const node = visual.getObjectByName(name);
     if (!node) throw new Error('Missing Blender pivot ' + name);
     pivots[name] = { node, base: node.quaternion.clone() };
@@ -147,6 +149,11 @@ export async function start() {
   const head = visual.getObjectByName('Head');
   if (!head) throw new Error('Missing Rubert head');
   const headBase = head.quaternion.clone();
+  visual.traverse(node => {
+    if (node.isMesh && node.material.name === 'OriginalHeadArtwork') {
+      node.material = new THREE.MeshBasicMaterial({ map: node.material.map, alphaTest: .35, side: THREE.DoubleSide });
+    }
+  });
   if (!sword) throw new Error('Missing Blender sword');
   // Face the blade along the travel axis instead of beside the narrow lane.
   sword.quaternion.identity();
@@ -162,7 +169,7 @@ export async function start() {
 
   function resize() {
     const width = Math.max(1, window.innerWidth), height = Math.max(1, window.innerHeight);
-    renderer.setPixelRatio(lowQuality ? 0.85 : Math.min(window.devicePixelRatio || 1, 1.25));
+    renderer.setPixelRatio(lowQuality ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(width, height, false);
     camera.aspect = width / height; camera.updateProjectionMatrix();
   }
@@ -204,29 +211,28 @@ export async function start() {
     resize();
   });
   function restart() {
-    clearInput(); run = createRun(); accumulator = 0; phase = 0; last = 0;
+    clearInput(); run = createRun(); accumulator = 0; phase = 0; last = 0; landingAge = 1; heading = Math.PI / 2;
     result.hidden = true; updateHud();
   }
   document.getElementById('reset').addEventListener('click', restart);
   document.getElementById('again').addEventListener('click', () => { restart(); document.getElementById('right').focus({ preventScroll: true }); });
 
   function pose() {
-    const moving = run.status === 'playing' ? Math.min(1, Math.abs(run.vx) / RULES.speed) : 0;
-    avatar.position.set(run.x, run.y, 0); avatar.rotation.y = run.facing * Math.PI / 2;
+    const motion = sampleMotion(run, phase, landingAge);
+    avatar.position.set(run.x, run.y, 0); avatar.rotation.y = heading;
     avatar.visible = run.invulnerable <= 0 || Math.floor(run.invulnerable * 12) % 2 === 0;
-    visual.position.y = run.grounded ? Math.abs(Math.sin(phase)) * 0.025 * moving : 0;
-    const progress = 1 - run.attackTime / RULES.attackDuration;
-    const swing = run.attackTime <= 0 ? 0 : progress < 0.22 ? -Math.sin(progress / 0.22 * Math.PI / 2) * 1.5
-      : progress < 0.78 ? -1.5 + (progress - 0.22) / 0.56 * 2.35 : 0.85 * (1 - (progress - 0.78) / 0.22);
+    visual.position.y = motion.bob;
     const angles = {
-      Leg_L: Math.sin(phase) * 0.57 * moving, Leg_R: -Math.sin(phase) * 0.57 * moving,
-      Arm_L: -Math.sin(phase) * 0.48 * moving + (run.grounded ? 0 : -0.45),
-      Arm_R: run.attackTime > 0 ? swing : Math.sin(phase) * 0.32 * moving,
+      Leg_L: motion.legs.L.hip, Leg_R: motion.legs.R.hip,
+      Knee_L: motion.legs.L.knee, Knee_R: motion.legs.R.knee,
+      Foot_L: motion.legs.L.foot, Foot_R: motion.legs.R.foot,
+      Arm_L: motion.leftArm, Arm_R: motion.rightArm, UpperBody: motion.lean,
     };
     for (const name of Object.keys(pivots)) {
       const p = pivots[name]; p.node.quaternion.copy(p.base).multiply(rotation.setFromAxisAngle(xAxis, angles[name]));
     }
-    head.quaternion.copy(headBase).multiply(rotation.setFromAxisAngle(yAxis, -run.facing * (Math.PI / 2 - 0.55)));
+    pivots.UpperBody.node.quaternion.multiply(rotation.setFromAxisAngle(yAxis, motion.twist));
+    head.quaternion.copy(headBase).multiply(rotation.setFromAxisAngle(yAxis, run.facing * .18 - heading));
     const floor = surfaceBelow(run.x, run.y);
     shadow.visible = floor !== null && run.y >= floor;
     shadow.position.set(run.x, (floor || 0) + 0.025, 0);
@@ -258,7 +264,7 @@ export async function start() {
     }
   }
   function paint() {
-    const span = Math.max(9.5, camera.aspect * 8);
+    const span = Math.max(7.8, camera.aspect * 7.5);
     const distance = span / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect);
     const targetX = Math.max(2.2, Math.min(27, run.x + 2.2));
     look.set(targetX, 1.15, 0);
@@ -268,7 +274,7 @@ export async function start() {
     enemy.rotation.z = Math.sin(run.time * 6) * 0.035;
     coinMeshes.forEach((mesh, i) => { mesh.visible = !run.coins[i]; mesh.rotation.y = run.time * 2; });
     renderer.render(scene, camera);
-    snapshot = { ready: !stopped, ...run, model: 'rubert-normal-v1', lowQuality, fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    snapshot = { ready: !stopped, ...run, model: 'rubert-quality-v2', heading, lowQuality, fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   }
   function frame(time) {
     if (stopped || document.hidden) { last = 0; return; }
@@ -276,9 +282,16 @@ export async function start() {
     accumulator += Math.min(0.1, elapsed);
     while (accumulator >= RULES.step) {
       const move = (held('right') || keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (held('left') || keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+      const previousX = run.x, wasGrounded = run.grounded;
       advance(run, { move, jump: pending.jump, attack: pending.attack });
       pending.jump = false; pending.attack = false;
-      if (run.status === 'playing') phase += RULES.step * 11 * Math.min(1, Math.abs(run.vx) / RULES.speed);
+      if (run.status === 'playing') {
+        phase += Math.abs(run.x - previousX) / 1.2 * Math.PI * 2;
+        landingAge = !wasGrounded && run.grounded ? 0 : landingAge + RULES.step;
+        const target = run.facing * Math.PI / 2;
+        const difference = Math.atan2(Math.sin(target-heading), Math.cos(target-heading));
+        heading += difference * (1-Math.exp(-18*RULES.step));
+      }
       pose(); swordHit(); accumulator -= RULES.step;
     }
     updateHud(); paint(); sampleFrames++; sampleTime += elapsed;
@@ -291,6 +304,6 @@ export async function start() {
   function safeFrame(time) { try { frame(time); } catch (error) { fail(error); } }
   window.addEventListener('pagehide', () => { clearInput(); renderer.setAnimationLoop(null); });
   window.addEventListener('pageshow', () => { if (!stopped) { last = 0; accumulator = 0; renderer.setAnimationLoop(safeFrame); } });
-  pose(); updateHud(); paint(); cover.hidden = true;
+  pose(); updateHud(); paint(); document.getElementById('stats').textContent = '3D表示中'; cover.hidden = true;
   renderer.setAnimationLoop(safeFrame);
 }
