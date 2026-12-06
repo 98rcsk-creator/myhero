@@ -15,6 +15,7 @@ footer{color:#f7fae9;text-shadow:0 1px 3px #173d2b,0 -1px 2px #173d2b}
 .direction-row button.pressed{background:#d6e2b2;transform:translateY(3px);box-shadow:0 2px 0 #7b9e82}
 .action-row button.pressed{transform:translateY(3px);filter:brightness(.94)}
 .action-side>p{font-size:10px;margin-bottom:9px}
+.move-side>p,.action-side>p{color:#f7fae9;text-shadow:0 1px 3px #173d2b,0 -1px 2px #173d2b}
 #result{position:absolute;inset:0;z-index:9;background:#e8f3e9f5;display:grid;place-items:center;padding:26px;text-align:center}
 #result>div{max-width:330px}
 #result h2{font-size:27px;margin:14px 0}
