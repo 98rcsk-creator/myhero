@@ -12,7 +12,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0xd9bfa7, 2.3));
 const key = new THREE.DirectionalLight(0xffedda, 2.5); key.position.set(-3, 4, 5); scene.add(key);
 const fill=new THREE.DirectionalLight(0xe9f2ff,1.1);fill.position.set(4,2,3);scene.add(fill);
 const rim=new THREE.DirectionalLight(0xffd7a5,1.2);rim.position.set(-2,4,-3);scene.add(rim);
-const gltf = await new GLTFLoader().loadAsync('myhero_25d/rubert_sculpt_v3.glb');
+const gltf = await new GLTFLoader().loadAsync('myhero_25d/rubert_sculpt_v3.glb?v=5a');
 const head = gltf.scene.getObjectByName('HeroRoot');scene.add(gltf.scene);
 head.getObjectByName('Sword').visible=false;
 const joints={};
