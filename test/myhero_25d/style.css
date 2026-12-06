@@ -1,4 +1,5 @@
 :root{--ink:#204334;--muted:#466d5f;--paper:#f7fae9;--line:#b9ccae;--gold:#f2bc4d}
+html,body{background:linear-gradient(#4aa8ee 0%,#7fc8f5 55%,#d6f0ff 100%)}
 .eyebrow{font-size:10px;letter-spacing:1.5px}
 h1 span{font-size:12px;margin-left:6px;padding-left:7px}
 .subtitle{font-size:11px}
@@ -6,7 +7,8 @@ h1 span{font-size:12px;margin-left:6px;padding-left:7px}
 .run-info{position:absolute;left:18px;right:18px;top:calc(100px + env(safe-area-inset-top));display:flex;justify-content:space-between;font:700 12px Georgia,serif;border-top:1px solid #416b5a40;padding-top:9px;pointer-events:none}
 .tools{top:calc(139px + env(safe-area-inset-top));gap:7px}
 .tools button{min-height:40px;font-size:11px;padding:0 10px}
-.hint{padding:0 16px;font-size:12px;color:#204334}
+.hint{padding:0 16px;font-size:12px;color:#f7fae9;text-shadow:0 1px 3px #173d2b,0 -1px 2px #173d2b}
+footer{color:#f7fae9;text-shadow:0 1px 3px #173d2b,0 -1px 2px #173d2b}
 .controls{left:16px;right:16px}
 .direction-row{display:flex;gap:8px;pointer-events:auto}
 .direction-row button{width:57px;height:66px;border:2px solid #fff5d6;border-radius:18px;background:#f7fae9e8;box-shadow:0 5px 0 #7b9e82;font-size:20px;touch-action:none}

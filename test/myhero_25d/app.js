@@ -14,7 +14,7 @@ export async function start() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xb6deda, 24, 68);
+  scene.fog = new THREE.Fog(0xd6f0ff, 33, 88);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 110);
   scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x5d7451, 2.5));
   const sunlight = new THREE.DirectionalLight(0xffefca, 2.5);
@@ -50,8 +50,8 @@ export async function start() {
     mesh.position.set(x, y, z); mesh.scale.set(w, h, d); parent.add(mesh);
     return mesh;
   }
-  function instances(color, entries) {
-    const mesh = new THREE.InstancedMesh(cube, mat(color), entries.length);
+  function instances(color, entries, geometry = cube) {
+    const mesh = new THREE.InstancedMesh(geometry, mat(color), entries.length);
     const dummy = new THREE.Object3D();
     entries.forEach((v, i) => {
       dummy.position.set(v[0], v[1], v[2]); dummy.scale.set(v[3], v[4], v[5]);
@@ -61,38 +61,52 @@ export async function start() {
     return mesh;
   }
 
-  block(15, -2.5, -10, 100, 0.15, 55, 0x72b4bc);
+  // Palette and rounded silhouettes follow bgGrass / hillStrip / treeStrip.
+  const round = new THREE.SphereGeometry(1, 12, 8);
+  const trunk = new THREE.CylinderGeometry(0.8, 1, 1, 7);
+  block(15, -0.4, -18, 100, 0.2, 28, 0x5aa83e);
   for (const ground of TERRAIN) {
     const width = ground.right - ground.left, x = (ground.left + ground.right) / 2;
     if (ground.top === 0) {
-      block(x, -1.15, 0, width, 2.1, 3.6, 0xa38a63);
-      block(x, -0.1, 0, width, 0.2, 3.8, 0x8caf60);
-      block(x, 0.008, 0, width, 0.016, 1.6, 0xd8c794);
+      block(x, -1.15, 0, width, 2.1, 3.6, 0x2d6a4f);
+      block(x, -1.7, 0.015, width, 1, 3.61, 0x1a4030);
+      block(x, -0.1, 0, width, 0.2, 3.8, 0x52b788);
+      block(x, 0.008, 0, width, 0.016, 1.6, 0x6dd89e);
     } else {
-      block(x, ground.top / 2, 0, width, ground.top, 2.5, 0xb4a17e);
-      block(x, ground.top - 0.04, 0, width, 0.08, 2.6, 0x97b46c);
+      block(x, ground.top / 2, 0, width, ground.top, 2.5, 0x2d6a4f);
+      block(x, ground.top - 0.04, 0, width, 0.08, 2.6, 0x52b788);
     }
   }
-  const grass = [], pebbles = [], trunks = [], crowns = [], crownTips = [];
+  const grass = [], pebbles = [], trunks = [], crowns = [], crownTips = [], bushes = [];
   for (let i = -2; i < 33; i += 0.9) {
     if (i > 8.6 && i < 11.4) continue;
     grass.push([i, 0.10, -1.55, 0.16, 0.2, 0.18], [i + 0.25, 0.065, 1.6, 0.12, 0.13, 0.16]);
     if (Math.floor(i * 10) % 3 === 0) pebbles.push([i, 0.045, 1.25, 0.22, 0.09, 0.16, 0.2]);
   }
-  instances(0x6c9450, grass); instances(0xc5b992, pebbles);
-  for (let i = -10; i <= 44; i += 4.5) {
-    const z = -7 - (Math.abs(i) % 3), h = 2.9 + Math.sin(i) * 0.5;
-    trunks.push([i, 0.8, z, 0.38, 2.6, 0.38]);
-    crowns.push([i, h, z, 2.5, 1.8, 2.5]);
-    crownTips.push([i - 0.2, h + 1.1, z, 1.7, 0.7, 1.8]);
+  instances(0x52b788, grass); instances(0x95d5b2, pebbles);
+  for (let i = -10; i <= 44; i += 6) {
+    const z = -8 - (Math.abs(i) % 3), h = 2.1 + Math.sin(i) * 0.18;
+    trunks.push([i, 0.75, z, 0.17, 2.1, 0.17]);
+    crowns.push([i - 0.72, h, z, 0.88, 0.91, 0.8], [i + 0.72, h, z, 0.88, 0.91, 0.8]);
+    crownTips.push([i, h + 0.64, z, 1.06, 1.03, 0.88]);
+    for (const dx of [-0.65, 0, 0.65]) bushes.push([i + 2 + dx, -0.1, -4.7, 0.64, dx === 0 ? 0.65 : 0.48, 0.55]);
   }
-  instances(0xa38c65, trunks); instances(0x6ea283, crowns); instances(0x94bb8b, crownTips);
-  const hills = new THREE.ConeGeometry(1, 1, 6);
-  for (let i = -22; i <= 65; i += 15) {
-    const hill = new THREE.Mesh(hills, mat(0x9ec1ac));
-    hill.position.set(i, 0.7, -25); hill.scale.set(12, 8 + Math.sin(i) * 2, 8); scene.add(hill);
+  instances(0x7a4a28, trunks, trunk);
+  instances(0x3a8a2a, crowns, round); instances(0x6fc04a, crownTips, round);
+  instances(0x4fa83a, bushes, round);
+  const mountains = [], hills = [], clouds = [];
+  for (let i = -25; i <= 65; i += 15) {
+    mountains.push([i, -1.4, -38, 12, 9 + Math.sin(i) * 2, 5]);
+    hills.push([i + 3, -1.1, -20, 8.5, 4.8 + Math.cos(i) * 0.7, 4.5]);
   }
-  instances(0xeff5dd, [[-8, 8, -18, 6, 0.8, 2], [-9, 8.5, -18, 3, 0.5, 1.6], [16, 9, -22, 7, 0.7, 2], [17, 9.5, -22, 4, 0.5, 1.8], [39, 8, -19, 7, 0.7, 2]]);
+  instances(0x96c3e1, mountains, round); instances(0x8fd06a, hills, round);
+  for (const [x, y, z] of [[-9, 8, -25], [15, 9.5, -29], [39, 8.3, -25]]) {
+    clouds.push([x, y, z, 2.4, 0.65, 0.8], [x + 1.5, y + 0.35, z, 1.6, 0.8, 0.75], [x - 1.5, y + 0.1, z, 1.4, 0.55, 0.7]);
+  }
+  instances(0xf5fbff, clouds, round);
+  // A camera-relative far sun stays in the sky throughout the short course.
+  const sun = new THREE.Mesh(round, new THREE.MeshBasicMaterial({ color: 0xfff3b0, fog: false }));
+  sun.scale.setScalar(1.55); scene.add(sun);
   const goal = new THREE.Group(); goal.position.x = RULES.goal; scene.add(goal);
   block(-0.75, 1.55, -0.65, 0.16, 3.1, 0.16, 0xb89a61, goal);
   block(0.75, 1.55, -0.65, 0.16, 3.1, 0.16, 0xb89a61, goal);
@@ -250,6 +264,7 @@ export async function start() {
     const targetX = Math.max(2.2, Math.min(27, run.x + 2.2));
     look.set(targetX, 1.15, 0);
     camera.position.set(targetX, 1.15 + distance * 0.11, distance); camera.lookAt(look);
+    sun.position.set(targetX - 7.8, 11.8, -31);
     enemy.visible = run.enemyAlive; enemy.position.set(run.enemyX, 0, 0);
     enemy.rotation.z = Math.sin(run.time * 6) * 0.035;
     coinMeshes.forEach((mesh, i) => { mesh.visible = !run.coins[i]; mesh.rotation.y = run.time * 2; });
