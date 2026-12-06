@@ -2677,10 +2677,11 @@ var GUARD_SPD=0;
 // skillLv: 0=なし 1=2段ジャンプ 2=ソード 3=盾 4=巨大レーザー 5=無敵シールド
 var p={};
 var pJprev=false, pAprev=false;
-function resetP(keepLives){
+function resetP(keepLives,keepProgress){
+  keepProgress=keepLives||keepProgress;
   var sv_lives   = keepLives ? p.lives   : 3;
-  var sv_skillLv = keepLives ? p.skillLv : savedSkillLv;  // ★前回プレイ時のスキルを引き継ぐ
-  var sv_coins   = keepLives ? p.totalCoins : 0;
+  var sv_skillLv = keepProgress ? p.skillLv : savedSkillLv;
+  var sv_coins   = keepProgress ? p.totalCoins : 0;
   var sv_hp      = keepLives ? p.hp : 100;
   p.x=60; p.y=GROUND-ph(); p.vx=0; p.vy=0;   // ★v404 BH→ph()
   p.onG=false; p.dir=1; p.bossFreeze=false;
@@ -2691,7 +2692,7 @@ function resetP(keepLives){
   p.maxHP=baseHP;
   // ★新規/リスタートはHP満タン。ステージ持ち越し(keepLives)時のみ前ステージのHPを維持（最大でクランプ）
   p.hp=keepLives ? Math.min((sv_hp>0?sv_hp:baseHP), baseHP) : baseHP;
-  if(keepLives && p.skills && p.skillOrder){
+  if(keepProgress && p.skills && p.skillOrder){
     p.skillLv=p.skillOrder.length;  // ★前ステージの所持スキルセットを維持（クララの選択を引き継ぐ）
   } else {
     initSkills(sv_skillLv);         // 新規/リスタート時：ショップ先行ぶんを {1..lv} で付与
@@ -6689,10 +6690,8 @@ function resetStageStats(){
 function doStart(keepSkill){
   shHintDone=false;   // ★v391
   level=fromStageMap?selectedStage:1; score=0;
-  // ワールドの最初のステージ（1,6,11...）はスキルリセット。ワールド内は引き継ぎ
-  var isWorldStart=((level-1)%STAGES_PER_WORLD===0);
-  var keep=(keepSkill && !isWorldStart);
-  resetP(keep);
+  // マップ経由の「次へ進む」だけスキルとコイン進行を維持。HPと人数は新規開始と同じ。
+  resetP(false,keepSkill===true && fromStageMap && !TA_ON);
   buildWorld(level);
   cam=0; fr=0; taFr=0;   // ★v366 タイムアタックは ここから（穴に落ちてやり直しても止めない）
   _btnState={bg:null,binv:null,blas:null,bj:null,ba:null,bu:null,bd:null}; // ボタン状態をリセット
@@ -11661,7 +11660,7 @@ function showStageClear(star, scoreRate){
         if(_contAdvancePending){ _contAdvancePending=false; advanceStage(); return; }
         // selectedStageは既にnextLevel()で次ステージに設定されている
         fromStageMap=true;
-        // 同じキャラ・スキル引き継ぎで次ステージへ（ワールド最初なら自動リセット）
+        // 同じキャラで、スキルとコイン進行を引き継いで次へ。
         doStart(true);
       });
     }
