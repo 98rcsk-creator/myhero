@@ -119,14 +119,6 @@ export async function start() {
     block(x + 0.15, 0.7, -1.3, 0.34, 0.23, 0.04, 0xe6b24e);
   }
   const enemy = new THREE.Group(); scene.add(enemy);
-  block(0, 0.48, 0, 1, 0.85, 0.95, 0xd2774e, enemy);
-  block(-0.3, 0.98, 0, 0.18, 0.2, 0.3, 0xeac98a, enemy);
-  block(0.3, 0.98, 0, 0.18, 0.2, 0.3, 0xeac98a, enemy);
-  for (const x of [-0.24, 0.24]) {
-    block(x, 0.61, 0.485, 0.17, 0.18, 0.03, 0xffefd4, enemy);
-    block(x - 0.03, 0.61, 0.51, 0.07, 0.10, 0.02, 0x412f27, enemy);
-  }
-  block(0, 0.31, 0.485, 0.22, 0.04, 0.03, 0x663f2e, enemy);
   const coinGeometry = new THREE.CylinderGeometry(0.24, 0.24, 0.10, 12);
   coinGeometry.rotateX(Math.PI / 2);
   const coinMeshes = COINS.map(([x, y]) => {
@@ -136,10 +128,13 @@ export async function start() {
 
   let watchdog;
   const gltf = await Promise.race([
-    new GLTFLoader().loadAsync('myhero_3d/hero_block_v1.glb'),
+    new GLTFLoader().loadAsync('myhero_25d/cast_rubert_normal_v1.glb'),
     new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error('Model load timed out')), 25000); }),
   ]).finally(() => clearTimeout(watchdog));
   if (stopped) return;
+  const enemyModel = gltf.scene.getObjectByName('EnemyRoot');
+  if (!enemyModel) throw new Error('Missing normal enemy model');
+  enemy.add(enemyModel);
   const avatar = new THREE.Group(), visual = gltf.scene;
   avatar.add(visual); scene.add(avatar);
   const pivots = {};
@@ -149,6 +144,9 @@ export async function start() {
     pivots[name] = { node, base: node.quaternion.clone() };
   }
   const sword = visual.getObjectByName('Sword');
+  const head = visual.getObjectByName('Head');
+  if (!head) throw new Error('Missing Rubert head');
+  const headBase = head.quaternion.clone();
   if (!sword) throw new Error('Missing Blender sword');
   // Face the blade along the travel axis instead of beside the narrow lane.
   sword.quaternion.identity();
@@ -159,7 +157,7 @@ export async function start() {
   const meshBox = new THREE.Box3();
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.48, 16), new THREE.MeshBasicMaterial({ color: 0x314b35, opacity: 0.18, transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2; scene.add(shadow);
-  const xAxis = new THREE.Vector3(1, 0, 0), rotation = new THREE.Quaternion();
+  const xAxis = new THREE.Vector3(1, 0, 0), yAxis = new THREE.Vector3(0, 1, 0), rotation = new THREE.Quaternion();
   const look = new THREE.Vector3();
 
   function resize() {
@@ -228,6 +226,7 @@ export async function start() {
     for (const name of Object.keys(pivots)) {
       const p = pivots[name]; p.node.quaternion.copy(p.base).multiply(rotation.setFromAxisAngle(xAxis, angles[name]));
     }
+    head.quaternion.copy(headBase).multiply(rotation.setFromAxisAngle(yAxis, -run.facing * (Math.PI / 2 - 0.55)));
     const floor = surfaceBelow(run.x, run.y);
     shadow.visible = floor !== null && run.y >= floor;
     shadow.position.set(run.x, (floor || 0) + 0.025, 0);
@@ -269,7 +268,7 @@ export async function start() {
     enemy.rotation.z = Math.sin(run.time * 6) * 0.035;
     coinMeshes.forEach((mesh, i) => { mesh.visible = !run.coins[i]; mesh.rotation.y = run.time * 2; });
     renderer.render(scene, camera);
-    snapshot = { ready: !stopped, ...run, lowQuality, fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    snapshot = { ready: !stopped, ...run, model: 'rubert-normal-v1', lowQuality, fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   }
   function frame(time) {
     if (stopped || document.hidden) { last = 0; return; }

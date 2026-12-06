@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#7fc8f5">
   <link rel="icon" href="data:,">
-  <title>My HERO | 2.5Dの草原・試作2</title>
+  <title>My HERO | 2.5Dの草原・試作3</title>
   <link rel="stylesheet" href="myhero_3d/style.css?v=1">
   <link rel="stylesheet" href="myhero_25d/style.css?v=2">
 </head>
 <body>
   <canvas id="world" aria-label="左右に進む、立体の草原ステージ"></canvas>
   <header class="hud">
-    <div><p class="eyebrow">WORLD 1 / PROTOTYPE 02</p><h1>My HERO <span>2.5Dの草原</span></h1><p class="subtitle">本編の草原を立体に。キャラとコースは仮。</p></div>
+    <div><p class="eyebrow">WORLD 1 / PROTOTYPE 03</p><h1>My HERO <span>2.5Dの草原</span></h1><p class="subtitle">ルーベルトと草原の通常敵を3D試作。</p></div>
     <a class="home-link" href="../index.html">2D本編へ</a>
   </header>
   <div class="run-info" aria-label="ステージの状況"><span id="health">HP 3 / 3</span><span id="coins">COIN 0 / 6</span><span id="progress">GOAL 0%</span></div>
@@ -37,7 +37,7 @@
     document.getElementById('retry').addEventListener('click', function () { location.reload(); });
   </script>
   <script type="module">
-    import('./myhero_25d/app.js?v=2').then(app => app.start()).catch(window.showGrassError);
+    import('./myhero_25d/app.js?v=3').then(app => app.start()).catch(window.showGrassError);
   </script>
 </body>
 </html>
