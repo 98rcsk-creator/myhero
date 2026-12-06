@@ -1,3 +1,5 @@
 tools/node_modules/
 tools/out/
 __pycache__/
+# mh_probe.js が途中で止まったときに残る一時ファイル
+.mh_probe_*.html
