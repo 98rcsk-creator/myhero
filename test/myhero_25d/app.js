@@ -17,7 +17,7 @@ export async function start() {
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xd6f0ff, 33, 88);
   const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 110);
-  scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x5d7451, 2.5));
+  scene.add(new THREE.HemisphereLight(0xf8fbff, 0xc6b098, 2.2));
   const sunlight = new THREE.DirectionalLight(0xffefca, 2.5);
   sunlight.position.set(-5, 13, 8);
   scene.add(sunlight);
@@ -130,7 +130,7 @@ export async function start() {
 
   let watchdog;
   const [oldCast, gltf] = await Promise.race([
-    Promise.all([new GLTFLoader().loadAsync('myhero_25d/cast_rubert_normal_v1.glb'), new GLTFLoader().loadAsync('myhero_25d/rubert_quality_v2.glb')]),
+    Promise.all([new GLTFLoader().loadAsync('myhero_25d/cast_rubert_normal_v1.glb'), new GLTFLoader().loadAsync('myhero_25d/rubert_sculpt_v3.glb')]),
     new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error('Model load timed out')), 25000); }),
   ]).finally(() => clearTimeout(watchdog));
   if (stopped) return;
@@ -140,7 +140,7 @@ export async function start() {
   const avatar = new THREE.Group(), visual = gltf.scene;
   avatar.add(visual); scene.add(avatar);
   const pivots = {};
-  for (const name of ['Arm_L', 'Arm_R', 'Leg_L', 'Leg_R', 'Knee_L', 'Knee_R', 'Foot_L', 'Foot_R', 'UpperBody']) {
+  for (const name of ['Arm_L', 'Arm_R', 'Elbow_L', 'Elbow_R', 'Leg_L', 'Leg_R', 'Knee_L', 'Knee_R', 'Foot_L', 'Foot_R', 'UpperBody']) {
     const node = visual.getObjectByName(name);
     if (!node) throw new Error('Missing Blender pivot ' + name);
     pivots[name] = { node, base: node.quaternion.clone() };
@@ -149,11 +149,6 @@ export async function start() {
   const head = visual.getObjectByName('Head');
   if (!head) throw new Error('Missing Rubert head');
   const headBase = head.quaternion.clone();
-  visual.traverse(node => {
-    if (node.isMesh && node.material.name === 'OriginalHeadArtwork') {
-      node.material = new THREE.MeshBasicMaterial({ map: node.material.map, alphaTest: .35, side: THREE.DoubleSide });
-    }
-  });
   if (!sword) throw new Error('Missing Blender sword');
   // Face the blade along the travel axis instead of beside the narrow lane.
   sword.quaternion.identity();
@@ -227,12 +222,13 @@ export async function start() {
       Knee_L: motion.legs.L.knee, Knee_R: motion.legs.R.knee,
       Foot_L: motion.legs.L.foot, Foot_R: motion.legs.R.foot,
       Arm_L: motion.leftArm, Arm_R: motion.rightArm, UpperBody: motion.lean,
+      Elbow_L: .20, Elbow_R: run.attackTime > 0 ? .08 : .20,
     };
     for (const name of Object.keys(pivots)) {
       const p = pivots[name]; p.node.quaternion.copy(p.base).multiply(rotation.setFromAxisAngle(xAxis, angles[name]));
     }
     pivots.UpperBody.node.quaternion.multiply(rotation.setFromAxisAngle(yAxis, motion.twist));
-    head.quaternion.copy(headBase).multiply(rotation.setFromAxisAngle(yAxis, run.facing * .18 - heading));
+    head.quaternion.copy(headBase).multiply(rotation.setFromAxisAngle(yAxis, -run.facing * .40));
     const floor = surfaceBelow(run.x, run.y);
     shadow.visible = floor !== null && run.y >= floor;
     shadow.position.set(run.x, (floor || 0) + 0.025, 0);
@@ -274,7 +270,7 @@ export async function start() {
     enemy.rotation.z = Math.sin(run.time * 6) * 0.035;
     coinMeshes.forEach((mesh, i) => { mesh.visible = !run.coins[i]; mesh.rotation.y = run.time * 2; });
     renderer.render(scene, camera);
-    snapshot = { ready: !stopped, ...run, model: 'rubert-quality-v2', heading, lowQuality, fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    snapshot = { ready: !stopped, ...run, model: 'rubert-sculpt-v3', heading, lowQuality, fps, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
   }
   function frame(time) {
     if (stopped || document.hidden) { last = 0; return; }
