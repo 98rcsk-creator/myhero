@@ -130,7 +130,7 @@ export async function start() {
 
   let watchdog;
   const [oldCast, gltf] = await Promise.race([
-    Promise.all([new GLTFLoader().loadAsync('myhero_25d/cast_rubert_normal_v1.glb'), new GLTFLoader().loadAsync('myhero_25d/rubert_sculpt_v3.glb')]),
+    Promise.all([new GLTFLoader().loadAsync('myhero_25d/cast_rubert_normal_v1.glb'), new GLTFLoader().loadAsync('myhero_25d/rubert_sculpt_v3.glb?v=5a')]),
     new Promise((_, reject) => { watchdog = setTimeout(() => reject(new Error('Model load timed out')), 25000); }),
   ]).finally(() => clearTimeout(watchdog));
   if (stopped) return;

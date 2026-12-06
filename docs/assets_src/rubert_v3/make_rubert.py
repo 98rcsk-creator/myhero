@@ -154,7 +154,8 @@ vs=[];fs=[];nr=20;nc=48
 for j in range(nr+1):
     for i in range(nc):
         phi=i*math.tau/nc;theta=(1.70+.80*math.sin(phi))*j/nr
-        vs.append((.555*math.sin(theta)*math.cos(phi),.432*math.sin(theta)*math.sin(phi),.615*math.cos(theta)+.015))
+        sx=math.sin(theta)*math.cos(phi);sz=math.cos(theta)
+        vs.append((.570*math.copysign(abs(sx)**.88,sx),.440*math.sin(theta)*math.sin(phi),.620*math.copysign(abs(sz)**.9,sz)+.015))
 for j in range(nr):
     for i in range(nc):a=j*nc+i;b=j*nc+(i+1)%nc;fs.append((a,a+nc,b+nc,b))
 mesh('ContinuousHairCap',vs,fs,hair,head)
@@ -173,7 +174,8 @@ for row in range(3):
         points=[]
         for t in [0,.28,.70,1]:
             theta=.28+row*.39+t*(1.40 if row==2 else .70); angle=phi+.16*t
-            points.append((.565*math.sin(theta)*math.cos(angle),.445*math.sin(theta)*math.sin(angle),.625*math.cos(theta)+.015))
+            sx=math.sin(theta)*math.cos(angle);sz=math.cos(theta)
+            points.append((.582*math.copysign(abs(sx)**.88,sx),.455*math.sin(theta)*math.sin(angle),.638*math.copysign(abs(sz)**.9,sz)+.015))
         strand('LayeredBackHair',points,.16 if row==0 else .18,.025,hair_light if row==0 and i in [1,2] else hair,head)
 
 for side,x in [('L',.35),('R',-.35)]:
